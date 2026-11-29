@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Test e lesson learned — Decision Making</title>
+<meta name="description" content="Test di consolidamento al termine di ogni modulo del corso di Decision Making, con la lesson learned finale.">
+<meta name="theme-color" content="#0555FA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230555FA'/%3E%3Ctext x='50' y='68' font-size='56' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3EDM%3C/text%3E%3C/svg%3E">
+<style>
+:root{--blue:#0555FA;--red:#E61400;--green:#008556;--ink:#111;--muted:#555;--line:#8c8c8c;--grey:#C6C6C6;--soft:#F2F3F5;--ok-bg:#E6F4EE;--ko-bg:#FDEBE8}
+*{box-sizing:border-box}
+html{color-scheme:light;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fff;line-height:1.4}
+button,input{font-family:inherit}
+.top{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--grey);border-top:4px solid var(--blue)}
+.top-in{max-width:640px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:700;font-size:15px}.brand small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+main{max-width:640px;margin:0 auto;padding:16px 16px 120px}
+h1{margin:0;font-size:28px;line-height:1.15}h2{margin:0;font-size:18px}
+.eyebrow{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.lead{margin:6px 0 16px;font-size:18px;color:var(--muted)}
+[tabindex="-1"]:focus{outline:none}
+.btn{min-height:48px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.primary:hover{background:#0446d4}
+.btn.small{min-height:40px;padding:0 14px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:focus-visible,.opt:focus-visible,.cell:focus-visible,.seg button:focus-visible,.tile:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.stack{display:flex;flex-direction:column;gap:10px;margin-top:16px}
+.card{background:var(--soft);border-radius:16px;padding:18px 18px 16px;margin-top:14px}
+.progress{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;color:var(--muted)}.progress b{color:var(--ink)}
+.bar{height:8px;background:var(--grey);border-radius:99px;overflow:hidden;margin:8px 0 14px}.bar>span{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .25s}
+.item{background:var(--soft);border-radius:16px;padding:20px 18px}
+.qtype{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700;margin:0 0 6px}
+.qtext{font-size:19px;font-weight:700;margin:0 0 12px;line-height:1.3}
+.hint{font-size:13px;color:var(--muted);margin:0 0 10px}
+.opts{display:grid;gap:8px}
+.opt{min-height:52px;padding:10px 12px;border:2px solid var(--line);background:#fff;border-radius:12px;font-size:16px;font-weight:700;color:var(--ink);cursor:pointer;text-align:left;display:block;width:100%;touch-action:manipulation}
+.opt:hover{border-color:var(--ink)}
+.opt[aria-pressed="true"],.opt[aria-checked="true"]{background:var(--blue);border-color:var(--blue);color:#fff}
+.opt[aria-pressed="true"]::before,.opt[aria-checked="true"]::before{content:"✓ "}
+.opt.vf{text-align:center}
+.mrow{background:#fff;border:2px solid var(--grey);border-radius:12px;padding:12px;margin-bottom:10px}
+.mrow p{margin:0 0 8px;font-weight:700}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips .opt{width:auto;min-height:44px;padding:8px 12px;font-size:15px;text-align:center}
+.ord{list-style:none;margin:0;padding:0}
+.ord li{display:flex;align-items:center;gap:8px;background:#fff;border:2px solid var(--line);border-radius:12px;padding:6px 8px;margin-bottom:8px}
+.ord .n{width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none}
+.ord .t{flex:1;font-weight:700}
+.ord button{width:44px;height:44px;border:2px solid var(--line);background:#fff;border-radius:10px;font-size:18px;cursor:pointer;color:var(--ink)}
+.ord button:disabled{opacity:.3}
+.frow{margin-bottom:12px}.frow label{display:block;font-weight:700;margin-bottom:6px}
+.frow input{width:100%;min-height:52px;font-size:20px;padding:0 12px;border:2px solid var(--line);border-radius:12px;background:#fff}
+table.t{width:100%;border-collapse:collapse;margin:0 0 14px;font-size:14px;background:#fff}
+table.t th,table.t td{border:1px solid var(--grey);padding:6px 8px;text-align:left}table.t th{background:var(--ink);color:#fff}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:#fff;border-top:1px solid var(--grey);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.nav-in{max-width:640px;margin:0 auto;display:flex;gap:8px}.nav .grow{flex:1}.nav[hidden]{display:none}
+.tile{display:grid;grid-template-columns:44px 1fr auto;gap:12px;align-items:center;width:100%;text-align:left;background:var(--soft);border:2px solid transparent;border-radius:14px;padding:12px;margin-bottom:8px;cursor:pointer;min-height:64px;font-size:16px;color:var(--ink)}
+.tile:hover{border-color:var(--ink)}
+.tile .no{width:44px;height:44px;border-radius:12px;background:var(--blue);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:18px}
+.tile b{display:block}.tile small{color:var(--muted);font-size:13px}
+.tile .st{font-size:13px;font-weight:700}.tile.done .no{background:var(--green)}
+.field{display:flex;flex-direction:column;gap:6px;margin-top:12px}.field label{font-weight:700;font-size:14px}
+.field input{min-height:52px;font-size:18px;padding:0 12px;border:2px solid var(--line);border-radius:12px;width:100%}
+.hero{background:var(--ink);color:#fff;border-radius:16px;padding:22px 18px;text-align:center}.hero .eyebrow{color:#d9d9d9}
+.score{font-size:64px;font-weight:700;line-height:1}.score span{font-size:28px;font-weight:400;color:#d9d9d9}
+.hero p{margin:10px 0 0;font-size:17px}
+.seg{display:flex;gap:6px;margin:18px 0 10px}
+.seg button{flex:1;min-height:44px;border:2px solid var(--line);background:#fff;border-radius:10px;font-size:14px;font-weight:700;cursor:pointer;color:var(--ink)}
+.seg button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.list{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:auto 1fr;gap:12px;padding:12px;border-radius:12px;margin-bottom:8px;border:1px solid transparent}
+.row.ok{background:var(--ok-bg);border-color:#b9dfce}.row.ko{background:var(--ko-bg);border-color:#f3c3bc}
+.mark{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;color:#fff;font-size:15px}
+.ok .mark{background:var(--green)}.ko .mark{background:var(--red)}
+.rname{font-weight:700}.rsol,.rmine{font-size:14px;margin-top:3px}.rmine{color:#B00F00}.rsol{color:#00694a}
+.rnote{margin:8px 0 0;padding:8px 10px;background:#fff;border-radius:8px;font-size:13px;color:#333}
+.bars .brow{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin:12px 0;font-size:14px}
+.brow .bb{grid-column:1/-1;height:8px;background:var(--grey);border-radius:99px;overflow:hidden}.brow .bb span{display:block;height:100%;background:var(--green)}
+.brow .bb.low span{background:var(--red)}
+dialog{border:0;border-radius:18px;padding:0;width:calc(100% - 24px);max-width:600px;max-height:88vh;color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dlg{padding:18px;overflow:auto;max-height:88vh}.dlg h2{margin-bottom:10px}
+.dlg .actions{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}.dlg .actions .btn{flex:1;min-width:130px}
+.map{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.cell{min-height:44px;border:2px solid var(--line);background:#fff;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer;color:var(--ink)}
+.cell.done{background:var(--ink);border-color:var(--ink);color:#fff}.cell.cur{outline:3px solid var(--blue);outline-offset:1px}
+.legend{font-size:13px;color:var(--muted);margin:10px 0 0}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 10px;background:#fff3cd;color:#5c4400}
+.small{font-size:13px;color:var(--muted)}
+.gt{display:grid;gap:4px 0;margin:0 0 14px;background:#fff;border:1px solid var(--grey);border-radius:10px;padding:8px;align-items:center}
+.gt .gw{font-size:11px;color:var(--muted);text-align:center;border-left:1px solid var(--grey)}
+.gt .gl{font-size:13px;font-weight:700;grid-column:1}
+.gt .gbar{height:20px;background:var(--blue);border-radius:4px;margin:0 1px}
+.sigle{margin-top:14px;padding:10px 12px;background:#fff;border-radius:10px;font-size:13px;color:#333;border:1px solid var(--grey)}.sigle ul{margin:4px 0 0;padding-left:18px}
+main.wide{max-width:960px}
+.db-top{display:grid;grid-template-columns:150px 1fr;gap:18px;align-items:center}.db-donut{width:150px;height:150px}
+.db-kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}.db-kpi div{background:#fff;border-radius:12px;padding:10px 12px}.db-kpi b{display:block;font-size:26px;line-height:1.15}.db-kpi span{font-size:13px;color:var(--muted)}
+.db-rk{margin:12px 0}.db-rkt{font-size:15px;display:flex;gap:12px;justify-content:space-between;align-items:baseline}.db-rkt>b{white-space:nowrap}.db-rkt small{font-weight:400;color:var(--muted)}
+.db-track{height:14px;background:#cfe6dc;border-radius:7px;overflow:hidden;margin-top:5px}.db-track span{display:block;height:100%;background:var(--red)}
+.db-pc.hi{color:#a30e00}.db-pc.mid{color:#7a5200}.db-pc.lo{color:#00623f}
+.db-rowbtn{display:block;width:100%;text-align:left;background:none;border:0;padding:0;margin:0;cursor:pointer;color:inherit;font:inherit;border-radius:10px}.db-rowbtn:hover,.db-rowbtn:focus-visible{background:#fff}
+.db-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:26px}.db-head h2{margin:0}
+details.db-card{background:var(--soft);border-radius:16px;margin-top:12px;overflow:hidden}
+.db-sum{display:grid;grid-template-columns:38px 1fr auto;gap:12px;align-items:center;padding:14px 16px;cursor:pointer;list-style:none;min-height:56px}.db-sum::-webkit-details-marker{display:none}
+.db-sum::after{content:'▾';grid-column:3;justify-self:end;font-size:18px;color:var(--muted)}details[open]>.db-sum::after{content:'▴'}
+.db-sum .db-pill{grid-column:2;justify-self:start}.db-sum2{grid-template-columns:38px 1fr}
+.db-rank{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}.db-rank.ok{background:var(--green)}
+.db-sumt{font-size:16px;line-height:1.35}
+.db-pill{font-weight:700;font-size:13px;border-radius:99px;padding:4px 12px;white-space:nowrap}.db-pill.hi{background:var(--ko-bg);color:#8a0d00}.db-pill.mid{background:#fff3cd;color:#5c4400}.db-pill.lo{background:var(--ok-bg);color:#005a3a}
+.db-body{padding:0 16px 16px}.db-q{font-size:17px;font-weight:700;margin:2px 0 12px;line-height:1.4}
+.db-list{list-style:none;margin:0 0 12px;padding:0}
+.db-opt{background:#fff;border:2px solid var(--grey);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.db-opt.g{border-color:var(--green);background:#f3faf7}.db-opt.r{border-color:var(--red);background:#fffaf9}.db-opt.n{border-style:dashed}
+.db-ot{display:grid;grid-template-columns:24px 1fr auto;gap:8px;align-items:start;font-size:15px}.db-mk{font-weight:700}.db-opt.g .db-mk{color:var(--green)}.db-opt.r .db-mk{color:var(--red)}
+.db-cn{font-size:13px;font-weight:700;color:#333;text-align:right}
+.db-alt{display:block;font-size:13px;color:#8a0d00;margin-top:2px}.db-ans{color:#00623f;font-weight:700}
+.db-ob{height:8px;background:#eceef1;border-radius:4px;overflow:hidden;margin:8px 0 2px}.db-ob span{display:block;height:100%}.db-ob.br span{background:var(--red)}.db-ob.bg span{background:var(--green)}
+.db-opt.g .db-ob span{background:var(--green)}
+.db-ow{margin:6px 0 0;font-size:14px;color:#222;line-height:1.45}
+.db-ok{background:var(--ok-bg);border-left:6px solid var(--green);border-radius:10px;padding:10px 14px;margin-top:12px}.db-ok p{margin:4px 0 0;font-size:15px}
+.db-trap{background:#fff3cd;border-left:6px solid #c58b00;border-radius:10px;padding:10px 14px;margin-top:10px}.db-trap p{margin:4px 0 0;font-size:15px;color:#4a3800}
+.db-gq{padding:8px 0;border-bottom:1px solid var(--grey);font-size:15px}
+@media(max-width:560px){.db-top{grid-template-columns:1fr;justify-items:center}.db-kpi{width:100%}.db-sum{grid-template-columns:38px 1fr}.db-sum::after{display:none}.db-sum .db-pill{grid-column:2}}
+@media print{.top,.nav,.noprint,dialog{display:none!important}main,main.wide{max-width:none;padding:0}details.db-card,.card,.db-opt{break-inside:avoid}body{background:#fff}}
+a.lnk{color:var(--blue);font-weight:700;background:none;border:0;padding:0;cursor:pointer;font-size:inherit;text-decoration:underline}
+.scn{margin:0 0 10px;font-size:16px;color:#222;line-height:1.45}
+.opt.lock{opacity:.45;cursor:not-allowed}
+.opt.lock:hover{border-color:var(--line)}
+.vh{position:absolute;left:-9999px}
+textarea{width:100%;font:inherit;font-size:17px;line-height:1.4;padding:12px;border:2px solid var(--line);border-radius:12px;background:#fff;color:var(--ink);resize:vertical;min-height:130px}
+textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.right{text-align:right;margin:4px 0 0}
+.card.ll{background:#EAF0FF;border:2px solid var(--blue)}
+.llq{font-size:20px;line-height:1.3;margin:2px 0 0}
+blockquote.lltext{margin:10px 0 12px;padding:10px 14px;background:#fff;border-left:6px solid var(--blue);border-radius:8px;font-size:16px;line-height:1.45}
+.scope{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
+.lltools{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.lltools .btn[aria-pressed="true"]{background:var(--ink);color:#fff}
+.llgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.llcard{background:var(--soft);border-radius:14px;padding:14px 16px;border-left:6px solid var(--blue);break-inside:avoid}
+.llmeta{margin:0 0 6px;font-size:12px;color:var(--muted);letter-spacing:.03em}
+.lltxt{margin:0 0 8px;font-size:17px;line-height:1.45}
+.llwho{margin:0;font-size:13px;font-weight:700;color:#333}
+.projq{font-size:26px;line-height:1.25;margin:4px 0 16px}
+body.proj .top{display:none}
+body.proj main.wide{max-width:1400px}
+body.proj .llgrid{grid-template-columns:repeat(auto-fill,minmax(420px,1fr));gap:18px}
+body.proj .lltxt{font-size:25px;line-height:1.4}
+body.proj .llmeta{font-size:15px}body.proj .llwho{font-size:18px}
+body.proj .llcard{padding:20px 22px}
+@media print{.llgrid{grid-template-columns:1fr 1fr}}
+
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><div class="brand">Decision Making<small id="sub">Test per modulo</small></div><button class="btn small" id="hbtn" hidden>Elenco test</button></div></header>
+<main id="app" aria-live="polite"></main>
+<div class="nav" id="nav" hidden><div class="nav-in" id="navin"></div></div>
+<dialog id="dlg"><div class="dlg" id="dlgin"></div></dialog>
+<script>
+/*CONFIG*/
+const CONFIG = {
+  endpoint: 'https://script.google.com/macros/s/AKfycbz7rufIHmRGmm5CnyR3UQXiHZxR7qIk9EPQBp26WNhd3IRGpS_BQN2sWb2zWzJEMRsI/exec',   // servizio Apps Script del foglio «Decision Making» (vuoto = modalità prova)
+  statsKey: 'docente',     // chiave docente in modalità prova; con il servizio la verifica la fa il servizio
+  appVersion: 1,
+  lessonMax: 1500
+};
+const LESSON_Q = 'Quali implicazioni sul tuo lavoro e sulla tua vita possono avere queste cognizioni?';
+if (/[?&]locale=1\b/.test(location.search)) CONFIG.endpoint = '';   // prova senza invio al foglio
+/*DATA*/
+const TESTS = [{"key":"M1","title":"Come decide l'homo sapiens","modulo":"Modulo 1","durata":"12-14 minuti","richiamo":"Sistema 1 e Sistema 2, bias e trappole decisionali.","q":[{"id":"M1-01","text":["Marco coordina un team di assistenza. Alle 18 arriva la richiesta urgente di un cliente importante: in tre minuti risponde con la prima soluzione che gli viene in mente, la stessa usata altre volte. Il giorno dopo scopre che questa volta mancava un vincolo contrattuale. Quale lettura è più utile a Marco per il futuro?"],"why":"Il Sistema 1 è prezioso (rapido, automatico, senza sforzo) e non va demonizzato: funziona nei compiti noti, ma non avvisa da solo che qualcosa è cambiato. Il Sistema 2 è pigro per natura e accetta le risposte intuitive: va attivato di proposito quando la situazione è nuova o le conseguenze sono alte.","src":"1.4 sl. 7 e 15; 4.1 sl. 2","t":"single","opts":["Il Sistema 1 è inaffidabile: nelle decisioni che contano va escluso e si deve ragionare sempre con il Sistema 2","Ha usato il Sistema 2, ma troppo in fretta: l'urgenza lo ha reso superficiale","Ha risposto con il Sistema 1, efficiente nei compiti abituali; la richiesta conteneva un elemento nuovo e andava fermata per attivare il Sistema 2","Con l'esperienza che ha, il Sistema 2 non serve: è stata solo sfortuna"],"a":2},{"id":"M1-02","text":["Per ciascuna situazione indica quale sistema di pensiero è in azione prevalentemente: Sistema 1 oppure Sistema 2."],"why":"Il Sistema 1 lavora per associazione e colpo d'occhio, senza sforzo. Il Sistema 2 entra quando servono controllo e passaggi in sequenza. È la differenza tra il magazziniere che stima la merce con un'occhiata e il pastore che conta le pecore del gregge: stimare è Sistema 1, contare è Sistema 2.","src":"1.4 sl. 7-8 e 11-12","t":"match","items":["Capire dal tono di voce al telefono che un collaboratore è in difficoltà","Ricontrollare riga per riga i totali di un preventivo prima di inviarlo","Stimare a colpo d'occhio se nella sala entrano venti persone","Contare uno per uno i partecipanti presenti a una riunione online","Confrontare tre offerte di fornitura in base a prezzo, tempi e rischi","Evitare d'istinto una strada dove ieri c'è stato un incidente"],"cats":["Sistema 1","Sistema 2"],"a":[0,1,0,1,1,0]},{"id":"M1-03","text":["Dopo aver letto su più giornali di un grave incidente aereo, Paola, responsabile di un team commerciale, decide di vietare i voli ai suoi venditori e di far fare in auto anche le tratte lunghe. Quale meccanismo spiega meglio la sua decisione?"],"why":"Scambiamo la facilità con cui un evento ci viene in mente per la sua probabilità oggettiva. Un incidente recente ed emotivamente forte appare molto più probabile di quanto dicano le statistiche reali. Il rimedio è cercare i dati e non fidarsi dell'impressione.","src":"1.4 sl. 13","t":"single","opts":["Ancoraggio: si è fermata alla prima informazione ricevuta","Rappresentatività: ha giudicato il volo da uno stereotipo","Sunk cost: continua su una strada perché ci ha già investito","Disponibilità: valuta la probabilità dell'evento dalla facilità con cui le vengono in mente esempi recenti ed emotivamente forti"],"a":3},{"id":"M1-04","text":["In una trattativa interna sul budget di un progetto il collega apre dicendo: «Servono almeno 80.000 euro». Dopo un'ora di discussione si chiude a 62.000, mentre un'analisi indipendente fatta in seguito indica che ne sarebbero bastati circa 40.000. Quali mosse avrebbero ridotto l'effetto dell'ancora?"],"why":"L'ancoraggio ci lega alla prima informazione ricevuta, anche se casuale o irrilevante. Per difendersi bisogna formarsi un proprio riferimento prima di sentire l'ancora e confrontarsi con un punto di vista non contaminato. Aprire con una cifra più alta è una tattica di negoziazione che usa l'ancora, non una difesa dall'ancora.","src":"1.4 sl. 15","t":"multi","n":2,"opts":["Scrivere la propria stima, con i calcoli, prima di ascoltare la cifra altrui","Aprire sempre con una cifra più alta della controparte, per compensare","Chiedere una stima indipendente a qualcuno che non ha partecipato alla discussione","Fidarsi della cifra del collega più esperto","Chiudere in fretta, prima che altre cifre confondano le idee"],"a":[0,2]},{"id":"M1-05","text":["Nella riunione per decidere il lancio di un prodotto qualcuno dice: «È identico al lancio dell'anno scorso, che è andato benissimo: andrà bene anche questo». Nessuno cita quanti lanci dello stesso tipo, nel settore, abbiano avuto successo. Quale domanda aiuta di più a correggere il giudizio?"],"why":"Giudicare dalla somiglianza con un caso tipico ignora le probabilità di base: è l'errore di chi sente «timido e metodico» e pensa subito al bibliotecario, dimenticando quanti più commercianti ci sono. Il Sistema 2 chiede la frequenza generale dei casi simili e la affianca ai dettagli del caso. La domanda sull'investimento già fatto non dice nulla sul successo futuro.","src":"1.4 sl. 14","t":"single","opts":["«Chi ha guidato il lancio dell'anno scorso?»","«Quanti lanci simili, nel nostro settore, sono riusciti e quanti no?»","«Siamo tutti d'accordo che gli somigli?»","«Quanto abbiamo già investito in questo prodotto?»"],"a":1},{"id":"M1-06","text":["Una platea di manager svolge un quiz di 13 domande a risposta chiusa sul mondo (Factfulness) e ottiene in media poco più di 3 risposte esatte: meno di quante se ne otterrebbero rispondendo a caso. Quali conclusioni sono coerenti con questo risultato?"],"why":"Chi risponde a caso sbaglia in modo casuale e ne indovina circa una su tre. Fare peggio del caso vuol dire che qualcosa spinge sistematicamente verso la risposta sbagliata: convinzioni che la mente applica senza controllarle, anche quando un calcolo semplice le smentirebbe. Il test è privo di conseguenze, la decisione no: lì si aggiungono difesa del proprio punto di vista e potere organizzativo. Serve apertura mentale.","src":"1.2 Quiz Factfulness (docente)","t":"multi","n":2,"opts":["Sono semplicemente poco informati: un corso di statistica farebbe sparire il problema","Gli errori non sono casuali ma sistematici: dipendono da idee preconcette sul mondo","Il test non dice nulla sulle decisioni reali, perché non ha conseguenze","Nelle decisioni vere il rischio è maggiore: al preconcetto si aggiungono la difesa del proprio punto di vista e il peso dell'organizzazione","Il risultato prova che rispondendo a caso si sceglie meglio che ragionando"],"a":[1,3]},{"id":"M1-07","text":["Nell'esercizio dei cinque amici un gruppo discute a ruota libera per 12 minuti senza arrivare alla soluzione; adottata una matrice, la trova in pochi minuti. Quale lezione sulle decisioni complesse è più solida?"],"why":"Esclusione, albero e matrice sono tutti metodi validi, ma uno è più efficiente per quel tipo di problema: non esiste un metodo buono per tutto. Il punto è l'abitudine di scegliere un metodo e di renderlo visibile, che porta il problema dal pensiero veloce al pensiero lento. È il ponte verso il ciclo di Simon.","src":"1.3 Cinque amici; 1.4 sl. 2-3","t":"single","opts":["Quando gli elementi sono molti e collegati, un metodo che rende espliciti e controllabili i legami batte l'intuizione e la discussione libera","La matrice è il metodo migliore per qualsiasi decisione","Il tempo speso all'inizio a discutere è sempre sprecato","In gruppo il Sistema 2 non può funzionare"],"a":0},{"id":"M1-08","text":["Un progetto software ha 8 mesi di ritardo e ha già assorbito 1,2 milioni di euro. Il responsabile propone altri 300.000 euro «per non buttare via quello che abbiamo fatto». È la trappola della Quercia: si continua su una strada perché ci si è già investito. Quali mosse sono coerenti con gli antidoti proposti nella pillola video?"],"why":"Gli antidoti indicati per la Quercia sono chiedere consigli a chi non era coinvolto e mettersi in discussione. Il denaro già speso è perso in ogni caso: conta solo se i prossimi 300.000 euro, da soli, si giustificano.","src":"Pillola video (Quercia); 1.4 sl. 16","t":"multi","n":2,"opts":["Chiedere un parere a chi non è stato coinvolto nel progetto","Riesaminare tutto ciò che è stato speso per dimostrare che l'investimento ha senso","Moltiplicare l'impegno del team per recuperare il tempo perso","Evitare di parlare del passato per non creare tensioni","Mettersi in discussione: valutare i 300.000 euro come se fosse la prima decisione, senza contare quanto già speso"],"a":[0,4]},{"id":"M1-09","text":["Per ciascuna frase indica la trappola decisionale della pillola video. Le dieci trappole sono: Calamita, Abitudine, Quercia, Conferma, Impostazione, Sicumera, Prototipo, Catastrofe, Prudenza, Sfera magica."],"why":"Calamita: cerchiamo chi e che cosa conferma la nostra idea. Abitudine: si sceglie come si è sempre fatto, senza valutare le alternative. Sicumera: eccesso di fiducia, ci si ferma alla prima analisi. Catastrofe: un evento recente o eclatante falsa la valutazione del rischio. Prudenza: l'eccesso di cautela porta a stimare male le probabilità.","src":"Pillola video sulle trappole","t":"match","items":["«Per il parere sul nuovo software ho sentito solo i colleghi che, come me, lo volevano già.»","«Rinnoviamo con lo stesso fornitore: si è sempre fatto così e non ho confrontato altre offerte.»","«Ho fatto un'analisi veloce, ero sicurissimo e non ho controllato altro.»","«Per un incidente avvenuto ieri in magazzino abbiamo fermato tutto il sito una settimana, senza guardare le statistiche.»","«Ho gonfiato ogni stima con un margine di sicurezza e ho finito per dare quasi per certo l'insuccesso, oltre ciò che dicevano i dati.»"],"cats":["Calamita","Abitudine","Quercia","Conferma","Impostazione","Sicumera","Prototipo","Catastrofe","Prudenza","Sfera magica"],"a":[0,1,5,7,8]},{"id":"M1-10","text":["Devi prendere una decisione importante e nuova per il tuo team. Quali comportamenti attivano davvero il Sistema 2?"],"why":"Il Sistema 2 è pigro e non scatta da solo: lo si attiva con gesti deliberati, cioè esplicitare obiettivo e alternative, pesare pro e contro, cercare chi dissente. Intuizione e fretta lasciano il comando al Sistema 1, e cercare solo conferme è la trappola della Calamita.","src":"1.4 sl. 15; pillola video (antidoti)","t":"multi","n":3,"opts":["Fidarsi della prima intuizione, se l'esperienza è molta","Fermarsi e scrivere obiettivo e alternative prima di scegliere","Cercare dati che confermino l'ipotesi di partenza","Elencare pro e contro di ogni alternativa, comprese quelle meno ovvie","Decidere più in fretta, per non farsi condizionare dai dubbi","Chiedere il parere di una persona che può contraddirti, e ascoltarlo"],"a":[1,3,5]},{"id":"M1-11","text":["Un direttore presenta lo stesso piano di riorganizzazione a due gruppi di manager. Al primo dice: «Il piano salva 200 posti su 600». Al secondo: «Il piano comporta la perdita di 400 posti su 600». Il primo gruppo approva, il secondo respinge. Che cosa spiega la differenza?"],"why":"I due messaggi dicono la stessa cosa (200 salvati, 400 persi su 600), ma il primo parla di un guadagno e il secondo di una perdita, e le perdite pesano circa il doppio dei guadagni. Lo status quo spiegherebbe un rifiuto generale, non due decisioni opposte sugli stessi fatti. Per difendersi conviene riformulare il problema in più modi prima di decidere.","src":"1.4 sl. 16","t":"single","opts":["Il secondo gruppo era più preparato","Status quo bias: il secondo gruppo preferisce non cambiare","Effetto framing: la stessa informazione presentata in modo diverso produce decisioni diverse","Il primo gruppo aveva più dati"],"a":2}]},{"key":"M2","title":"Il pensiero lento","modulo":"Modulo 2","durata":"10-12 minuti","richiamo":"Il ciclo del pensiero lento: Problem Setting e Problem Solving, mappa mentale, 5 Whys e Ishikawa.","q":[{"id":"M2-01","text":["Per sostituire un fornitore in tempi stretti, il responsabile acquisti analizza 4 offerte su 9 disponibili e sceglie la prima che soddisfa tutti i requisiti minimi dichiarati, chiudendo in due giorni. Come si legge questa scelta secondo Simon?"],"why":"Per Simon non possiamo ottimizzare tutto: possiamo strutturare il processo per convergere su scelte sufficientemente buone e condivise. Qui c'è un criterio (i requisiti minimi) e c'è un metodo, quindi non è una scelta d'istinto.","src":"2.2 sl. 12; 2.1 sl. 4","t":"single","opts":["Come un errore: un buon decisore analizza sempre tutte le alternative per ottimizzare","Come effetto del Sistema 1: non c'è stato alcun ragionamento","Come una decisione non razionale, perché manca un criterio","Come una scelta coerente con la razionalità limitata: tempo, informazioni e capacità di elaborazione sono limitati, quindi si cerca una soluzione sufficientemente buona"],"a":3},{"id":"M2-02","text":["Il team di un call center vuole ridurre il turnover. Metti in ordine le azioni secondo i passi del ciclo del pensiero lento."],"why":"I passi sono: identificare le alternative, prevederne gli effetti, valutarle, scegliere, controllare. È un ciclo e non una sequenza lineare: se il controllo mostra che la soluzione non funziona si torna alle alternative già scartate o se ne cercano di nuove.","src":"2.1 sl. 3","t":"order","items":["Raccogliere, senza giudicarle, più soluzioni possibili","Prevedere le conseguenze di ciascuna soluzione (su costi, clima, carichi di lavoro)","Valutare le alternative con criteri chiari (efficacia, costi, tempi, fattibilità)","Scegliere la soluzione","Controllare dopo tre mesi se il turnover è sceso, pronti a tornare alle alternative scartate"]},{"id":"M2-03","text":["Per ciascuna attività indica in quale fase del ciclo di Simon cade: Problem Setting, Problem Solving, Decision Making oppure Decision Taking."],"why":"Il ciclo ha quattro fasi. Problem Setting: percezione del problema, definizione della situazione, identificazione delle cause. Problem Solving: obiettivi, alternative, previsione degli effetti. Decision Making: scelta della soluzione e pianificazione delle azioni. Decision Taking: implementazione, monitoraggio e controllo dei risultati. Saltare alle soluzioni prima di aver chiarito problema e cause porta a risolvere il sintomo.","src":"2.1 sl. 4","t":"match","items":["Chiedersi se il calo di ordini sia un segnale reale o un fenomeno stagionale","Risalire alle cause con i 5 Whys","Generare soluzioni alternative","Prevedere gli effetti di ciascuna alternativa","Scegliere la soluzione e pianificare le azioni","Controllare, dopo l'attuazione, se i risultati attesi sono stati raggiunti"],"cats":["Problem Setting","Problem Solving","Decision Making","Decision Taking"],"a":[0,0,1,1,2,3]},{"id":"M2-04","text":["Un team sta esplorando perché i clienti abbandonano un servizio e costruisce una mappa mentale. Un partecipante fa notare che «prezzo» e «assistenza», che stanno su rami diversi, sono collegati: i clienti accettano un prezzo alto solo se l'assistenza funziona. Come si rappresenta questo legame?"],"why":"Nella mappa di Buzan i rami hanno struttura gerarchica (ogni nodo ha un solo antecedente), ma le associazioni consentono di integrarla con collegamenti trasversali. Servono a non perdere le dimensioni del problema e a generare idee collegando nozioni lontane.","src":"2.1 sl. 6-7","t":"single","opts":["Con un'associazione, cioè un collegamento trasversale tra i due nodi, che integra la struttura gerarchica dei rami","Duplicando il ramo «prezzo» sotto «assistenza»","Non si rappresenta: in una mappa mentale ogni nodo ha un solo antecedente e non sono ammessi legami tra rami","Spostando «prezzo» sotto «assistenza»"],"a":0},{"id":"M2-05","text":["In un'analisi dei 5 Whys su un errore in produzione, il team si ferma al terzo «perché» con la conclusione: «L'operatore ha sbagliato». Che cosa conviene fare secondo il metodo?"],"why":"Alla radice di un problema apparentemente tecnico c'è di solito un problema umano o organizzativo, e la maggior parte degli errori individuali si riconduce a formazione o modalità del servizio. Nell'esempio di The Lean Startup, la catena parte da un server guasto e arriva al manager che non forma gli ingegneri perché «troppo occupati».","src":"2.1 sl. 8-10","t":"single","opts":["Fermarsi: aver trovato chi ha sbagliato è lo scopo dell'analisi","Continuare a chiedere «perché» per capire quale problema di formazione, di organizzazione o di modalità del servizio ha reso possibile l'errore","Avviare subito un provvedimento nei confronti dell'operatore","Ricominciare l'analisi da un altro sintomo"],"a":1},{"id":"M2-06","text":["Un manager convoca una sessione di 5 Whys dopo un errore grave in produzione. Quali condizioni aumentano la probabilità di arrivare alla causa vera?"],"why":"Il metodo funziona se partecipano tutti i coinvolti, se si parte da sintomi specifici e se c'è fiducia reciproca (errori tollerati la prima volta, mai due volte lo stesso). Serve anche qualcuno con autorità sufficiente per far seguire il processo, attuare le raccomandazioni e arbitrare i disaccordi: escluderlo lo indebolisce. La caccia al colpevole spegne la fiducia.","src":"2.1 sl. 10 (note)","t":"multi","n":3,"opts":["Partire da un sintomo ben delimitato e specifico","Cercare subito chi ha sbagliato per sanzionarlo","Avere in sala tutte le persone coinvolte nel problema","Far partecipare solo i dirigenti, per evitare conflitti","Escludere chi ha autorità, per non condizionare il gruppo","Creare un clima di fiducia: il primo errore si tollera, lo stesso errore non due volte"],"a":[0,2,5]},{"id":"M2-07","text":["Il team ha costruito un diagramma di Ishikawa sul problema «Le spedizioni arrivano in ritardo ai clienti». Sulle lische ci sono queste voci:","Persone: turni del fine settimana scoperti · pochi operatori formati sul nuovo sistema. Metodi: ordini inseriti due volte a mano · ritardi di consegna ai clienti. Macchine: stampante delle etichette spesso ferma. Materiali: imballaggi consegnati in ritardo dal fornitore.","Quale voce non è una causa e va tolta o riformulata?"],"why":"Il diagramma mette in relazione gerarchica le cause con un unico effetto. «Ritardi di consegna ai clienti» è l'effetto stesso, non una causa: ripetere il problema su una lisca non aggiunge nulla. Le cause si raggruppano per categoria e di ciascuna si può scendere di livello chiedendosi il perché.","src":"2.1 sl. 11-12","t":"single","opts":["Turni del fine settimana scoperti","Pochi operatori formati sul nuovo sistema","Ritardi di consegna ai clienti","Stampante delle etichette spesso ferma","Imballaggi consegnati in ritardo dal fornitore"],"a":2},{"id":"M2-08","text":["Per ciascuna situazione scegli lo strumento più adatto: mappa mentale, 5 Whys, diagramma di Ishikawa oppure nessuno dei tre."],"why":"La mappa mentale esplora il contesto e evita di decidere sul sintomo invece che sul sistema. I 5 Whys scendono in profondità lungo una catena di cause fino al problema umano. Ishikawa organizza molte cause per livello e categoria rispetto a un effetto. Confrontare alternative con criteri e pesi non è compito di nessuno dei tre: è il metodo Fishbein.","src":"2.1 sl. 6-12; 2.2 sl. 12","t":"match","items":["Non sappiamo ancora quali aree (logistica, persone, tecnologia, brand) il problema tocchi: dobbiamo esplorare senza perdere dimensioni","Un errore tecnico si è ripetuto e vogliamo risalire alla radice organizzativa che lo rende possibile","Abbiamo molte cause possibili e vogliamo organizzarle per categoria rispetto a un unico effetto","Dobbiamo scegliere tra tre fornitori in base a criteri e pesi"],"cats":["Mappa mentale","5 Whys","Diagramma di Ishikawa","Nessuno dei tre"],"a":[0,1,2,3]},{"id":"M2-09","text":["Tre direttori di una società di servizi non si mettono d'accordo sull'acquisto di un nuovo software gestionale: ciascuno propone il prodotto che favorisce la propria funzione. Applicando la lezione del caso Mobil Class, qual è il primo passo più utile?"],"why":"Nel caso Mobil Class i 5 Whys hanno mostrato che il problema non era «dove» spostare la sede ma «come si decide insieme»: ogni funzione ottimizzava per sé, senza un quadro di priorità condiviso. Votare o scegliere i prodotti prima dei criteri ripete lo stesso errore.","src":"2.2 sl. 6-7 e 12","t":"single","opts":["Far votare il prodotto preferito","Delegare la scelta al reparto IT","Chiedere ai fornitori un'offerta migliore","Definire insieme i criteri prioritari e condivisi che il software deve soddisfare, prima di parlare di prodotti"],"a":3},{"id":"M2-10","text":["Un gruppo ha risolto un caso aziendale prima senza intelligenza artificiale e poi con un LLM, e confronta le due soluzioni. Quali comportamenti sono coerenti con quanto proposto nel modulo?"],"why":"L'IA entra dopo che il gruppo ha lavorato da solo, così si vede che cosa aggiunge e che cosa distorce. Il prompt orienta la risposta, quindi va analizzato; e la risposta va controllata sui dati e sui vincoli. L'IA non sostituisce il Problem Setting, dove si decide qual è il problema.","src":"Microprogettazione, Modulo 2","t":"multi","n":2,"opts":["Verificare le risposte dell'IA sui dati e sui vincoli del caso prima di farle proprie","Usare l'IA al posto del Problem Setting, che richiede troppo tempo","Adottare la soluzione dell'IA perché è più completa","Confrontare le due soluzioni e analizzare il prompt usato, per capire come ha orientato la risposta","Evitare l'IA nelle decisioni, perché non può aiutare"],"a":[0,3]}]},{"key":"M3","title":"Strumenti per decidere","modulo":"Modulo 3","durata":"12-14 minuti","richiamo":"Fishbein, SWOT e decisioni di gruppo (kibbutz del Negev).","q":[{"id":"M3-01","text":["Un direttore deve scegliere tra due piattaforme di formazione online. Criteri, pesi e voti (da 1 a 10) sono nella tabella. Calcola il totale pesato di A e di B e indica quale prevale."],"why":"Si moltiplica ogni voto per il peso e si somma: A = 3,60 + 2,10 + 1,25 = 6,95; B = 2,00 + 2,80 + 2,00 = 6,80. Con la media semplice, senza pesi, si sarebbe scelta B (7,00 contro 6,67): i pesi, cioè ciò che conta di più per chi decide, cambiano il risultato.","src":"3.1 sl. 3-4","t":"form","table":{"head":["Criterio","Peso","Piattaforma A","Piattaforma B"],"rows":[["Costo","40%","9","5"],["Qualità didattica","35%","6","8"],["Facilità d'uso","25%","5","8"]]},"fields":[{"k":"num","l":"Totale pesato della piattaforma A","a":6.95,"tol":0.01},{"k":"num","l":"Totale pesato della piattaforma B","a":6.8,"tol":0.01},{"k":"pick","l":"Quale piattaforma prevale?","opts":["A","B"],"a":0}]},{"id":"M3-02","text":["Un gruppo imposta la matrice Fishbein per scegliere una nuova sede con questi pesi: costo 30%, tempi 25%, qualità 25%, rischio 10%, immagine 20%. Che cosa non va?"],"why":"Nel metodo i pesi ripartiscono 100 punti di rilevanza tra i criteri: il totale peso deve fare 100%. Con 110% (30 + 25 + 25 + 10 + 20) ogni totale è sovrastimato. Quale criterio pesi di più è invece una scelta del gruppo, non un errore di metodo.","src":"3.1 sl. 3-4","t":"single","opts":["Niente: i pesi indicano la rilevanza e possono anche superare 100","I pesi sommano 110%: vanno riportati a 100%, altrimenti i totali sono gonfiati e non confrontabili con la scala dei voti","Cinque criteri sono troppi per una matrice","Il costo non può avere il peso più alto"],"a":1},{"id":"M3-03","text":["Il punteggio finale della matrice Fishbein sembra oggettivo. Quali elementi restano però frutto di un giudizio e vanno discussi dal gruppo?"],"why":"La matrice rende espliciti e discutibili i giudizi, non li elimina: i pesi dicono che cosa conta per chi decide e i voti dicono quanto ogni opzione lo soddisfa. Il calcolo è meccanico. Per questo il punteggio «oggettivo» è tale solo dentro i giudizi che l'hanno prodotto.","src":"3.1 sl. 3-4","t":"multi","n":2,"opts":["Le somme e le moltiplicazioni della matrice","L'ordine in cui compaiono le colonne","I pesi attribuiti ai criteri","Il fatto che i pesi sommino 100%","I voti dati a ciascuna opzione su ciascun criterio"],"a":[2,4]},{"id":"M3-04","text":["Un'azienda di assistenza tecnica compila la SWOT per decidere se aprire una nuova sede. Per ciascuna voce indica dove va collocata: punto di forza, punto di debolezza, opportunità o minaccia."],"why":"La SWOT incrocia variabili interne ed esterne: forze e debolezze dipendono da noi, opportunità e minacce dal contesto. L'errore più comune è mettere tra le forze un fatto esterno: la chiusura del concorrente aiuta l'azienda ma non è una sua forza, è un'opportunità. Allo stesso modo la normativa è una minaccia che viene dal contesto, anche se rivela una nostra mancanza.","src":"3.1 sl. 5-6","t":"match","items":["«La nostra rete di assistenza copre tutta la regione.»","«Il gestionale obsoleto rallenta l'evasione degli ordini.»","«Il principale concorrente ha chiuso lo stabilimento della zona.»","«Una nuova normativa renderà obbligatoria una certificazione che non abbiamo.»","«La domanda di manutenzione programmata è in crescita.»","«Il turnover dei tecnici è alto.»"],"cats":["Punto di forza","Punto di debolezza","Opportunità","Minaccia"],"a":[0,1,2,3,2,1]},{"id":"M3-05","text":["Un'azienda vuole prima fare il punto su forze, debolezze, opportunità e minacce, e poi scegliere tra tre modalità di lancio di un nuovo servizio. Quale uso degli strumenti è più sensato?"],"why":"La SWOT è un riassunto delle analisi svolte: riporta le considerazioni più importanti e permette di rivedere rapidamente le risultanze prima di scegliere. Il metodo Fishbein serve a confrontare alternative: criteri con un peso, voto di ciascuna opzione su ciascun criterio, totale pesato. I due strumenti si completano e non si sostituiscono.","src":"3.1 sl. 3-6","t":"single","opts":["SWOT per riassumere il quadro delle analisi e Fishbein per confrontare le tre modalità con criteri ponderati","Fishbein per riassumere il quadro delle analisi e SWOT per confrontare le tre modalità","Solo SWOT: porta da sola alla scelta della modalità migliore","Solo Fishbein: i suoi criteri contengono già forze, debolezze, opportunità e minacce"],"a":0},{"id":"M3-06","text":["Siete in un gruppo di 13 ministri di un kibbutz, con 500.000 euro da investire e un'ora di tempo. Nei primi cinque minuti il responsabile dello sviluppo economico presenta con molta sicurezza il suo progetto, e il gruppo comincia a discutere soltanto di quello. Nessuno ha ancora parlato di criteri. Quale mossa migliora di più la qualità del processo?"],"why":"Il gruppo si è lasciato ancorare alla prima proposta, presentata con sicurezza. Prima di valutare le opzioni conviene stabilire un metro comune (criteri e, se serve, pesi) e confrontare tutte le proposte con quello. Nel kibbutz conta più il processo del risultato: votare subito o nominare un leader chiude il confronto senza metodo.","src":"3.2 Kibbutz del Negev","t":"single","opts":["Fermare il gruppo e fissare prima i criteri di scelta e un metodo, poi valutare tutte le proposte con lo stesso metro","Lasciar proseguire: la decisione migliore emergerà dalla discussione","Chiedere al più sicuro di fare il leader del gruppo","Votare subito a maggioranza, per non perdere tempo"],"a":0},{"id":"M3-07","text":["Nella simulazione del kibbutz osservi un gruppo mentre decide. Quali segnali indicano che il processo sta andando male?"],"why":"Sono segnali di un processo debole: la prima proposta che ancora il gruppo, l'influenza di chi parla di più al posto del confronto con i criteri, la decisione presa all'ultimo senza criteri e rischi. Un metodo condiviso, la partecipazione di tutti e il cambiare idea davanti a un argomento nuovo sono invece segnali di un buon processo.","src":"3.2 Kibbutz del Negev","t":"multi","n":3,"opts":["Il primo che ha parlato ha di fatto stabilito il perimetro della discussione","Tutti e 13 i ruoli hanno parlato almeno una volta","Chi parla di più viene seguito senza che i suoi argomenti siano confrontati con alcun criterio","Il gruppo ha scelto un metodo comune all'inizio","Si arriva alla decisione a pochi minuti dalla scadenza senza aver discusso criteri e rischi","Qualcuno ha cambiato idea dopo aver ascoltato un argomento nuovo"],"a":[0,2,4]},{"id":"M3-08","text":["Un'azienda ha cinque valori guida: sicurezza, innovazione, sostenibilità, rapidità, costi contenuti. Deve scegliere tra sei progetti di investimento e un gruppo vuole usare il metodo Fishbein. Quale impostazione è più sensata?"],"why":"I criteri sono ciò che conta per chi decide, qui i valori guida; le opzioni sono i progetti. La discussione sui pesi è il punto in cui il gruppo scopre che cosa vuole davvero, quindi non va saltata. Chi vota solo il progetto della propria area è parte in causa.","src":"3.1 sl. 3-4","t":"single","opts":["Usare i sei progetti come criteri e i valori come opzioni","Dare a tutti i criteri lo stesso peso senza discuterne, per evitare conflitti","Usare i valori (eventualmente integrati da vincoli di budget e tempi) come criteri, discutere i pesi tutti insieme e dare i voti ai progetti criterio per criterio","Far votare a ciascun responsabile soltanto il progetto della propria area"],"a":2},{"id":"M3-09","text":["Un gruppo compila una matrice Fishbein e si accorge che i voti sono stati dati sapendo già quale opzione «doveva vincere»: la matrice serve a giustificare, non a decidere. Quali mosse riducono il rischio?"],"why":"Il giudizio entra nei numeri di nascosto. Fissare i pesi prima di vedere i voti toglie la possibilità di aggiustarli per far vincere un'opzione, e i voti individuali confrontati dopo fanno emergere le differenze da discutere. Togliere i pesi o i criteri impoverisce la matrice; far votare ai proponenti peggiora il conflitto di interessi.","src":"3.1 sl. 3-4","t":"multi","n":2,"opts":["Eliminare i pesi, che complicano il calcolo","Fissare e discutere i pesi prima di dare i voti","Far dare i voti a chi propone ciascuna opzione","Ridurre i criteri a uno solo","Far votare ciascuno da solo e poi confrontare le differenze"],"a":[1,4]},{"id":"M3-10","text":["Riprendi le due piattaforme A e B con gli stessi voti. Il direttore dice: «Qualità e facilità d'uso contano molto più del costo» e ridistribuisce i pesi come in tabella. Ricalcola i totali: che cosa succede alla scelta?"],"why":"A = 1,35 + 2,70 + 2,00 = 6,05; B = 0,75 + 3,60 + 3,20 = 7,55. La scelta si ribalta cambiando solo i pesi: il punteggio non è oggettivo, dipende da ciò che il gruppo ha deciso conti di più. Una discussione onesta sui pesi vale quanto il calcolo.","src":"3.1 sl. 3-4","t":"form","table":{"head":["Criterio","Nuovo peso","Piattaforma A","Piattaforma B"],"rows":[["Costo","15%","9","5"],["Qualità didattica","45%","6","8"],["Facilità d'uso","40%","5","8"]]},"fields":[{"k":"num","l":"Nuovo totale della piattaforma A","a":6.05,"tol":0.01},{"k":"num","l":"Nuovo totale della piattaforma B","a":7.55,"tol":0.01},{"k":"pick","l":"Quale piattaforma prevale ora?","opts":["A","B"],"a":1}]}]},{"key":"M4","title":"Decisioni creative","modulo":"Modulo 4","durata":"10-12 minuti","richiamo":"Pensiero laterale, provocazioni e Sei Cappelli.","q":[{"id":"M4-01","text":["Un team di assistenza usa da anni la stessa procedura, e le soluzioni proposte sono sempre variazioni delle solite. Arriva un tipo di richiesta mai visto e nessuno propone idee diverse. Che cosa spiega meglio questo blocco?"],"why":"Il cervello trasforma ogni comportamento in routine perché pensare costa fatica. Questo modo di pensare è molto efficiente per compiti e decisioni abituali, ma inutile davanti a un problema nuovo: servono tecniche per uscire dalle strade privilegiate.","src":"4.1 sl. 2","t":"single","opts":["Mancano persone di talento","Il pensiero veloce, efficiente nei compiti abituali ma inutile su un problema nuovo, riporta il team sulle strade già percorse","Il team è troppo creativo e si disperde","Il team ha poco pensiero convergente"],"a":1},{"id":"M4-02","text":["Per ciascuna frase indica se esprime pensiero divergente o pensiero convergente."],"why":"Il pensiero divergente genera molte possibili soluzioni; il convergente organizza le informazioni in modo logico per arrivare alla risposta corretta. Funzionano meglio insieme: prima si apre, poi si sceglie.","src":"4.1 sl. 5","t":"match","items":["«Elenchiamo in dieci minuti più modi possibile di ridurre le attese al call center, senza scartarne nessuno.»","«Tra le venticinque idee emerse scegliamo le tre da sperimentare, con criteri chiari.»","«E se i clienti non avessero bisogno di chiamare affatto?»","«Organizziamo i dati in modo logico per arrivare all'unica risposta corretta.»","«Dopo il brainstorming riduciamo le opzioni finché ne resta una.»"],"cats":["Pensiero divergente","Pensiero convergente"],"a":[0,1,0,1,1]},{"id":"M4-03","text":["Per ciascuna frase indica se esprime pensiero verticale o pensiero laterale."],"why":"Il pensiero verticale è selettivo, analitico, sequenziale, usa la negazione per bloccare percorsi e tiene fisse definizioni e classificazioni. Il laterale è produttivo, procede a salti, non usa la negazione e accoglie le intrusioni del caso. Il laterale non sostituisce il verticale: lo integra.","src":"4.1 sl. 6-8","t":"match","items":["«Escludo questa strada: non è praticabile.»","«Salto a un'idea senza legami apparenti per vedere dove porta.»","«Procedo per passi ordinati: ciascuno discende dal precedente.»","«Colgo e sviluppo un'osservazione casuale uscita nella conversazione.»","«Fisso prima le definizioni e le classificazioni del problema e non le cambio.»"],"cats":["Pensiero verticale","Pensiero laterale"],"a":[0,1,0,1,0]},{"id":"M4-04","text":["Per ciascun esempio indica la tecnica di provocazione di De Bono: inversione, esagerazione, distorsione oppure parole casuali."],"why":"L'inversione capovolge un assunto, l'esagerazione ne amplifica una caratteristica, la distorsione cambia la normale sequenza delle operazioni, le parole casuali alimentano associazioni non dirette. Nel corso gli esempi sono i bar che regalano il caffè, un'auto per cento famiglie (car sharing), la lettera sigillata dopo l'imbucamento, «conto bancario» con «quadrato», «morbido», «solare».","src":"4.1 sl. 9","t":"match","items":["Da «i clienti pagano per ricevere il servizio» a «i clienti vengono pagati per usare il servizio»","Da «un ufficio per venti persone» a «un ufficio per duemila persone»","Da «prima si produce, poi si vende» a «prima si vende, poi si produce»","Per migliorare la mensa aziendale si accosta al tema la parola «ombrello», estratta a caso"],"cats":["Inversione","Esagerazione","Distorsione","Parole casuali"],"a":[0,1,2,3]},{"id":"M4-05","text":["Un team parte dall'assunto «le biblioteche prestano libri» e lo provoca con: «Le biblioteche pagano chi legge». Che cosa si fa con una provocazione come questa nel pensiero laterale?"],"why":"Il pensiero laterale non usa la negazione e non scarta l'assurdo: lo attraversa per far nascere idee. Dall'inversione «i bar regalano il caffè» sono nati i bar-coworking che vendono il tempo di permanenza. La valutazione arriva dopo, nella fase convergente.","src":"4.1 sl. 8-9","t":"single","opts":["La si usa come trampolino: non per realizzarla, ma per generare direzioni nuove (premi alla lettura, abbonamenti, collaborazioni)","La si scarta subito, perché assurda","La si valuta subito sul piano dei costi","La si considera la prova che il problema è posto male"],"a":0},{"id":"M4-06","text":["Nell'esercizio dell'elettricista pigro, con una sola visita alla stanza della lampadina, il problema sembra impossibile: tre interruttori e un controllo che dice solo «accesa» o «spenta». Che cosa ha fatto la soluzione?"],"why":"Con la sola luce un controllo distingue due casi, e i casi sono tre. La soluzione aggiunge un segnale che il testo non dichiarava, il calore: due interruttori accesi per qualche minuto, poi se ne spegne uno. Lampadina accesa, spenta e calda, spenta e fredda sono tre esiti diversi. Il blocco era dare per scontato che l'unico segnale fosse la luce.","src":"4.1 sl. 10-11","t":"single","opts":["Ha tirato a indovinare e ha avuto fortuna","Ha aggirato il vincolo della sola visita","Ha provato tutte le combinazioni possibili","Ha cambiato il tipo di informazione utilizzabile (il calore della lampadina, oltre alla luce), così da distinguere tre casi con un solo controllo"],"a":3},{"id":"M4-07","text":["Nell'esercizio «La gamba» devi ricostruire la storia ponendo domande a cui si risponde solo sì o no. Quale atteggiamento aiuta di più?"],"why":"Partire dall'ipotesi più probabile e scartare le altre è pensiero verticale, che si muove solo se vede già una direzione e usa la negazione. La storia della gamba (tre sopravvissuti a un incidente aereo che si cibano a turno di una gamba) è fuori dalle ipotesi probabili: si trova accogliendo anche le ipotesi bizzarre come strumento per scegliere le domande.","src":"4.1 sl. 6-8 e 12-13","t":"single","opts":["Partire dall'ipotesi più probabile e approfondirla finché non regge","Chiedere al docente di dare indizi","Formulare anche ipotesi improbabili o bizzarre e usarle per scegliere domande che le distinguano, senza scartarle subito con un «impossibile»","Cercare la risposta logica unica ragionando passo dopo passo"],"a":2},{"id":"M4-08","text":["Per ciascuna frase detta in una riunione indica il cappello dei Sei Cappelli in uso: bianco, rosso, nero, giallo, verde oppure blu."],"why":"Bianco: fatti e cifre. Rosso: emozioni e intuito. Nero: rischi, pericoli, difetti. Giallo: ottimismo e benefici. Verde: creatività senza vincoli. Blu: la direzione del processo, l'orchestra.","src":"4.1 sl. 14-16","t":"match","items":["«Quanti ticket ha chiuso il team negli ultimi tre mesi? Abbiamo dati?»","«L'idea di cambiare ancora strumento mi dà fastidio, a pelle.»","«Se il fornitore fallisce restiamo senza assistenza: è un rischio serio.»","«Questa soluzione potrebbe farci risparmiare due ore a settimana per persona.»","«E se facessimo le riunioni camminando?»","«Fermiamoci: ora siamo nella fase dei fatti, poi passiamo alle idee.»"],"cats":["Cappello bianco","Cappello rosso","Cappello nero","Cappello giallo","Cappello verde","Cappello blu"],"a":[0,1,2,3,4,5]},{"id":"M4-09","text":["Un gruppo lavora con i Sei Cappelli sul tema «come migliorare la comunicazione in un team virtuale». Quali comportamenti sono coerenti con il metodo?"],"why":"L'importante è sapere quale pensiero si sta usando e perché. La sequenza suggerita parte dai fatti, poi usa giallo e verde e infine rosso e nero per mettere in luce i problemi. I cappelli sono modi di pensare, non tipi di persona: ciascuno li indossa a turno. Il blu è di chi guida il gruppo, ma non è un'esclusiva.","src":"4.1 sl. 14-17","t":"multi","n":3,"opts":["Dichiarare quale cappello si indossa e perché, in ogni momento","Usare il cappello nero all'inizio, per scartare subito le idee deboli","Assegnare a ciascuno sempre lo stesso cappello, in base al carattere","Partire dai fatti (bianco), usare poi ottimismo e creatività (giallo e verde) e chiudere con emozioni e rischi (rosso e nero) per prevenire i problemi","Considerare il cappello blu un'esclusiva del moderatore","Lasciare il cappello blu a chi guida il gruppo, senza esclusività"],"a":[0,3,5]},{"id":"M4-10","text":["Dopo 40 minuti di lavoro divergente il gruppo ha 30 idee su come ridurre le riunioni inutili. Che cosa conviene fare ora per non perdere il valore della fase creativa?"],"why":"Divergente e convergente funzionano meglio insieme: dopo aver aperto si organizza e si sceglie, e gli strumenti del Modulo 3 (criteri e pesi) servono proprio a questo. Votare l'originalità o scartare il rischioso reintroduce il giudizio che la fase creativa aveva sospeso; ricominciare da zero butta il lavoro fatto.","src":"4.1 sl. 5; 3.1 sl. 3-4","t":"single","opts":["Votare a maggioranza l'idea più originale","Passare al pensiero convergente: raggruppare le idee e valutarle con criteri chiari (anche con il metodo Fishbein), scegliendo le più promettenti","Scartare subito le idee che sembrano rischiose","Ripartire da zero con un nuovo brainstorming"],"a":1}]}];
+const GLOSS = {"SWOT":"Strengths, Weaknesses, Opportunities, Threats: punti di forza, debolezze, opportunità, minacce","IA":"Intelligenza artificiale","IT":"Information Technology, i sistemi informatici","LLM":"Large Language Model: il modello linguistico che sta dietro ad assistenti come ChatGPT o Claude"};
+
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+};
+const fmt = (x) => (Math.round(x * 10) / 10).toString().replace('.', ',');
+const T = (q) => (Array.isArray(q.text) ? q.text.join(' ') : q.text);
+/* ---------- stato ---------- */
+let S = { edition: '', pid: '', view: 'home', test: null, qi: 0, filter: 'bad', statsTest: -1, key: '', scope: 'ed', lfMod: -1, proj: false, hideNames: false };
+let DB = { answers: {}, done: {}, lessons: {} };   // risposte in corso, test consegnati e lesson learned, per edizione+partecipante
+const dbKey = () => 'dmt:' + S.edition + ':' + S.pid;
+const saveDB = () => LS.set(dbKey(), DB);
+function rnd4() { const a = 'abcdefghjkmnpqrstuvwxyz23456789'; let s = ''; for (let i = 0; i < 6; i++) s += a[Math.floor(Math.random() * a.length)]; return s; }
+function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+function rng(seed) { let a = seed; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function shuffled(n, seedStr, notIdentity) {
+  const idx = [...Array(n).keys()], r = rng(hash(seedStr));
+  for (let i = n - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
+  if (notIdentity && n > 1 && idx.every((v, i) => v === i)) [idx[0], idx[1]] = [idx[1], idx[0]];
+  return idx;
+}
+const perm = (q, n) => q.fixed ? [...Array(n).keys()] : shuffled(n, S.pid + q.id);
+/* ---------- risposte ---------- */
+const getA = (q) => (DB.answers[S.test] || {})[q.id];
+function setA(q, v) { (DB.answers[S.test] = DB.answers[S.test] || {})[q.id] = v; saveDB(); }
+function answered(q) {
+  const a = getA(q);
+  if (a === undefined || a === null) return false;
+  if (q.t === 'single') return typeof a === 'number';
+  if (q.t === 'multi') return a.length > 0;
+  if (q.t === 'match') return a.every((x) => x !== null && x !== undefined);
+  if (q.t === 'order') return true;
+  if (q.t === 'form') return q.fields.every((f, i) => a[i] !== undefined && a[i] !== '' && a[i] !== null);
+  return false;
+}
+const num = (s) => parseFloat(String(s).replace(',', '.').trim());
+const numOk = (f, v) => v !== undefined && v !== '' && v !== null && Math.abs(num(v) - f.a) <= (f.tol || 1e-9) + 1e-12;
+function check(q, a) {
+  if (a === undefined || a === null) return { ok: 0, f: 0 };
+  if (q.t === 'single') { const ok = a === q.a ? 1 : 0; return { ok, f: ok }; }
+  if (q.t === 'multi') { const hits = a.filter((i) => q.a.includes(i)).length; const f = hits / q.n; return { ok: hits === q.n && a.length === q.n ? 1 : 0, f }; }
+  if (q.t === 'match') { const c = q.a.filter((x, i) => a[i] === x).length; return { ok: c === q.a.length ? 1 : 0, f: c / q.a.length }; }
+  if (q.t === 'order') { const ord = a.length ? a : []; const c = ord.filter((x, i) => x === i).length; return { ok: c === q.items.length ? 1 : 0, f: c / q.items.length }; }
+  if (q.t === 'form') {
+    let c = 0;
+    q.fields.forEach((f, i) => { const v = a[i]; if (f.k === 'num') { if (numOk(f, v)) c++; } else if (v === f.a) c++; });
+    return { ok: c === q.fields.length ? 1 : 0, f: c / q.fields.length };
+  }
+  return { ok: 0, f: 0 };
+}
+function givenText(q, a) {
+  if (a === undefined || a === null) return 'nessuna risposta';
+  if (q.t === 'single') return typeof a === 'number' ? q.opts[a] : 'nessuna risposta';
+  if (q.t === 'multi') return a.length ? [...a].sort((x, y) => x - y).map((i) => q.opts[i]).join(' · ') : 'nessuna selezione';
+  if (q.t === 'match') return q.items.map((it, i) => it + ' → ' + (a[i] === null || a[i] === undefined ? '—' : q.cats[a[i]])).join(' · ');
+  if (q.t === 'order') return a.map((i) => q.items[i]).join(' → ');
+  if (q.t === 'form') return q.fields.map((f, i) => f.l + ': ' + (a[i] === undefined || a[i] === '' ? '—' : (f.k === 'pick' ? f.opts[a[i]] : a[i]))).join(' · ');
+  return '';
+}
+function correctText(q) {
+  if (q.t === 'single') return q.opts[q.a];
+  if (q.t === 'multi') return q.a.map((i) => q.opts[i]).join(' · ');
+  if (q.t === 'match') return q.items.map((it, i) => it + ' → ' + q.cats[q.a[i]]).join(' · ');
+  if (q.t === 'order') return q.items.join(' → ');
+  if (q.t === 'form') return q.fields.map((f) => f.l + ': ' + (f.k === 'pick' ? f.opts[f.a] : String(f.a).replace('.', ','))).join(' · ');
+  return '';
+}
+function compact(q, a) {   // forma sintetica della risposta da inviare
+  if (a === undefined || a === null) return '';
+  if (q.t === 'single') return String(a);
+  if (q.t === 'multi') return [...a].sort((x, y) => x - y).join(',');
+  if (q.t === 'match') return a.map((x) => (x === null || x === undefined ? '-' : x)).join(',');
+  if (q.t === 'order') return a.join(',');
+  if (q.t === 'form') return a.map((x) => (x === undefined ? '' : String(x))).join('|');
+  return '';
+}
+/* ---------- invio e raccolta ---------- */
+const QKEY = 'dmt:queue', LKEY = () => 'dmt:local:' + S.edition, LLKEY = () => 'dmt:locall:' + S.edition;
+function enqueue(payload) { const q = LS.get(QKEY, []).filter((p) => subKey(p) !== subKey(payload)); q.push(payload); LS.set(QKEY, q); }
+const subKey = (p) => (p.action === 'lesson' ? ['L', p.edition, p.pid, p.test, p.rev] : ['T', p.edition, p.pid, p.test, p.attempt]).join('|');
+let FLUSHING = false, AGAIN = false;
+async function flush() {   // un invio alla volta; toglie dalla coda solo ciò che il servizio ha confermato
+  if (FLUSHING) { AGAIN = true; return; }
+  FLUSHING = true;
+  try {
+    do {
+      AGAIN = false;
+      const q = LS.get(QKEY, []);
+      if (!q.length || !CONFIG.endpoint) break;
+      const sent = [];
+      for (const p of q) {
+        try {
+          const r = await fetch(CONFIG.endpoint, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(p) });
+          const j = await r.json();
+          if (j && j.ok) sent.push(subKey(p));
+        } catch (e) { /* resta in coda */ }
+      }
+      LS.set(QKEY, LS.get(QKEY, []).filter((p) => !sent.includes(subKey(p))));
+    } while (AGAIN);
+  } finally { FLUSHING = false; updStatus(); }
+}
+function updStatus() { const el = document.getElementById('sendstat'); if (!el) return; const n = LS.get(QKEY, []).length; el.textContent = CONFIG.endpoint ? (n ? n + ' invii in attesa: riprova più tardi con la connessione attiva.' : 'Risposte inviate.') : 'Modalità prova: le risposte restano su questo dispositivo.'; }
+function submit() {
+  const t = TESTS[S.test], ans = DB.answers[S.test] || {};
+  const att = ((DB.done[S.test] || {}).attempt || 0) + 1;
+  let score = 0; const rows = t.q.map((q) => { const c = check(q, ans[q.id]); score += c.f; return { q: q.id, ok: c.ok, f: Math.round(c.f * 100) / 100, g: compact(q, ans[q.id]) }; });
+  score = Math.round(score * 100) / 100;
+  const payload = { action: 'test', v: CONFIG.appVersion, edition: S.edition, pid: S.pid, test: t.key, attempt: att, ts: new Date().toISOString(), score, n: t.q.length, answers: rows };
+  DB.done[S.test] = { attempt: att, score, n: t.q.length, rows, answersSnap: JSON.parse(JSON.stringify(ans)) };
+  saveDB();
+  const loc = LS.get(LKEY(), []); loc.push(payload); LS.set(LKEY(), loc);   // copia locale, usata dalla pagina statistiche in modalità prova
+  enqueue(payload); flush();
+}
+function sendLesson(text, name) {
+  const t = TESTS[S.test], cur = DB.lessons[S.test] || {};
+  const payload = { action: 'lesson', v: CONFIG.appVersion, edition: S.edition, pid: S.pid, test: t.key, rev: (cur.rev || 0) + 1, ts: new Date().toISOString(), name: name, text: text };
+  DB.lessons[S.test] = { text, name, rev: payload.rev, sent: true };
+  saveDB(); LS.set('dmt:name', name);
+  const loc = LS.get(LLKEY(), []).filter((x) => !(x.pid === payload.pid && x.test === payload.test)); loc.push(payload); LS.set(LLKEY(), loc);
+  enqueue(payload); flush();
+}
+/* ---------- viste ---------- */
+function setNav(html) { const n = $('#nav'); if (!html) { n.hidden = true; return; } n.hidden = false; $('#navin').innerHTML = html; }
+function focusTop() { const h = $('#app h1, #app .qtext'); if (h) { h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } window.scrollTo(0, 0); }
+let AUTO = null;
+function stopAuto() { if (AUTO) { clearInterval(AUTO); AUTO = null; } }
+function render() {
+  if (!(S.view === 'stats' && S.statsTest === -2)) stopAuto();
+  if (S.view !== 'stats') { S.proj = false; }
+  document.body.classList.toggle('proj', S.proj);
+  $('#app').classList.toggle('wide', S.view === 'stats');
+  $('#hbtn').hidden = !(S.view === 'test' || S.view === 'result' || S.view === 'stats');
+  if (S.view === 'home') vHome(); else if (S.view === 'test') vTest(); else if (S.view === 'result') vResult(); else if (S.view === 'stats') vStats(); else vStart();
+  focusTop();
+}
+function vStart() {
+  $('#sub').textContent = 'Test per modulo';
+  setNav('');
+  $('#app').innerHTML = `<p class="eyebrow">Corso di Decision Making</p><h1>Test e lesson learned</h1>
+  <p class="lead">Quattro brevi test, uno per modulo, e una riflessione finale su che cosa cambia nel vostro lavoro e nella vostra vita.</p>
+  <div class="card"><p style="margin:0 0 6px"><b>Non è una verifica.</b> Serve a voi per capire che cosa avete assimilato e a noi per capire che cosa riprendere in aula.</p>
+  <p style="margin:0" class="small">Le risposte ai test sono anonime: non vengono raccolti né nomi né dati personali, solo il codice dell'edizione e un codice casuale generato da questo dispositivo. Nella lesson learned il nome è facoltativo.</p></div>
+  <div class="field"><label for="ed">Codice dell'edizione (lo trovate in aula)</label><input id="ed" autocomplete="off" autocapitalize="characters" value="${esc(S.edition)}" placeholder="per esempio DM-ENEL-2027-01-15"></div>
+  <div class="stack"><button class="btn primary" id="go">Inizia</button></div>`;
+  $('#go').onclick = () => { const v = $('#ed').value.trim().toUpperCase().replace(/[^A-Z0-9_-]/g, ''); if (!v) { $('#ed').focus(); return; } enter(v); };
+  $('#ed').onkeydown = (e) => { if (e.key === 'Enter') $('#go').click(); };
+}
+function enter(ed) {
+  S.edition = ed;
+  const last = LS.get('dmt:last', {});
+  S.pid = (last.edition === ed && last.pid) ? last.pid : rnd4();
+  LS.set('dmt:last', { edition: ed, pid: S.pid });
+  DB = LS.get(dbKey(), { answers: {}, done: {}, lessons: {} });
+  DB.lessons = DB.lessons || {};
+  S.view = 'home'; render(); flush();
+}
+function vHome() {
+  $('#sub').textContent = 'Edizione ' + S.edition;
+  setNav('');
+  const tiles = TESTS.map((t, i) => { const d = DB.done[i]; const prog = Object.keys(DB.answers[i] || {}).length; const l = DB.lessons[i];
+    return `<button class="tile ${d ? 'done' : ''}" data-i="${i}"><span class="no">${i + 1}</span><span><b>${esc(t.modulo)} · ${esc(t.title)}</b><small>${t.q.length} domande · ${esc(t.durata)}${d ? (l && l.sent ? ' · lesson learned inviata' : ' · manca la lesson learned') : ''}</small></span><span class="st">${d ? fmt(d.score) + '/' + d.n : (prog ? 'in corso' : '')}</span></button>`; }).join('');
+  $('#app').innerHTML = `<p class="eyebrow">Edizione ${esc(S.edition)}</p><h1>Scegli il test</h1>
+  <p class="lead">Fate il test del modulo appena concluso. Dopo la consegna vedete la correzione commentata e scrivete la vostra lesson learned.</p>${tiles}
+  <p class="small" id="sendstat"></p>
+  <p class="small"><button class="btn small" id="chg">Cambia edizione</button> <button class="btn small" id="stt">Statistiche del docente</button></p>`;
+  document.querySelectorAll('.tile').forEach((b) => b.onclick = () => openTest(+b.dataset.i));
+  $('#chg').onclick = () => { S.view = 'start'; render(); };
+  $('#stt').onclick = () => askKey();
+  updStatus();
+}
+function openTest(i) {
+  S.test = i;
+  if (DB.done[i]) { S.view = 'result'; S.filter = 'bad'; render(); return; }
+  S.qi = 0; S.view = 'test'; render();
+}
+function tableHtml(tb) { return `<div style="overflow-x:auto"><table class="t"><thead><tr>${tb.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${tb.rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`; }
+function corpus(q) { const a = [T(q)]; (q.opts || []).forEach((x) => a.push(x)); (q.items || []).forEach((x) => a.push(x)); (q.cats || []).forEach((x) => a.push(x)); if (q.table) q.table.rows.concat([q.table.head]).forEach((r) => r.forEach((c) => a.push(c))); (q.fields || []).forEach((f) => { a.push(f.l); (f.opts || []).forEach((x) => a.push(x)); }); return a.join(' \n '); }
+function sigleOf(q) { const c = corpus(q); return Object.keys(GLOSS).filter((k) => new RegExp('(^|[^A-Za-zÀ-ÿ0-9&])' + k.replace(/[&]/g, '\\&') + '($|[^A-Za-zÀ-ÿ0-9&])').test(c)); }
+function sigleHtml(q) { const k = sigleOf(q); return k.length ? `<div class="sigle"><b>Sigle</b><ul>${k.map((x) => `<li><b>${esc(x)}</b>: ${esc(GLOSS[x])}</li>`).join('')}</ul></div>` : ''; }
+const typeLabel = (q) => ({ single: 'Una sola risposta', multi: 'Scegli ' + q.n + ' risposte', match: 'Abbinamento', order: 'Ordinamento', form: 'Calcolo e lettura' }[q.t]);
+function textHtml(q) {   // paragrafi del contesto in tono normale, l'ultimo (la domanda) in evidenza
+  const p = Array.isArray(q.text) ? q.text : [q.text];
+  return p.slice(0, -1).map((x) => `<p class="scn">${esc(x)}</p>`).join('') + `<h1 class="qtext">${esc(p[p.length - 1])}</h1>`;
+}
+function vTest() {
+  const t = TESTS[S.test], q = t.q[S.qi], n = t.q.length;
+  $('#sub').textContent = t.modulo + ' · ' + t.title;
+  let body = '';
+  if (q.table && q.t !== 'form') body += tableHtml(q.table);
+  if (q.t === 'single') {
+    const a = getA(q), p = perm(q, q.opts.length);
+    body += `<div class="opts" role="radiogroup" aria-label="Risposte">${p.map((i) => `<button class="opt" role="radio" aria-checked="${a === i}" data-i="${i}">${esc(q.opts[i])}</button>`).join('')}</div>`;
+  } else if (q.t === 'multi') {
+    const a = getA(q) || [], p = perm(q, q.opts.length), full = a.length >= q.n;
+    body += `<p class="hint"><b>Scegli ${q.n} risposte.</b> Ne hai scelte ${a.length} su ${q.n}${full ? ': per cambiare, togli prima una scelta.' : '.'}</p><div class="opts">${p.map((i) => { const on = a.includes(i); return `<button class="opt${full && !on ? ' lock' : ''}" aria-pressed="${on}" ${full && !on ? 'aria-disabled="true"' : ''} data-i="${i}">${esc(q.opts[i])}</button>`; }).join('')}</div>`;
+  } else if (q.t === 'match') {
+    const a = getA(q) || q.items.map(() => null), p = shuffled(q.items.length, S.pid + q.id + 'm');
+    body += p.map((k) => `<div class="mrow"><p>${esc(q.items[k])}</p><div class="chips" role="group" aria-label="${esc(q.items[k])}">${q.cats.map((c, ci) => `<button class="opt" aria-pressed="${a[k] === ci}" data-k="${k}" data-c="${ci}">${esc(c)}</button>`).join('')}</div></div>`).join('');
+  } else if (q.t === 'order') {
+    let a = getA(q); if (!a) { a = shuffled(q.items.length, S.pid + q.id + 'o', true); setA(q, a); }
+    body += `<p class="hint">Usa le frecce per portare ogni voce nella posizione giusta.</p><ol class="ord">${a.map((v, pos) => `<li><span class="n">${pos + 1}</span><span class="t">${esc(q.items[v])}</span><button data-up="${pos}" aria-label="Sposta su" ${pos === 0 ? 'disabled' : ''}>▲</button><button data-dn="${pos}" aria-label="Sposta giù" ${pos === a.length - 1 ? 'disabled' : ''}>▼</button></li>`).join('')}</ol>`;
+  } else if (q.t === 'form') {
+    const a = getA(q) || [];
+    if (q.table) body += tableHtml(q.table);
+    body += `<p class="hint">Per i numeri puoi usare la virgola o il punto; basta la precisione dei centesimi.</p>` + q.fields.map((f, i) => f.k === 'num'
+      ? `<div class="frow"><label for="f${i}">${esc(f.l)}</label><input id="f${i}" inputmode="decimal" autocomplete="off" value="${a[i] !== undefined ? esc(a[i]) : ''}" data-f="${i}"></div>`
+      : `<div class="frow"><label>${esc(f.l)}</label><div class="chips" role="group">${f.opts.map((o, oi) => `<button class="opt" aria-pressed="${a[i] === oi}" data-f="${i}" data-o="${oi}">${esc(o)}</button>`).join('')}</div></div>`).join('');
+  }
+  $('#app').innerHTML = `<div class="progress"><span>Domanda <b>${S.qi + 1}</b> di ${n}</span><span>${esc(t.modulo)}</span></div>
+  <div class="bar"><span style="width:${((S.qi + 1) / n) * 100}%"></span></div>
+  <div class="item"><p class="qtype">${esc(typeLabel(q))}</p>${textHtml(q)}${body}${sigleHtml(q)}</div>`;
+  const last = S.qi === n - 1;
+  setNav(`<button class="btn" id="bk" ${S.qi === 0 ? 'disabled' : ''}>Indietro</button><button class="btn" id="lst">Elenco</button><button class="btn primary grow" id="fw">${last ? 'Consegna' : 'Avanti'}</button>`);
+  $('#bk').onclick = () => { S.qi--; render(); };
+  $('#lst').onclick = () => openMap();
+  $('#fw').onclick = () => { if (last) confirmSubmit(); else { S.qi++; render(); } };
+  bindQ(q);
+}
+function keepScroll(fn) { const y = window.scrollY; fn(); window.scrollTo(0, y); }
+function bindQ(q) {
+  const A = document.querySelectorAll('#app .opt');
+  if (q.t === 'single') A.forEach((b) => b.onclick = () => { setA(q, +b.dataset.i); keepScroll(() => { vTest(); }); });
+  if (q.t === 'multi') A.forEach((b) => b.onclick = () => { const a = [...(getA(q) || [])], i = +b.dataset.i; const k = a.indexOf(i); if (k >= 0) a.splice(k, 1); else if (a.length < q.n) a.push(i); else return; setA(q, a); keepScroll(() => vTest()); });
+  if (q.t === 'match') A.forEach((b) => b.onclick = () => { const a = [...(getA(q) || q.items.map(() => null))]; const k = +b.dataset.k, c = +b.dataset.c; a[k] = a[k] === c ? null : c; setA(q, a); keepScroll(() => vTest()); });
+  if (q.t === 'order') {
+    document.querySelectorAll('[data-up],[data-dn]').forEach((b) => b.onclick = () => { const a = [...getA(q)]; const p = +(b.dataset.up ?? b.dataset.dn); const d = b.dataset.up !== undefined ? -1 : 1; [a[p], a[p + d]] = [a[p + d], a[p]]; setA(q, a); keepScroll(() => vTest()); });
+  }
+  if (q.t === 'form') {
+    document.querySelectorAll('input[data-f]').forEach((inp) => inp.oninput = () => { const a = [...(getA(q) || [])]; a[+inp.dataset.f] = inp.value; setA(q, a); });
+    A.forEach((b) => b.onclick = () => { const a = [...(getA(q) || [])]; a[+b.dataset.f] = +b.dataset.o; setA(q, a); keepScroll(() => vTest()); });
+  }
+}
+function openMap() {
+  const t = TESTS[S.test];
+  $('#dlgin').innerHTML = `<h2>Elenco delle domande</h2><div class="map">${t.q.map((q, i) => `<button class="cell ${answered(q) ? 'done' : ''} ${i === S.qi ? 'cur' : ''}" data-i="${i}" aria-label="Domanda ${i + 1}${answered(q) ? ', risposta data' : ', senza risposta'}">${i + 1}</button>`).join('')}</div>
+  <p class="legend">Scuro = risposta data. Puoi tornare su qualsiasi domanda prima di consegnare.</p><div class="actions"><button class="btn" id="cl">Chiudi</button></div>`;
+  $('#dlg').showModal();
+  $('#cl').onclick = () => $('#dlg').close();
+  document.querySelectorAll('.cell').forEach((c) => c.onclick = () => { S.qi = +c.dataset.i; $('#dlg').close(); render(); });
+}
+function confirmSubmit() {
+  const t = TESTS[S.test], miss = t.q.map((q, i) => answered(q) ? null : i + 1).filter(Boolean);
+  $('#dlgin').innerHTML = `<h2>Consegni il test?</h2><p>${miss.length ? 'Non hai ancora risposto alle domande: ' + miss.join(', ') + '. Se consegni ora risulteranno sbagliate.' : 'Hai risposto a tutte le domande.'}</p><p class="small">Dopo la consegna vedrai la correzione commentata e potrai scrivere la tua lesson learned.</p>
+  <div class="actions"><button class="btn" id="no">Torna al test</button><button class="btn primary" id="si">Consegna</button></div>`;
+  $('#dlg').showModal();
+  $('#no').onclick = () => $('#dlg').close();
+  $('#si').onclick = () => { $('#dlg').close(); submit(); S.view = 'result'; S.filter = 'bad'; render(); };
+}
+/* ---------- risultato e lesson learned ---------- */
+function lessonCardHtml() {
+  const t = TESTS[S.test], l = DB.lessons[S.test] || {};
+  if (l.sent && !l.editing) return `<p class="eyebrow">Lesson learned</p><h2>Grazie, la tua riflessione è arrivata</h2><blockquote class="lltext">${esc(l.text).replace(/\n/g, '<br>')}</blockquote><p class="small">${l.name ? 'Firmata: ' + esc(l.name) + '.' : 'Inviata in forma anonima.'} Compare sullo schermo del docente.</p><button class="btn small" id="lledit">Modifica e reinvia</button>`;
+  const draft = l.draft !== undefined ? l.draft : (l.text || ''), nm = l.name !== undefined ? l.name : LS.get('dmt:name', '');
+  return `<p class="eyebrow">Lesson learned · ${esc(t.modulo)}</p><h2 class="llq">«${esc(LESSON_Q)}»</h2><p class="small" style="margin:6px 0 10px">Pensa a: ${esc(t.richiamo)}</p>
+  <label class="vh" for="lltxt">La tua lesson learned</label><textarea id="lltxt" rows="5" maxlength="${CONFIG.lessonMax}" placeholder="Scrivi qui, anche in poche righe: un cambiamento concreto che farai, o una situazione in cui ti riconosci.">${esc(draft)}</textarea>
+  <p class="small right"><span id="llcnt">${draft.length}</span> / ${CONFIG.lessonMax}</p>
+  <div class="field" style="margin-top:4px"><label for="llname">Il tuo nome (facoltativo)</label><input id="llname" autocomplete="off" maxlength="40" value="${esc(nm)}" placeholder="Se lo scrivi, compare accanto alla riflessione"></div>
+  <div class="stack"><button class="btn primary" id="llsend">Invia la lesson learned</button></div><p class="small" id="llmsg"></p>`;
+}
+function bindLesson() {
+  const card = $('#lcard'); if (!card) return;
+  const ed = $('#lledit'); if (ed) ed.onclick = () => { const l = DB.lessons[S.test]; l.editing = true; l.draft = l.text; saveDB(); card.innerHTML = lessonCardHtml(); bindLesson(); };
+  const ta = $('#lltxt'); if (!ta) return;
+  const cnt = $('#llcnt');
+  const keep = () => { const l = DB.lessons[S.test] = DB.lessons[S.test] || {}; l.draft = ta.value; l.name = $('#llname').value; cnt.textContent = ta.value.length; saveDB(); };
+  ta.oninput = keep; $('#llname').oninput = keep;
+  $('#llsend').onclick = () => {
+    const text = ta.value.trim();
+    if (text.length < 3) { $('#llmsg').textContent = 'Scrivi almeno qualche parola prima di inviare.'; ta.focus(); return; }
+    sendLesson(text, $('#llname').value.trim());
+    const l = DB.lessons[S.test]; delete l.editing; delete l.draft; saveDB();
+    card.innerHTML = lessonCardHtml(); bindLesson(); updStatus();
+  };
+}
+function vResult() {
+  const t = TESTS[S.test], d = DB.done[S.test], ans = d.answersSnap || {};
+  $('#sub').textContent = t.modulo + ' · ' + t.title;
+  const pct = d.score / d.n;
+  const msg = pct >= .7 ? 'Consolidato: hai assimilato bene questo modulo.' : pct >= .5 ? 'Da riguardare: rivedi le domande segnalate in rosso.' : 'Da rivedere: ci sono punti da riprendere, ne parliamo in aula.';
+  const rows = t.q.map((q, i) => ({ q, i, c: check(q, ans[q.id]) }));
+  const shown = S.filter === 'bad' ? rows.filter((r) => !r.c.ok) : rows;
+  $('#app').innerHTML = `<div class="hero"><p class="eyebrow">${esc(t.modulo + ' · ' + t.title)}</p><div class="score">${fmt(d.score)}<span> / ${d.n}</span></div><p>${msg}</p></div>
+  <div class="card ll" id="lcard">${lessonCardHtml()}</div>
+  <h2 style="margin-top:22px">La correzione</h2>
+  <div class="seg" role="group"><button aria-pressed="${S.filter === 'bad'}" data-f="bad">Da rivedere (${rows.filter((r) => !r.c.ok).length})</button><button aria-pressed="${S.filter === 'all'}" data-f="all">Tutte (${rows.length})</button></div>
+  <ul class="list">${shown.map((r) => `<li class="row ${r.c.ok ? 'ok' : 'ko'}"><span class="mark">${r.c.ok ? '✓' : '✕'}</span><div><div class="rname">${r.i + 1}. ${esc(T(r.q))}</div>
+    ${r.c.ok ? '' : `<div class="rmine">La tua risposta: ${esc(givenText(r.q, ans[r.q.id]))}${r.c.f > 0 ? ' <b>(giusta in parte: ' + Math.round(r.c.f * 100) + '%)</b>' : ''}</div>`}<div class="rsol">Risposta corretta: ${esc(correctText(r.q))}</div>
+    <div class="rnote">${esc(r.q.why)}${r.q.src ? ' <span class="small">[' + esc(r.q.src) + ']</span>' : ''}</div></div></li>`).join('') || '<li class="row ok"><span class="mark">✓</span><div class="rname">Nessuna domanda da rivedere.</div></li>'}</ul>
+  <p class="small" id="sendstat"></p>`;
+  document.querySelectorAll('.seg button').forEach((b) => b.onclick = () => { S.filter = b.dataset.f; keepScroll(() => vResult()); });
+  setNav(`<button class="btn grow primary" id="hm">Torna all'elenco dei test</button>`);
+  $('#hm').onclick = () => { S.view = 'home'; render(); };
+  bindLesson(); updStatus();
+}
+/* ---------- statistiche del docente ---------- */
+function askKey() {
+  $('#dlgin').innerHTML = `<h2>Statistiche del docente</h2><div class="field"><label for="kk">Chiave docente</label><input id="kk" type="password" autocomplete="off"></div><p class="small" id="kmsg"></p>
+  <div class="actions"><button class="btn" id="kc">Annulla</button><button class="btn primary" id="ko">Apri</button></div>`;
+  $('#dlg').showModal();
+  $('#kc').onclick = () => $('#dlg').close();
+  $('#ko').onclick = async () => { const k = $('#kk').value; $('#kmsg').textContent = 'Carico…'; S.scope = 'ed'; const ok = await loadStats(k); if (ok) { $('#dlg').close(); S.view = 'stats'; S.statsTest = -1; render(); } else $('#kmsg').textContent = 'Chiave non valida o dati non raggiungibili.'; };
+  $('#kk').onkeydown = (e) => { if (e.key === 'Enter') $('#ko').click(); };
+}
+let STATS = [], LESSONS = [];
+async function loadStats(key) {
+  if (!CONFIG.endpoint) { if (key !== CONFIG.statsKey) return false; STATS = LS.get(LKEY(), []); LESSONS = LS.get(LLKEY(), []); S.key = key; return true; }
+  const ed = S.scope === 'all' ? '*' : S.edition, u = (a) => CONFIG.endpoint + '?action=' + a + '&edition=' + encodeURIComponent(ed) + '&key=' + encodeURIComponent(key);
+  try {
+    const [r1, r2] = await Promise.all([fetch(u('dm_stats')), fetch(u('dm_lessons'))]);
+    const j1 = await r1.json(), j2 = await r2.json();
+    if (!j1.ok) return false;
+    STATS = j1.submissions || []; LESSONS = (j2 && j2.ok) ? (j2.lessons || []) : []; S.key = key; return true;
+  } catch (e) { return false; }
+}
+/* ---------- debriefing del docente ---------- */
+const pctS = (a, b) => (b ? Math.round(a / b * 100) : 0);
+const shorten = (s, n) => (s.length > n ? s.slice(0, n).replace(/\s+\S*$/, '') + '…' : s);
+function parseG(q, g) {
+  if (g === undefined || g === null || g === '') return null;
+  const s = String(g).replace(/^'/, '');
+  if (q.t === 'single') { const v = parseInt(s, 10); return Number.isNaN(v) ? null : v; }
+  if (q.t === 'multi') return s.split(',').filter((x) => x !== '').map(Number);
+  if (q.t === 'match') return s.split(',').map((x) => (x === '-' ? null : Number(x)));
+  if (q.t === 'order') return s.split(',').map(Number);
+  if (q.t === 'form') return s.split('|');
+  return null;
+}
+function aggQ(q, subs) {
+  const rows = []; subs.forEach((s) => { const r = s.answers.find((a) => a.q === q.id); if (r) rows.push(r); });
+  const n = rows.length, ok = rows.filter((r) => Number(r.ok)).length, P = rows.map((r) => parseG(q, r.g));
+  const A = { q, n, ok, wrong: n - ok, pw: n ? (n - ok) / n : 0 };
+  if (q.t === 'single') { A.cnt = q.opts.map(() => 0); P.forEach((p) => { if (p !== null && A.cnt[p] !== undefined) A.cnt[p]++; }); A.none = P.filter((p) => p === null).length; }
+  if (q.t === 'multi') { A.cnt = q.opts.map(() => 0); P.forEach((p) => { (p || []).forEach((v) => { if (A.cnt[v] !== undefined) A.cnt[v]++; }); }); A.none = P.filter((p) => !p || !p.length).length; }
+  if (q.t === 'match') A.items = q.items.map((it, i) => { const c = q.cats.map(() => 0); let r = 0; P.forEach((p) => { const v = p ? p[i] : null; if (v !== null && v !== undefined && c[v] !== undefined) c[v]++; if (v === q.a[i]) r++; }); return { right: r, cnt: c }; });
+  if (q.t === 'order') A.items = q.items.map((it, pos) => { const c = q.items.map(() => 0); let r = 0; P.forEach((p) => { const v = p ? p[pos] : undefined; if (v !== undefined && c[v] !== undefined) c[v]++; if (v === pos) r++; }); return { right: r, cnt: c }; });
+  if (q.t === 'form') A.fields = q.fields.map((f, i) => { let r = 0; const vals = {}; P.forEach((p) => { const v = p ? p[i] : undefined; if (v === undefined || v === '') return; const good = f.k === 'num' ? numOk(f, v) : Number(v) === f.a; if (good) r++; else vals[v] = (vals[v] || 0) + 1; }); return { right: r, vals }; });
+  return A;
+}
+function donut(ok, tot) {
+  const R = 52, C = 2 * Math.PI * R, f = tot ? ok / tot : 0;
+  return `<svg viewBox="0 0 140 140" class="db-donut" role="img" aria-label="${ok} risposte giuste su ${tot}"><circle cx="70" cy="70" r="${R}" fill="none" stroke="#E61400" stroke-width="22"/><circle cx="70" cy="70" r="${R}" fill="none" stroke="#008556" stroke-width="22" stroke-dasharray="${(C * f).toFixed(1)} ${C.toFixed(1)}" transform="rotate(-90 70 70)"/><text x="70" y="68" text-anchor="middle" font-size="30" font-weight="700" fill="#111">${Math.round(f * 100)}%</text><text x="70" y="88" text-anchor="middle" font-size="12" fill="#555">giuste</text></svg>`;
+}
+const tone = (pw) => (pw >= .5 ? 'hi' : pw >= .25 ? 'mid' : 'lo');
+function rankBar(label, id, wrong, n) {
+  const p = pctS(wrong, n);
+  return `<div class="db-rk"><div class="db-rkt"><span>${id ? '<b>' + esc(id) + '</b> · ' : ''}${esc(label)}</span><b class="db-pc ${tone(n ? wrong / n : 0)}">${n ? p + '% sbagliato' : '—'}${n ? ' <small>(' + wrong + '/' + n + ')</small>' : ''}</b></div><div class="db-track"><span style="width:${n ? p : 0}%"></span></div></div>`;
+}
+function optRow(cls, mark, textHtml, cn, barPct, why, barCls) {
+  return `<li class="db-opt ${cls}"><div class="db-ot"><span class="db-mk" aria-hidden="true">${mark}</span><span class="db-otx">${textHtml}</span><span class="db-cn">${cn}</span></div><div class="db-ob ${barCls || ''}"><span style="width:${barPct}%"></span></div>${why || ''}</li>`;
+}
+function qBody(A) {
+  const q = A.q, n = A.n; let h = '';
+  if (q.t === 'single' || q.t === 'multi') {
+    const good = (i) => (q.t === 'single' ? i === q.a : q.a.includes(i));
+    const ord = q.opts.map((o, i) => i).sort((a, b) => (good(b) - good(a)) || (A.cnt[b] - A.cnt[a]) || (a - b));
+    h += '<ul class="db-list">' + ord.map((i) => {
+      const g = good(i), c = A.cnt[i];
+      const cn = g && q.t === 'single' ? c + ' su ' + n + ' giuste' : c + ' su ' + n + ' l\'hanno scelta' + (q.t === 'multi' && g && n - c > 0 ? ' · ' + (n - c) + ' l\'hanno dimenticata' : '');
+      return optRow(g ? 'g' : (c ? 'r' : 'n'), g ? '✓' : '✕', esc(q.opts[i]), cn, pctS(c, n), '', g ? 'bg' : 'br');
+    }).join('') + '</ul>';
+    if (A.none) h += `<p class="small">Senza risposta: ${A.none}.</p>`;
+  } else if (q.t === 'match') {
+    h += '<ul class="db-list">' + q.items.map((it, i) => {
+      const I = A.items[i], all = I.right === n;
+      const bad = q.cats.map((c, ci) => [c, I.cnt[ci], ci]).filter((x) => x[2] !== q.a[i] && x[1] > 0).sort((a, b) => b[1] - a[1]).map((x) => esc(x[0]) + ' (' + x[1] + ')').join(', ');
+      return optRow(all ? 'g' : 'r', all ? '✓' : '✕', `<b>${esc(it)}</b> → <span class="db-ans">${esc(q.cats[q.a[i]])}</span>${bad ? '<span class="db-alt">Scelte sbagliate: ' + bad + '</span>' : ''}`, I.right + ' su ' + n + ' giuste', pctS(I.right, n), '', 'bg');
+    }).join('') + '</ul>';
+  } else if (q.t === 'order') {
+    h += '<ul class="db-list">' + q.items.map((it, pos) => {
+      const I = A.items[pos], all = I.right === n;
+      const bad = q.items.map((x, xi) => [x, I.cnt[xi], xi]).filter((x) => x[2] !== pos && x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 2).map((x) => esc(x[0]) + ' (' + x[1] + ')').join(', ');
+      return optRow(all ? 'g' : 'r', all ? '✓' : '✕', `<b>${pos + 1}.</b> ${esc(it)}${bad ? '<span class="db-alt">In questa posizione hanno messo: ' + bad + '</span>' : ''}`, I.right + ' su ' + n + ' giuste', pctS(I.right, n), '', 'bg');
+    }).join('') + '</ul>';
+  } else if (q.t === 'form') {
+    h += '<ul class="db-list">' + q.fields.map((f, i) => {
+      const F = A.fields[i], all = F.right === n, shownA = f.k === 'pick' ? f.opts[f.a] : String(f.a).replace('.', ',');
+      const bad = Object.keys(F.vals).sort((a, b) => F.vals[b] - F.vals[a]).slice(0, 3).map((v) => esc(f.k === 'pick' ? f.opts[Number(v)] : v) + ' (' + F.vals[v] + ')').join(', ');
+      return optRow(all ? 'g' : 'r', all ? '✓' : '✕', `<b>${esc(f.l)}</b>: <span class="db-ans">${esc(shownA)}</span>${bad ? '<span class="db-alt">Risposte sbagliate date: ' + bad + '</span>' : ''}`, F.right + ' su ' + n + ' giuste', pctS(F.right, n), '', 'bg');
+    }).join('') + '</ul>';
+  }
+  return h;
+}
+function qCard(A, rank, open) {
+  const q = A.q;
+  return `<details class="db-card"${open ? ' open' : ''}><summary class="db-sum"><span class="db-rank">${rank}</span><span class="db-sumt"><b>${esc(q.id)}</b> ${esc(shorten(T(q), 150))}</span><span class="db-pill ${tone(A.pw)}">${A.wrong} su ${A.n} hanno sbagliato · ${pctS(A.wrong, A.n)}%</span></summary>
+  <div class="db-body">${(Array.isArray(q.text) ? q.text : [q.text]).map((x, i, a) => i === a.length - 1 ? `<p class="db-q">${esc(x)}</p>` : `<p class="db-ow">${esc(x)}</p>`).join('')}${q.t === 'multi' ? `<p class="small"><b>Scegli ${q.n} risposte.</b></p>` : ''}${q.table ? tableHtml(q.table) : ''}
+  ${qBody(A)}
+  <div class="db-ok"><b>Risposta corretta</b><p>${esc(correctText(q))}</p><p>${esc(q.why)}${q.src ? ' <span class="small">[' + esc(q.src) + ']</span>' : ''}</p></div></div></details>`;
+}
+function statsNavHtml() {
+  return `<div class="seg noprint" role="group" style="flex-wrap:wrap"><button aria-pressed="${S.statsTest === -1}" data-t="-1" style="min-width:72px">Quadro</button>${TESTS.map((x, i) => `<button aria-pressed="${i === S.statsTest}" data-t="${i}" style="min-width:48px">M${i + 1}</button>`).join('')}<button aria-pressed="${S.statsTest === -2}" data-t="-2" style="min-width:130px">Lesson learned (${LESSONS.length})</button></div>`;
+}
+function scopeHtml() {
+  return `<div class="scope noprint"><span class="small">${S.scope === 'all' ? 'Dati di <b>tutte le edizioni</b> (cumulativo)' : 'Dati dell\'edizione <b>' + esc(S.edition) + '</b>'}</span>${CONFIG.endpoint ? `<button class="btn small" id="scp">${S.scope === 'all' ? 'Solo questa edizione' : 'Tutte le edizioni'}</button>` : ''}</div>`;
+}
+function statsTools() {
+  return `<div class="stack noprint" style="margin-top:18px"><button class="btn" id="rf">Aggiorna i dati</button><button class="btn" id="pr">Stampa o salva in PDF</button><button class="btn" id="csv">Scarica le risposte (CSV)</button><button class="btn" id="csvl">Scarica le lesson learned (CSV)</button></div>
+  <p class="small">${CONFIG.endpoint ? 'Premi «Aggiorna i dati» per vedere le ultime consegne.' : 'Modalità prova: sono mostrati solo i test fatti su questo dispositivo. Chiave: docente.'}</p>`;
+}
+const csvq = (s) => '"' + String(s === undefined || s === null ? '' : s).replace(/"/g, '""') + '"';
+function download(name, text) {
+  const blob = new Blob(['﻿' + text], { type: 'text/csv;charset=utf-8' }); const u = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 1000);
+}
+function bindStats() {
+  document.querySelectorAll('.seg button[data-t]').forEach((b) => b.onclick = () => { S.statsTest = +b.dataset.t; window.scrollTo(0, 0); render(); });
+  const reload = async (btn, label) => { if (btn) btn.textContent = 'Carico…'; const ok = S.key ? await loadStats(S.key) : false; keepScroll(() => vStats()); if (!ok) { const m = $('#rf'); if (m) m.textContent = 'Non riesco ad aggiornare'; } };
+  const rf = $('#rf'); if (rf) rf.onclick = () => reload(rf);
+  const scp = $('#scp'); if (scp) scp.onclick = async () => { S.scope = S.scope === 'all' ? 'ed' : 'all'; scp.textContent = 'Carico…'; await loadStats(S.key); window.scrollTo(0, 0); vStats(); };
+  const pr = $('#pr'); if (pr) pr.onclick = () => { document.querySelectorAll('details.db-card').forEach((d) => d.open = true); window.print(); };
+  const oa = $('#oa'); if (oa) oa.onclick = () => document.querySelectorAll('details.db-card').forEach((d) => d.open = true);
+  const ca = $('#ca'); if (ca) ca.onclick = () => document.querySelectorAll('details.db-card').forEach((d) => d.open = false);
+  $('#csv').onclick = () => {
+    const L = ['edizione;partecipante;test;tentativo;domanda;giusta;frazione;risposta;data'];
+    STATS.forEach((s) => s.answers.forEach((a) => L.push([s.edition, s.pid, s.test, s.attempt, a.q, a.ok, a.f, csvq(a.g), s.ts].join(';'))));
+    download('risposte-' + (S.scope === 'all' ? 'tutte-le-edizioni' : S.edition) + '.csv', L.join('\n'));
+  };
+  $('#csvl').onclick = () => {
+    const L = ['edizione;modulo;partecipante;nome;lesson learned;data'];
+    LESSONS.forEach((l) => L.push([l.edition, l.test, l.pid, csvq(l.name), csvq(l.text), l.ts].join(';')));
+    download('lesson-learned-' + (S.scope === 'all' ? 'tutte-le-edizioni' : S.edition) + '.csv', L.join('\n'));
+  };
+}
+function vStatsAll() {
+  const rows = TESTS.map((t, i) => { const subs = STATS.filter((s) => s.test === t.key && Number(s.attempt) === 1); const per = t.q.map((q) => aggQ(q, subs)); const n = per.reduce((a, x) => a + x.n, 0), ok = per.reduce((a, x) => a + x.ok, 0); return { t, i, subs, per, n, ok, ll: LESSONS.filter((l) => l.test === t.key).length }; });
+  const tot = rows.reduce((a, r) => a + r.n, 0), okT = rows.reduce((a, r) => a + r.ok, 0);
+  const hard = rows.flatMap((r) => r.per.filter((x) => x.wrong > 0)).sort((a, b) => (b.pw - a.pw) || (b.wrong - a.wrong)).slice(0, 5);
+  $('#app').innerHTML = `<p class="eyebrow">Solo per il docente</p><h1>Debriefing · quadro generale</h1>${statsNavHtml()}${scopeHtml()}
+  <div class="card"><div class="db-top">${donut(okT, tot)}<div class="db-kpi"><div><b>${Math.max(0, ...rows.map((r) => r.subs.length))}</b><span>partecipanti (max per test)</span></div><div><b>${rows.filter((r) => r.subs.length).length} su ${rows.length}</b><span>test con consegne</span></div><div><b>${tot - okT}</b><span>risposte sbagliate</span></div><div><b>${LESSONS.length}</b><span>lesson learned ricevute</span></div></div></div></div>
+  <div class="card"><h2>Percentuale di risposte sbagliate per modulo</h2><p class="small">Premi su un modulo per aprire il debriefing.</p>${rows.map((r) => `<button class="db-rowbtn" data-t="${r.i}">${rankBar(r.t.modulo + ' · ' + r.t.title, '', r.n - r.ok, r.n).replace(/<small>.*?<\/small>/, '<small>' + r.subs.length + (r.subs.length === 1 ? ' consegna' : ' consegne') + ' · ' + r.ll + (r.ll === 1 ? ' lesson learned' : ' lesson learned') + '</small>')}</button>`).join('')}</div>
+  ${hard.length ? `<div class="card"><h2>Le 5 domande più sbagliate</h2>${hard.map((x) => rankBar(shorten(T(x.q), 90), x.q.id, x.wrong, x.n)).join('')}</div>` : '<p class="small">Ancora nessuna risposta sbagliata o nessuna consegna.</p>'}
+  ${statsTools()}`;
+  document.querySelectorAll('.db-rowbtn').forEach((b) => b.onclick = () => { S.statsTest = +b.dataset.t; window.scrollTo(0, 0); render(); });
+  bindStats();
+}
+/* ---------- lesson learned sullo schermo del docente ---------- */
+const fmtTime = (ts) => { const d = new Date(ts); return isNaN(d) ? '' : d.toLocaleString('it-IT', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }); };
+function lessonList() {
+  const key = S.lfMod >= 0 ? TESTS[S.lfMod].key : null;
+  return LESSONS.filter((l) => !key || l.test === key).sort((a, b) => (a.ts < b.ts ? 1 : -1));
+}
+function lessonCards(list) {
+  if (!list.length) return `<div class="card"><b>Ancora nessuna lesson learned${S.lfMod >= 0 ? ' per questo modulo' : ''}.</b><br><span class="small">Appena i partecipanti la inviano, compare qui.</span></div>`;
+  return `<div class="llgrid">${list.map((l) => { const t = TESTS.find((x) => x.key === l.test); return `<article class="llcard"><p class="llmeta"><b>${esc(t ? t.modulo : l.test)}</b>${S.scope === 'all' ? ' · ' + esc(l.edition) : ''} · ${esc(fmtTime(l.ts))}</p><p class="lltxt">${esc(l.text).replace(/\n/g, '<br>')}</p><p class="llwho">${!S.hideNames && l.name ? '— ' + esc(l.name) : (S.hideNames ? '' : '— anonimo')}</p></article>`; }).join('')}</div>`;
+}
+function vLessons() {
+  const list = lessonList();
+  const seg = `<div class="seg noprint" role="group" style="flex-wrap:wrap"><button aria-pressed="${S.lfMod === -1}" data-m="-1">Tutti i moduli</button>${TESTS.map((t, i) => `<button aria-pressed="${S.lfMod === i}" data-m="${i}">${esc(t.modulo)}</button>`).join('')}</div>`;
+  const tools = `<div class="lltools noprint"><button class="btn small" id="rf">Aggiorna</button><button class="btn small" id="auto" aria-pressed="${!!AUTO}">${AUTO ? 'Aggiornamento automatico: attivo' : 'Aggiornamento automatico'}</button><button class="btn small" id="hide" aria-pressed="${S.hideNames}">${S.hideNames ? 'Mostra i nomi' : 'Nascondi i nomi'}</button><button class="btn small primary" id="proj">${S.proj ? 'Esci dalla proiezione' : 'Proietta'}</button></div>`;
+  $('#app').innerHTML = `<p class="eyebrow noprint">Solo per il docente</p><h1 class="noprint">Lesson learned</h1>${S.proj ? '' : statsNavHtml()}${S.proj ? '' : scopeHtml()}${seg}
+  <p class="small noprint"><b>${list.length}</b> ${list.length === 1 ? 'riflessione' : 'riflessioni'}${S.lfMod >= 0 ? ' per ' + esc(TESTS[S.lfMod].modulo) : ''}. Le più recenti in alto.</p>
+  ${S.proj ? `<h2 class="projq">${esc(LESSON_Q)}</h2>` : ''}${tools}<div id="lllist">${lessonCards(list)}</div>${S.proj ? '' : statsTools()}`;
+  document.querySelectorAll('.seg button[data-m]').forEach((b) => b.onclick = () => { S.lfMod = +b.dataset.m; vStats(); });
+  const rf = $('#rf'); rf.onclick = async () => { rf.textContent = 'Carico…'; await loadStats(S.key); vStats(); };
+  $('#auto').onclick = () => { if (AUTO) stopAuto(); else AUTO = setInterval(async () => { if (S.view !== 'stats' || S.statsTest !== -2) return stopAuto(); const ok = await loadStats(S.key); if (ok) { const el = $('#lllist'); if (el) el.innerHTML = lessonCards(lessonList()); const c = document.querySelector('.seg button[data-t="-2"]'); if (c) c.textContent = 'Lesson learned (' + LESSONS.length + ')'; } }, 10000); vStats(); };
+  $('#hide').onclick = () => { S.hideNames = !S.hideNames; vStats(); };
+  $('#proj').onclick = () => { S.proj = !S.proj; document.body.classList.toggle('proj', S.proj); if (S.proj && document.documentElement.requestFullscreen) { try { document.documentElement.requestFullscreen(); } catch (e) {} } if (!S.proj && document.fullscreenElement) document.exitFullscreen(); vStats(); };
+  if (!S.proj) bindStats();
+}
+function vStats() {
+  $('#sub').textContent = 'Statistiche · ' + (S.scope === 'all' ? 'tutte le edizioni' : 'edizione ' + S.edition);
+  setNav('');
+  if (S.statsTest === -2) return vLessons();
+  if (S.statsTest === -1) return vStatsAll();
+  if (S.statsTest < 0) S.statsTest = 0;
+  const t = TESTS[S.statsTest];
+  const subs = STATS.filter((s) => s.test === t.key && Number(s.attempt) === 1);
+  const per = t.q.map((q) => aggQ(q, subs));
+  const n = per.reduce((a, x) => a + x.n, 0), ok = per.reduce((a, x) => a + x.ok, 0);
+  const avg = subs.length ? subs.reduce((a, s) => a + s.score / s.n, 0) / subs.length : null;
+  const bad = per.filter((x) => x.n && x.wrong > 0).sort((a, b) => (b.pw - a.pw) || (b.wrong - a.wrong) || (a.q.id < b.q.id ? -1 : 1));
+  const good = per.filter((x) => x.n && x.wrong === 0);
+  const rank = [...per].filter((x) => x.n).sort((a, b) => (b.pw - a.pw) || (b.wrong - a.wrong) || (a.q.id < b.q.id ? -1 : 1));
+  const nl = LESSONS.filter((l) => l.test === t.key).length;
+  let h = `<p class="eyebrow">Solo per il docente</p><h1>Debriefing · ${esc(t.modulo)}: ${esc(t.title)}</h1>${statsNavHtml()}${scopeHtml()}`;
+  if (!subs.length) h += `<div class="card"><b>Nessuna consegna ancora per questo test.</b><br><span class="small">Appena i partecipanti consegnano, premi «Aggiorna i dati».</span></div>`;
+  else {
+    h += `<div class="card"><h2>Quadro riassuntivo</h2><div class="db-top">${donut(ok, n)}<div class="db-kpi"><div><b>${subs.length}</b><span>partecipanti (prima consegna)</span></div><div><b>${avg === null ? '—' : Math.round(avg * 100) + '%'}</b><span>punteggio medio</span></div><div><b>${bad.length} su ${per.length}</b><span>domande con almeno un errore</span></div><div><b>${nl}</b><span>lesson learned</span></div></div></div></div>
+    <div class="card"><h2>Classifica delle domande</h2><p class="small">Dalla più sbagliata alla meno sbagliata. La barra rossa è la quota di partecipanti che ha sbagliato.</p>${rank.map((x) => rankBar(shorten(T(x.q), 90), x.q.id, x.wrong, x.n)).join('')}</div>`;
+    if (bad.length) h += `<div class="db-head"><h2>Debriefing, domanda per domanda</h2><div class="noprint"><button class="btn small" id="oa">Apri tutte</button> <button class="btn small" id="ca">Chiudi tutte</button></div></div><p class="small">Dalla più sbagliata. Per ogni domanda: come hanno risposto, la risposta giusta e la spiegazione.</p>${bad.map((x, i) => qCard(x, i + 1, i < 2)).join('')}`;
+    else h += `<div class="card"><b>Nessuna domanda sbagliata: tutti hanno risposto giusto a tutto.</b></div>`;
+    if (good.length) h += `<details class="db-card"><summary class="db-sum db-sum2"><span class="db-rank ok">✓</span><span class="db-sumt"><b>Domande giuste per tutti (${good.length})</b></span></summary><div class="db-body">${good.map((x) => `<div class="db-gq"><b>${esc(x.q.id)}</b> ${esc(shorten(T(x.q), 130))}<br><span class="small">Risposta corretta: ${esc(shorten(correctText(x.q), 160))}</span></div>`).join('')}</div></details>`;
+  }
+  $('#app').innerHTML = h + statsTools();
+  bindStats();
+}
+/* ---------- avvio ---------- */
+$('#hbtn').onclick = () => { S.view = 'home'; render(); };
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.proj) { S.proj = false; document.body.classList.remove('proj'); vStats(); } });
+(function init() {
+  const p = new URLSearchParams(location.search), e = (p.get('e') || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+  const last = LS.get('dmt:last', {});
+  if (e) enter(e); else if (last.edition) { S.edition = last.edition; enter(last.edition); } else { S.view = 'start'; render(); }
+})();
+
+</script>
+</body>
+</html>
