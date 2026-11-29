@@ -164,7 +164,7 @@ body.proj .llcard{padding:20px 22px}
 /*CONFIG*/
 const CONFIG = {
   endpoint: 'https://script.google.com/macros/s/AKfycbz7rufIHmRGmm5CnyR3UQXiHZxR7qIk9EPQBp26WNhd3IRGpS_BQN2sWb2zWzJEMRsI/exec',   // servizio Apps Script del foglio «Decision Making» (vuoto = modalità prova)
-  statsKey: 'docente',     // chiave docente in modalità prova; con il servizio la verifica la fa il servizio
+  statsKey: '2634',        // chiave docente in modalità prova; con il servizio la verifica la fa il servizio (stessa chiave)
   appVersion: 1,
   lessonMax: 1500
 };
@@ -572,7 +572,7 @@ function scopeHtml() {
 }
 function statsTools() {
   return `<div class="stack noprint" style="margin-top:18px"><button class="btn" id="rf">Aggiorna i dati</button><button class="btn" id="pr">Stampa o salva in PDF</button><button class="btn" id="csv">Scarica le risposte (CSV)</button><button class="btn" id="csvl">Scarica le lesson learned (CSV)</button></div>
-  <p class="small">${CONFIG.endpoint ? 'Premi «Aggiorna i dati» per vedere le ultime consegne.' : 'Modalità prova: sono mostrati solo i test fatti su questo dispositivo. Chiave: docente.'}</p>`;
+  <p class="small">${CONFIG.endpoint ? 'Premi «Aggiorna i dati» per vedere le ultime consegne.' : 'Modalità prova: sono mostrati solo i test fatti su questo dispositivo. Chiave: 2634.'}</p>`;
 }
 const csvq = (s) => '"' + String(s === undefined || s === null ? '' : s).replace(/"/g, '""') + '"';
 function download(name, text) {
