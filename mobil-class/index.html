@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Il caso Mobil Class · Decision Making</title>
+<meta name="theme-color" content="#0555FA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230555FA'/%3E%3Ctext x='50' y='68' font-size='52' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3EMC%3C/text%3E%3C/svg%3E">
+<style>
+:root{--blue:#0555FA;--red:#E61400;--green:#008556;--ink:#111;--muted:#555;--line:#8c8c8c;--grey:#C6C6C6;--soft:#F2F3F5;--ok-bg:#E6F4EE;--ko-bg:#FDEBE8;--warn-bg:#FFF6DB}
+*{box-sizing:border-box}
+html{color-scheme:light;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fff;line-height:1.4}
+button,input,select,textarea{font-family:inherit}
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--grey);border-top:4px solid var(--blue)}
+.top-in{max-width:1000px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:15px}.brand small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.tr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+main{max-width:1000px;margin:0 auto;padding:16px 16px 110px}
+h1{margin:0;font-size:28px;line-height:1.15}h2{margin:0 0 8px;font-size:19px}h3{margin:0 0 6px;font-size:16px}h4{margin:0 0 6px;font-size:15px}
+.eyebrow{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.lead{margin:6px 0 16px;font-size:18px;color:var(--muted)}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.primary:hover{background:#0446d4}
+.btn.small{min-height:36px;padding:0 12px;font-size:14px}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.card{background:var(--soft);border-radius:16px;padding:16px;margin-top:14px}
+.card p{margin:0 0 8px}.card p:last-child{margin-bottom:0}.card ul,.card ol{margin:0;padding-left:20px}.card li{margin-bottom:5px}
+.paper{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:16px;margin-top:14px}
+.paper p{margin:0 0 9px}.paper p:last-child{margin-bottom:0}
+.warn{background:var(--warn-bg);border-radius:14px;padding:12px 14px;margin-top:14px}
+.okbox{background:var(--ok-bg);border-radius:14px;padding:12px 14px;margin-top:14px}
+.note{font-size:14px;color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.grow{flex:1}
+input.t,textarea.t,select.t{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:#fff}
+textarea.t{min-height:64px;resize:vertical}
+select.t{width:auto;min-width:90px}
+.chip{display:inline-block;border-radius:99px;padding:3px 11px;font-size:13px;font-weight:700;background:#fff;border:2px solid var(--line);color:var(--ink)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip.ok{border-color:var(--green);color:#00694a;background:var(--ok-bg)}
+.chip.no{border-color:var(--red);color:var(--red)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+/* tappe */
+.steps{display:flex;gap:4px;overflow-x:auto;padding:6px 2px 10px;margin:6px -2px 0}
+.st{flex:1 0 96px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:2px;cursor:pointer;color:var(--muted);font-size:12px;font-weight:700;position:relative;text-align:center}
+.st:disabled{cursor:default;opacity:.55}
+.st .n{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid var(--grey);color:var(--muted);position:relative;z-index:1;font-size:15px}
+.st::before{content:"";position:absolute;top:20px;left:-50%;width:100%;height:3px;background:var(--grey);z-index:0}
+.st:first-child::before{display:none}
+.st.done .n{background:var(--green);border-color:var(--green);color:#fff}
+.st.done::before,.st.cur::before{background:var(--green)}
+.st.cur .n{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 0 0 4px #cfdcff}
+.st.view .n{outline:3px solid var(--blue);outline-offset:2px}
+.st.cur,.st.done{color:var(--ink)}
+/* ruoli */
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.rc{border:2px solid var(--grey);border-radius:16px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.rc.mine{border-color:var(--blue);box-shadow:0 0 0 3px #cfdcff}
+.rc.taken{background:var(--soft)}
+.rc h3{margin:0}.rc .btn{flex:none;min-height:46px}
+/* briefing */
+.bt{border-collapse:collapse;width:100%;font-size:14px;margin:4px 0 10px;background:#fff}
+.bt td{border:1px solid var(--grey);padding:6px 9px;vertical-align:top}.bt td:first-child{font-weight:700;width:38%;background:var(--soft)}
+.sec h4{color:var(--blue);margin-top:14px}
+.crit{display:grid;grid-template-columns:30px 1fr 1.4fr;gap:8px;align-items:center;margin-bottom:8px}
+.crit .num{font-weight:700;color:var(--blue);text-align:center}
+@media(max-width:640px){.crit{grid-template-columns:26px 1fr}.crit .m{grid-column:2}}
+/* mappa e liste */
+.tabs{display:flex;gap:8px;margin-top:12px}
+.branches{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px}
+.br{border-radius:14px;border-left:8px solid var(--bc,var(--blue));background:var(--soft);padding:12px}
+.nrow{display:flex;gap:6px;align-items:center;margin-top:6px}
+.nrow input.t{min-height:38px;padding:4px 10px;font-size:15px}
+.x{width:36px;height:36px;flex:none;border:2px solid var(--line);background:#fff;border-radius:10px;font-size:15px;cursor:pointer;color:var(--ink)}
+.x:hover{border-color:var(--red);color:var(--red)}
+.mapbox{background:#fff;border:2px solid var(--grey);border-radius:16px;margin-top:12px;overflow:auto;padding:6px}
+.mapbox svg{width:100%;height:auto;min-width:720px;display:block}
+/* why */
+.why{display:grid;grid-template-columns:70px 1fr;gap:10px;align-items:start;margin-top:10px}
+.why .w{background:var(--blue);color:#fff;border-radius:12px;text-align:center;padding:8px 4px;font-weight:700;font-size:13px;line-height:1.2}
+.why .w b{display:block;font-size:22px}
+.why .q{font-weight:700;font-size:15px;margin-bottom:5px}
+.why .q i{font-weight:400;color:var(--muted)}
+/* ishikawa */
+.fish{display:grid;grid-template-columns:1fr 190px;gap:0 10px;margin-top:14px}
+.fz{display:flex;flex-wrap:wrap;gap:10px;padding:6px 0;align-content:flex-start}
+.fz.ft{align-items:flex-end;grid-column:1;grid-row:1}.fz.fb{grid-column:1;grid-row:3}
+.spine{grid-column:1;grid-row:2;height:6px;background:var(--ink);border-radius:3px;position:relative;margin:4px 0}
+.spine::after{content:"";position:absolute;right:-8px;top:-7px;border-left:14px solid var(--ink);border-top:10px solid transparent;border-bottom:10px solid transparent}
+.effect{grid-column:2;grid-row:1/4;align-self:center;background:var(--blue);color:#fff;border-radius:14px;padding:14px;font-weight:700;text-align:center}
+.bone{flex:1 1 210px;max-width:320px;background:var(--soft);border-radius:12px;border-top:6px solid var(--bc,var(--blue));padding:10px}
+.bone h4{margin:0 0 6px}
+.bone ul{margin:0;padding-left:18px;font-size:14px}
+@media(max-width:760px){.fish{grid-template-columns:1fr}.effect{grid-column:1;grid-row:auto;order:-1;margin-bottom:8px}.spine{display:none}.fz.ft,.fz.fb{grid-column:1;grid-row:auto}}
+/* cda */
+.slot{display:grid;grid-template-columns:44px 1fr;gap:10px;margin-top:10px;align-items:start}
+.slot .num{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center}
+details.acc{background:#fff;border:2px solid var(--grey);border-radius:12px;padding:8px 12px;margin-top:8px}
+details.acc summary{cursor:pointer;font-weight:700}
+details.acc ol{margin:8px 0 0;padding-left:22px;font-size:14px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--grey);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.nav-in{max-width:1000px;margin:0 auto;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.clock{font-variant-numeric:tabular-nums;font-weight:700}
+/* statistiche */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{background:var(--soft);border-radius:14px;padding:12px}.kpi b{display:block;font-size:28px;line-height:1.1}.kpi span{font-size:13px;color:var(--muted)}
+.hbar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:14px}.hbar .n{width:230px;flex:none}.hbar .t{flex:1;background:#e4e6ea;border-radius:5px;height:20px;overflow:hidden}.hbar .t i{display:block;height:100%;background:var(--blue)}.hbar .v{width:90px;flex:none;text-align:right}
+.hbar.ideal .t i{background:var(--green)}
+.tbl{border-collapse:collapse;width:100%;font-size:14px;background:#fff}.tbl th,.tbl td{border:1px solid var(--grey);padding:6px 8px;text-align:left;vertical-align:top}.tbl th{background:var(--soft)}
+.gc{border:2px solid var(--grey);border-radius:16px;padding:14px;margin-top:12px;background:#fff}
+.gc h3{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tabsx{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.proj{position:fixed;inset:0;z-index:100;background:#fff;overflow:auto;padding:28px 40px}
+.proj h1{font-size:34px;color:var(--blue)}
+.proj .pc{display:grid;grid-template-columns:70px 1fr;gap:16px;margin:16px 0;align-items:start}
+.proj .pc .num{width:60px;height:60px;border-radius:50%;background:var(--blue);color:#fff;font-size:30px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.proj .pc b{font-size:26px;display:block}.proj .pc span{font-size:20px;color:var(--muted)}
+.ovl{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg{background:#fff;border-radius:18px;padding:20px;max-width:460px;width:100%}
+.dlg .actions{display:flex;gap:8px;margin-top:16px}.dlg .actions .btn{flex:1}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111;color:#fff;border-radius:99px;padding:10px 18px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:120;max-width:90vw}
+#toast.on{opacity:1}
+.hide{display:none!important}
+@media print{.top,.nav,.noprint,.tabsx{display:none!important}.gc,.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><div class="brand">Decision Making<small id="sub">Il caso Mobil Class</small></div><div class="tr" id="tr"></div></div></header>
+<main id="app" aria-live="polite"></main>
+<div class="nav hide" id="nav"><div class="nav-in" id="navin"></div></div>
+<div id="ovl"></div>
+<div id="proj" class="proj hide"></div>
+<div id="toast"></div>
+<script>
+/*DATI*/
+const DATI = {"ctx": {"intro": ["La MOBIL CLASS è un'impresa che produce e commercializza mobili di prestigio. È un'azienda italiana che fattura circa 70 milioni di euro, con alcuni marchi di prestigio nel settore arredamento rivolto a una clientela privata di alto livello.", "Il fatturato nel 70% deriva da mercati esteri. L'azienda è in crescita costante (+2% anno negli ultimi cinque anni) e si prevede che questo trend continui nei prossimi anni. Le Direzioni (esclusa la produzione) sono: Commerciale, Progettazione, Amministrazione e Finanza, Sicurezza e Qualità, Marketing e Comunicazione.", "In particolare, il Commerciale (dipendenti interni, esclusi gli agenti o distributori esterni) ammonta a 35 persone; 25 persone lavorano nella Progettazione; 35 persone sono nell'Amministrazione; 15 persone sono nella Sicurezza e Qualità; 22 persone fanno parte del Marketing e Comunicazione.", "La progettazione è interna e in parte appoggiata a nomi di prestigiosi designer italiani e esteri.", "La produzione è in parte interna e in parte terziarizzata. Lo stabilimento è in Brianza tra Como e Monza e non è soggetto a cambiamenti.", "La proprietà ha deciso di trasferire la sede centrale – attualmente a fianco dello stabilimento – ormai inadeguata per diversi motivi e ha chiesto ai dirigenti delle funzioni di definire i criteri e i vincoli che dovrà avere. I locali degli uffici centrali saranno destinati ad alcune fasi della produzione attualmente terziarizzati. Nella nuova sede centrale ci sarà la Direzione Generale, la Direzione Commerciale, Tecnica e Amministrativa, Sicurezza e Qualità, Marketing e Comunicazione, nonché gli altri ruoli di staff."], "dirigenti": ["Direttore Commerciale", "Direttore Progettazione", "Direttore Amministrazione e Finanza", "Direttore Sicurezza e Qualità", "Direttore Marketing e Comunicazione"], "compito": ["La Direzione Generale ha chiesto ad ognuno di definire i principali 8 criteri che dovrà rispettare la futura sede centrale per la propria funzione con le relative motivazioni.", "Infine, ci sarà una riunione con gli altri Dirigenti a cui assisterà anche la proprietà. La proprietà ha chiesto ai Dirigenti di convergere su 5 principali criteri che saranno quelli portati al consiglio di amministrazione per decidere come e dove cercare o costruire la nuova sede centrale.", "L'output della riunione dovrà essere quello di decidere, quindi, i principali 5 criteri fondamentali che dovrà avere la nuova sede. Ogni criterio dovrà essere sostenuto da un'argomentazione convincente.", "Non è un compito facile dato che le funzioni hanno interessi spesso contrapposti e ci sono dei vincoli da rispettare."]}, "brief": {"com": {"titolo": "Direzione Commerciale", "sezioni": [{"h": "Organico", "p": [], "t": [["Totale persone", "35 (incluso il Dirigente)"], ["Export", "1 responsabile, 5 export manager, 9 responsabili ordini"], ["Italia", "1 responsabile, 2 area manager, 3 responsabili ordini"], ["Marketing di prodotto", "1 responsabile, 5 product manager"], ["Comunicazione", "1 responsabile, 4 addetti"], ["Staff", "2 addetti"]]}, {"h": "Esigenze di spazio e layout", "p": ["I responsabili ordini lavorano prevalentemente al telefono con i clienti e hanno bisogno ciascuno di una postazione acusticamente isolata.", "I responsabili delle unità richiedono un ufficio riservato e una sala open space per i propri collaboratori.", "La funzione ha bisogno di una sala riunione grande (almeno da 30/40 persone) e di una sala riunione media (10/12 persone). Le sale riunioni dovrebbero essere dotate dei più sofisticati e moderni sistemi di comunicazione e di presentazione, nonché devono essere un esempio di arredo moderno e di design.", "Il dirigente vorrebbe un ufficio di prestigio, ampio con una scrivania e un tavolo con almeno 8 posti destinato alle mini riunioni. Dovrebbe essere d'angolo con ampie vetrature e molto luminoso. Le pareti dovrebbero essere di vetro, ma gli spazi devono essere ampliamente insonorizzati. La parte destinata alla gestione ordini va progettata e realizzata tenendo conto di queste avvertenze."], "t": null}, {"h": "Showroom", "p": ["Alla funzione fanno capo anche gli show room. Attualmente c'è uno showroom in centro (via Durini), abbastanza piccolo (120 mq) e il dirigente ne vorrebbe uno più ampio nella nuova sede (da 300 a 600 mq)."], "t": null}, {"h": "Posizione e accessibilità", "p": ["Per i clienti, la posizione facilmente raggiungibile nella città di Milano sarebbe quella ideale. Oggi è necessario mandare una navetta in aeroporto o in stazione per portarli in Brianza.", "Molti dei dipendenti però gravitano nella zona della vecchia sede e non tutti vedono di buon grado lo spostamento a Milano. Soprattutto le persone dei reparti ordini. Mentre per i responsabili e i professional (product manager, area e export manager e professional della comunicazione) il disagio sarebbe meno grave dato che spesso sono fuori o lavorano da fuori.", "La sede dovrà essere in una zona facilmente raggiungibile e possibilmente prestigiosa. Non necessariamente in centro, ma in aree prestigiose o emergenti. Sempre per le esigenze della funzione dovrebbe essere in linea con il posizionamento alto di gamma che contraddistingue l'azienda."], "t": null}, {"h": "Parcheggi e mobilità", "p": ["Molti dei professional si devono spostare spesso in automobile perciò sarebbe auspicabile avere un parcheggio ampio a disposizione dei dipendenti e dei clienti."], "t": null}, {"h": "Relazioni con altre funzioni", "p": ["I commerciali hanno spesso a che fare con i colleghi del reparto progettazione: le riunioni sui nuovi prodotti e le personalizzazioni sono all'ordine del giorno. Purtroppo per ragioni logistiche spesso i commerciali arrivano in sede tardi nel pomeriggio e non sempre trovano colleghi dell'area tecnica.", "Spesso le richieste della funzione commerciale sono messe in discussione dal dirigente dell'amministrazione e finanza, molto sensibile ai costi. Non capisce che se si vende 'Lusso' non ci si può presentare in modo inadeguato. L'ultima discussione è nata sulle auto dei collaboratori commerciali, il direttore finanza ha contestato la scelta di auto di un certo pregio."], "t": null}]}, "pro": {"titolo": "Direzione Progettazione", "sezioni": [{"h": "Organico", "p": [], "t": [["Totale persone", "25 (incluso il Dirigente e la sua assistente)"], ["Progett. 'Imbottiti'", "1 responsabile + 3 progettisti"], ["Progett. 'Living'", "1 responsabile + 3 progettisti"], ["Forniture su misura", "1 responsabile + 1 progettista"], ["Designer esterni", "2 addetti (gestione archistar)"], ["Ingegnerizzazione prodotto", "1 responsabile + 3 addetti"], ["Acquisti dedicati", "1 responsabile + 3 addetti"], ["Informatica tecnica", "3 addetti"]]}, {"h": "Provenienza del personale", "p": ["Circa la metà del personale proviene dalla Brianza; per l'altra metà la scelta di Milano sarebbe conveniente rispetto alla situazione attuale."], "t": null}, {"h": "Esigenze di spazio e attrezzature", "p": ["L'ambiente di lavoro deve facilitare la collaborazione tra gli addetti di ogni unità organizzativa. Ci devono essere almeno tre sale riunioni da 5/7 posti per facilitare il lavoro in team.", "Le postazioni sono tecniche: devono prevedere spazio per la visione e condivisione dei progetti e la presenza di workstation CAD di ampie dimensioni (schermi grandi, stampanti e plotter grandi).", "Le sale devono essere dotate di videoconferenza per le riunioni a distanza con gli archistar che difficilmente si spostano. Il lavoro è prevalentemente stanziale, tranne per alcune unità.", "La parte tecnica, l'illuminazione, lo spazio e la insonorizzazione sono i fattori principali, nonché la possibilità di avere spazi dedicati al lavoro in team."], "t": null}, {"h": "Mobilità e trasferte", "p": ["L'unità ingegnerizzazione ha spesso a che fare con i colleghi dell'area commerciale e con le fabbriche interne o esterne. Gli acquisti viaggiano molto, come gli addetti alle forniture su misura (spesso nei paesi arabi). Il personale tecnico di progettazione è più stabile rispetto ai colleghi commerciali."], "t": null}, {"h": "Posizione e attrazione dei talenti", "p": ["La sede di Milano rappresenta un vantaggio per reperire giovani progettisti (architetti, designer e ingegneri) validi nonché per collaborare con progettisti esterni di grido. Il turnover in quest'area rimane elevato: i giovani bravi dopo un po' di gavetta sono molto richiesti dal mercato."], "t": null}, {"h": "Costi e priorità di investimento", "p": ["Per la funzione è importante l'ambiente di lavoro, ma ben più importanti sono gli investimenti in tecnologie e sistemi di progettazione. Il dirigente non vuole che troppi investimenti in strutture e arredamento possano compromettere gli investimenti tecnici."], "t": null}, {"h": "Relazioni con altre funzioni e parcheggi", "p": ["Spesso le persone tecniche sono disturbate dai colleghi commerciali che si presentano a sorpresa – anche con clienti – in orari inopportuni. In questo senso l'open space troppo spinto non facilita la privacy e la concentrazione.", "Le persone tecniche devono spesso litigare per la mancanza cronica di parcheggi: i commerciali bloccano le auto dei tecnici mettendo l'auto in posti non assegnati e spariscono per ore."], "t": null}]}, "amm": {"titolo": "Direzione Amministrazione e Finanza", "sezioni": [{"h": "Organico", "p": [], "t": [["Totale persone", "35 (incluso il Dirigente e il suo assistente)"], ["Fatturazione", "1 responsabile, 12 addetti clienti, 3 addetti fornitori"], ["Acquisti generali", "3 addetti"], ["Contabilità", "1 responsabile + 4 addetti"], ["Bilancio", "1 responsabile + 2 addetti"], ["Controllo di gestione", "1 responsabile + 2 addetti"], ["Finanza e tesoreria", "1 responsabile + 2 addetti"]]}, {"h": "Provenienza del personale", "p": ["Le persone arrivano almeno per il 60/70% dalla Brianza."], "t": null}, {"h": "Esigenze di spazio e layout", "p": ["La funzione avrebbe bisogno di 5 uffici individuali e di spazi open space per ciascuna delle unità. Servono poi un paio di sale riunioni di medie dimensioni per le riunioni con i fornitori, le banche e altri interlocutori.", "Il lavoro è prevalentemente individuale, ma in occasione del bilancio, del piano industriale e del budget il lavoro in team è importante e frequente. Ciascun addetto ha un pc; i responsabili e il controllo di gestione hanno workstation con schermi più grandi.", "Molti addetti usano di continuo il telefono e pertanto la insonorizzazione è molto importante."], "t": null}, {"h": "Qualità degli ambienti e benessere", "p": ["La possibilità di avere degli spazi di socializzazione e 'decompressione' è importante data la natura un po' alienante del lavoro. La piacevolezza degli ambienti di lavoro è importante vista la natura stanziale dei ruoli. Anche la possibilità di avere nelle immediate vicinanze posti piacevoli è importante per le pause."], "t": null}, {"h": "Turnover e figure chiave", "p": ["Il turnover è abbastanza basso. Alcune figure sono fondamentali: gli acquisti, il controllo di gestione e i responsabili. Bisogna evitare a tutti i costi una loro perdita."], "t": null}, {"h": "Costi e contenimento della spesa", "p": ["Il Dirigente è misurato sul contenimento dei costi: questo aspetto è determinante per tutte le decisioni relative ad acquisto e manutenzione degli asset, nonché per eventuali elementi che incidano sul costo del lavoro. Sono frequenti confronti sia con la funzione Commerciale (sono degli spendaccioni) sia con quella tecnica (vorrebbero cambiare la workstation ogni 6 mesi).", "Il Dirigente ha bisogno di un ufficio che garantisca prestigio e riservatezza."], "t": null}, {"h": "Uffici individuali e parcheggi", "p": ["La discussione sugli uffici individuali non è mai sopita: i collaboratori delle altre funzioni li vorrebbero, ma quelli dell'area amministrativa li hanno per ragioni di riservatezza. Per il Direttore i parcheggi riservati andrebbero esclusivamente ai dirigenti."], "t": null}]}, "mkt": {"titolo": "Direzione Marketing e Comunicazione", "sezioni": [{"h": "Organico", "p": [], "t": [["Totale persone", "22 (incluso il Dirigente)"], ["PM Camere da letto e Sale", "1 Project Manager"], ["PM Cucine", "1 Project Manager"], ["PM Accessori", "1 Project Manager"], ["PM Bagni", "1 Project Manager"], ["Staff gruppo Marketing", "6 persone"], ["Addetti riviste specializzate", "2 addetti"], ["Addetti agli eventi", "2 addetti"], ["Grafici e addetti fornitori ext.", "3 addetti"], ["Comunicazione social", "1 addetto"], ["Staff gruppo Comunicazione", "3 persone"]]}, {"h": "Modalità di lavoro del team Marketing", "p": ["Il team dei Project Manager del Marketing raramente si trova in ufficio: è impegnato per circa il 30% del tempo a supportare la Rete Commerciale nelle vendite complesse e a verificare sul campo l'andamento delle campagne. Pertanto, l'ubicazione della sede non è per loro una priorità.", "Ciò che è cruciale per il Marketing è l'allestimento di due ampi spazi che contengano 8 persone ciascuno da destinare a open space. Il Direttore è convinto che lavorare nello stesso ambiente favorisca il confronto e la circolazione delle idee."], "t": null}, {"h": "Esigenze della Comunicazione", "p": ["La funzione Comunicazione ha bisogno di almeno due sale riunioni, ognuna con almeno 8 postazioni, da utilizzare per incontri creativi e per le riunioni con i clienti.", "Per ragioni pratiche, è opportuno dedicare spazi specifici al Marketing e alla Comunicazione separati tra loro, per fare in modo che non interferiscano. La Comunicazione utilizza strumenti informatici come grandi schermi e apparecchiature per Web Conference, soprattutto per i fornitori. Ha bisogno di uffici spaziosi e luminosi, poiché è più stanziale rispetto al Marketing."], "t": null}, {"h": "Posizione della sede", "p": ["Non è ancora chiaro dove ubicare i nuovi uffici. Da un lato Milano – la città del marketing e delle idee – sembra la sede più adatta: la maggior parte degli eventi si tiene in città e i sopralluoghi sono fondamentali.", "Dall'altro lato, bisogna tenere conto del fatto che Simona, il PM delle cucine (prodotto molto richiesto soprattutto dai clienti orientali), abita vicino alla vecchia sede e riesce ad arrivare a piedi in pochi minuti. Questo le consentirebbe, in caso di necessità, di recarsi in ufficio al di fuori dell'orario lavorativo classico, quando i clienti orientali hanno bisogno di organizzare riunioni seguendo il loro fuso orario."], "t": null}, {"h": "Parcheggi", "p": ["Il Direttore ritiene che i parcheggi riservati debbano essere attribuiti solo ai Dirigenti. Il personale potrebbe usufruire di un sistema di prenotazione senza favoritismi."], "t": null}]}}};
+/*CONFIG*/
+const CONFIG = {
+  endpoint: 'https://script.google.com/macros/s/AKfycbz7rufIHmRGmm5CnyR3UQXiHZxR7qIk9EPQBp26WNhd3IRGpS_BQN2sWb2zWzJEMRsI/exec',   // servizio Apps Script del foglio «Decision Making» (vuoto = prova sul dispositivo)
+  statsKey: '2634',          // chiave docente (in prova vale sempre questa)
+  poll: 4000,                // aggiornamento tra le coppie, in millisecondi
+  groups: 12,                // numero massimo di gruppi per aula
+  dur: {0:10,1:8,2:8,3:8,4:12}   // minuti indicativi per fase
+};
+const QP = new URLSearchParams(location.search);
+const LOCAL = !CONFIG.endpoint || QP.get('locale') === '1' || QP.get('demo') === '1';
+if (LOCAL) CONFIG.poll = 1200;
+
+/* ---------- utilità ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LSx = {get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} }};
+const SSx = {get(k, d) { try { const v = sessionStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }};
+const rid = (n) => Math.random().toString(36).slice(2, 2 + (n || 6));
+function getPath(o, k) { return k.split('.').reduce((a, p) => (a == null ? undefined : a[p]), o); }
+function setPath(o, k, v) {
+  const parts = k.split('.'); let c = o;
+  for (let i = 0; i < parts.length - 1; i++) { if (typeof c[parts[i]] !== 'object' || c[parts[i]] === null) { if (v === null) return; c[parts[i]] = {}; } c = c[parts[i]]; }
+  if (v === null) delete c[parts[parts.length - 1]]; else c[parts[parts.length - 1]] = v;
+}
+function toast(m) { const t = $('#toast'); t.textContent = m; t.className = 'on'; clearTimeout(toast._t); toast._t = setTimeout(() => { t.className = ''; }, 2600); }
+function mmss(ms) { const s = Math.max(0, Math.round(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+function today() { return new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date()); }
+function nz(o) { return o && typeof o === 'object' ? o : {}; }
+function vals(o) { return Object.keys(nz(o)).map(k => Object.assign({id: k}, nz(o[k]))); }
+function byOrd(a, b) { return (a.o || 0) - (b.o || 0) || (a.id < b.id ? -1 : 1); }
+
+const ED = (QP.get('e') || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '') || ('DM-ENEL-' + today());
+const EDAUTO = !QP.get('e');
+const ROLES = [
+  {id: 'com', n: 'Direzione Commerciale', s: 'Commerciale', c: '#0555FA'},
+  {id: 'pro', n: 'Direzione Progettazione', s: 'Progettazione', c: '#008556'},
+  {id: 'amm', n: 'Direzione Amministrazione e Finanza', s: 'Amm. e Finanza', c: '#D64100'},
+  {id: 'mkt', n: 'Direzione Marketing e Comunicazione', s: 'Marketing e Com.', c: '#7B3FE4'}
+];
+const RMAP = {}; ROLES.forEach(r => { RMAP[r.id] = r; });
+const PH = [
+  {n: 0, short: 'Briefing', t: 'Briefing in coppia'},
+  {n: 1, short: 'Mappa mentale', t: 'Problem Setting', sub: 'Circoscrivere la situazione e il contesto decisionale', tool: 'Mappa mentale'},
+  {n: 2, short: '5 Why', t: 'Problem Setting', sub: 'Definire con esattezza la decisione da prendere', tool: '5 Why'},
+  {n: 3, short: 'Ishikawa', t: 'Problem Solving', sub: 'Risalire alle cause del problema: determinare le alternative decisionali', tool: 'Diagramma di Ishikawa'},
+  {n: 4, short: 'Criteri per il CdA', t: 'Decision Making', sub: 'Decidere: i 5 criteri condivisi da portare al CdA', tool: 'Riunione dei Direttori'},
+  {n: 5, short: 'Fine', t: 'Conclusione'}
+];
+const NOTA_SQ = 'Nell\'esercizio di oggi siedono alla riunione quattro Direttori: Commerciale, Progettazione, Amministrazione e Finanza, Marketing e Comunicazione. La Direzione Sicurezza e Qualità non è rappresentata.';
+const PAL = ['#0555FA', '#008556', '#E61400', '#D64100', '#7B3FE4', '#157EA3', '#B8860B', '#C2185B'];
+
+/* temi, per riconoscere a grandi linee di che cosa parlano i criteri (indicativo) */
+const THEMES = [
+  {id: 'pos', n: 'Posizione e accessibilità', ideal: 1, kw: ['posizion', 'accessibil', 'raggiungibil', 'localizz', 'milano', 'brianza', 'aeropor', 'stazion', 'mobilit', 'trasport', 'ubicaz', 'zona', 'collegament']},
+  {id: 'img', n: 'Immagine e brand', ideal: 1, kw: ['immagin', 'brand', 'prestig', 'luxury', 'lusso', 'showroom', 'show room', 'posizionamento', 'accoglien', 'design', 'marchio', 'rappresentan']},
+  {id: 'spa', n: 'Flessibilità degli spazi', ideal: 1, kw: ['spazi', 'spazio', 'open space', 'uffici', 'layout', 'flessibil', 'sale riunion', 'riservatezza', 'privacy', 'insonoriz', 'silenz', 'collaborazione']},
+  {id: 'tec', n: 'Infrastruttura tecnologica', ideal: 1, kw: ['tecnolog', 'cad', 'workstation', 'videoconf', 'video conf', 'connettiv', 'digital', 'infrastruttur', 'schermi', 'plotter', 'web conference', 'it ']},
+  {id: 'cos', n: 'Sostenibilità dei costi', ideal: 1, kw: ['cost', 'budget', 'spesa', 'investiment', 'sostenibil', 'contenimento', 'risparmi', 'manutenzion']},
+  {id: 'par', n: 'Parcheggi', kw: ['parcheggi', 'parcheggio', 'posti auto', 'box auto']},
+  {id: 'per', n: 'Persone e benessere', kw: ['persone', 'benessere', 'talent', 'turnover', 'dipendent', 'socializz', 'decompress', 'luminos', 'illuminaz', 'clima', 'pausa', 'collaborator']}
+];
+function themesOf(t) { const s = ' ' + String(t || '').toLowerCase() + ' '; return THEMES.filter(h => h.kw.some(k => s.indexOf(k) >= 0)).map(h => h.id); }
+
+/* soluzione ideale (dalle slide del docente) */
+const IDEAL = {
+  map: [
+    {t: 'Spazi e Layout', ch: ['Open space vs uffici', 'Sale riunioni', 'Show room (300-600 mq)']},
+    {t: 'Location', ch: ['Milano vs Brianza', 'Accessibilità da parte dei clienti', 'Vicinanza allo stabilimento storico']},
+    {t: 'Costi vs Prestigio', ch: ['Budget', 'Posizionamento del marchio', 'Parcheggi']},
+    {t: 'Tecnologia', ch: ['Sale video conferenze (export clienti)', 'Locali progettisti CAD / SAM', 'Locali presentazioni ai clienti (commerciali)']},
+    {t: 'Persone e Cultura', ch: ['Dove abitano i dipendenti attuali', 'Attrattività e raggiungibilità per nuovi assunti (talenti)', 'Conflitti tra funzioni per interessi contrapposti']}
+  ],
+  whys: [
+    ['Perché si deve spostare la sede?', 'La sede attuale è inadeguata per spazi, immagine e operatività delle Direzioni.'],
+    ['Perché è diventata inadeguata?', 'L\'azienda è cresciuta (+2% l\'anno), le esigenze di ogni funzione sono cambiate e la sede è rimasta ferma.'],
+    ['Perché le esigenze sono così diverse tra le Direzioni?', 'Ogni funzione ha modalità di lavoro, interlocutori e priorità differenti (clienti, designer, banche, eventi).'],
+    ['Perché non è stato fatto prima un piano integrato?', 'Manca un processo decisionale strutturato e condiviso tra funzioni con interessi in conflitto.'],
+    ['Perché è difficile convergere su criteri comuni?', 'Le funzioni ottimizzano per sé stesse, senza un quadro di priorità aziendali condiviso.']
+  ],
+  out: 'Quali sono i 5 criteri prioritari e condivisi che la nuova sede deve rispettare per soddisfare le esigenze operative, strategiche e di immagine di MOBIL CLASS?',
+  vincoli: [
+    ['Vincolo operativo', 'Ogni funzione ha modalità di lavoro specifiche (stanziale vs mobile, tecnica vs commerciale).'],
+    ['Vincolo strategico', 'La sede deve riflettere il posizionamento premium del brand e facilitare la crescita.'],
+    ['Vincolo organizzativo', 'La decisione deve essere condivisa tra funzioni con interessi divergenti.']
+  ],
+  fish: [
+    {t: 'Localizzazione', ch: ['Brianza vs Milano', 'Accessibilità clienti internazionali']},
+    {t: 'Persone e cultura', ch: ['Residenza dei dipendenti', 'Turnover dei progettisti', 'Conflitti tra funzioni']},
+    {t: 'Spazi e layout', ch: ['Open space vs uffici riservati', 'Show room (300-600 mq)', 'Sale riunioni insufficienti']},
+    {t: 'Costi e budget', ch: ['Mantra della riduzione dei costi', 'Investimenti tecnologici', 'Manutenzione degli asset']},
+    {t: 'Tecnologia', ch: ['Workstation CAD', 'Videoconferenza con gli archistar', 'Sistemi di presentazione premium']},
+    {t: 'Immagine del brand', ch: ['Posizionamento luxury', 'Accoglienza dei clienti', 'Coerenza tra arredo e sede']}
+  ],
+  effect: 'Mancato accordo tra le direzioni',
+  dir: [
+    ['Commerciale', 'Showroom 300-600 mq, posizione prestigiosa a Milano, parcheggio clienti, sale riunioni dotate, insonorizzazione degli ordini.'],
+    ['Progettazione', 'Workstation CAD ampie, 3 sale riunioni da 5-7 posti, videoconferenza con gli archistar, illuminazione, insonorizzazione, spazio tecnico separato.'],
+    ['Amm. e Finanza', 'Uffici individuali per la riservatezza, open space per unità, sale riunioni medie, insonorizzazione, contenimento dei costi, spazi per socializzare.'],
+    ['Marketing e Com.', '2 open space da 8 persone per il Marketing, 2 sale riunioni da 8 per la Comunicazione, spazi separati Marketing e Comunicazione, schermi grandi, luminosità.']
+  ],
+  conflitti: 'Parcheggi, open space contro privacy, costi contro qualità degli spazi, posizione geografica.',
+  cri: [
+    ['Posizione e accessibilità', 'Area metropolitana milanese (non necessariamente il centro), facilmente raggiungibile da clienti internazionali, aeroporti e dipendenti della Brianza.'],
+    ['Immagine e brand', 'Sede prestigiosa e coerente con il posizionamento luxury di Mobil Class: architettura, arredo, showroom integrato (300-600 mq) come biglietto da visita.'],
+    ['Flessibilità degli spazi', 'Mix equilibrato di open space collaborativi, uffici riservati per la riservatezza operativa e sale riunioni attrezzate per ogni funzione.'],
+    ['Infrastruttura tecnologica', 'Workstation tecniche avanzate, videoconferenza di alta qualità, sistemi di presentazione premium e connettività internazionale.'],
+    ['Sostenibilità dei costi', 'Budget congruo con le esigenze operative, senza eccessi: privilegiare gli investimenti tecnici e funzionali rispetto alle soluzioni estetiche superflue.']
+  ],
+  lez: [
+    ['Mappa mentale', 'Ha permesso di non perdere dimensioni critiche: logistica, tecnologia, brand, persone. Senza mappa si decide sul sintomo, non sul sistema.'],
+    ['5 Why', 'Ha rivelato il vero problema: l\'assenza di un quadro decisionale condiviso. Il problema non è «dove», ma «come si decide insieme».'],
+    ['Diagramma di Ishikawa', 'Ha reso visibili le cause radice per funzione. Le alternative non emergono dal vuoto: ogni categoria di cause suggerisce un criterio.']
+  ],
+  simon: 'La razionalità limitata di Simon ci dice: non possiamo ottimizzare tutto. Possiamo però strutturare il processo per convergere su scelte sufficientemente buone e condivise.'
+};
+
+/* ---------- servizio (foglio Google) oppure prova sul dispositivo ---------- */
+const EP = CONFIG.endpoint;
+let SKEW = 0;
+function lkey(g) { return 'mcL|' + ED + '|' + g; }
+function lload(g) { return LSx.get(lkey(g), null); }
+function lsave(g, st) { st.v = (st.v || 0) + 1; LSx.set(lkey(g), st); }
+function lblank() { return {v: 0, ph: 0, mx: 0, ts: {'0': Date.now()}, roles: {}}; }
+function cleanVal(v) {
+  if (v && typeof v === 'object') { const o = {}; for (const f in v) if (/^[a-z]{1,3}$/.test(f)) { const x = v[f]; o[f] = typeof x === 'number' ? x : String(x == null ? '' : x).slice(0, 1000); } return o; }
+  return typeof v === 'number' ? v : String(v == null ? '' : v).slice(0, 1000);
+}
+const TOPS = ['crit', 'map', 'why', 'fish', 'cda', 'ready'];
+function localOp(d) {
+  const g = d.g; const st = lload(g) || lblank(); const res = {ok: true};
+  if (d.action === 'mc_claim') {
+    const role = d.role || '';
+    Object.keys(st.roles).forEach(r => { if (st.roles[r].pid === d.pid && r !== role) { delete st.roles[r]; if (st.ready) delete st.ready[r]; } });
+    if (role) { const cur = st.roles[role]; if (cur && cur.pid !== d.pid) res.taken = true; else st.roles[role] = {pid: d.pid, t: Date.now()}; }
+  } else if (d.action === 'mc_phase') {
+    const to = Math.round(d.to);
+    if (to >= 0 && to <= 5 && to <= st.mx + 1) { st.ph = to; if (to > st.mx) { st.mx = to; st.ts[to] = Date.now(); } }
+  } else if (d.action === 'mc_patch') {
+    (d.p || []).slice(0, 40).forEach(o => { const parts = String(o.k).split('.'); if (parts.length >= 2 && parts.length <= 4 && TOPS.indexOf(parts[0]) >= 0 && parts.every(p => /^[A-Za-z0-9_-]{1,40}$/.test(p))) setPath(st, o.k, o.v === null ? null : cleanVal(o.v)); });
+  }
+  lsave(g, st); res.st = st; res.now = Date.now(); return res;
+}
+async function api(body) {
+  if (LOCAL) return localOp(body);
+  const r = await fetch(EP, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(body)});
+  return r.json();
+}
+async function apiGet(p) {
+  if (LOCAL) {
+    if (p.action === 'mc_get') { const st = lload(p.g); return {ok: true, now: Date.now(), same: !!(st && st.v === Number(p.v)), st: st}; }
+    if (p.action === 'mc_stats') {
+      if (p.key !== CONFIG.statsKey) return {ok: false};
+      const rows = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('mcL|') === 0) { const parts = k.split('|'); rows.push({e: parts[1], g: Number(parts[2]), st: LSx.get(k, null)}); } } } catch (e) {}
+      return {ok: true, rows: rows.filter(r => r.st)};
+    }
+    return {ok: false};
+  }
+  const r = await fetch(EP + '?' + new URLSearchParams(p).toString());
+  return r.json();
+}
+
+/* ---------- stato del gruppo e sincronizzazione ---------- */
+let G = LSx.get('mcLast|' + ED + '|g', 0) || 0;     // gruppo
+if (QP.get('g') && +QP.get('g') >= 1 && +QP.get('g') <= CONFIG.groups) G = +QP.get('g');
+let PID = '', ST = null, PEND = {}, INFL = {}, flushT = null, polling = false, V = 'home', T = 0, lastPh = -1, ONLINE = true;
+const DR = {};          // bozze dei campi "aggiungi"
+let TEACH = {key: '', rows: null, ed: '', tab: 'quadro', auto: false, ideal: 0, grp: 0};
+function pidKey() { return 'mcPid|' + ED + '|' + G; }
+function loadPid() { const st = LOCAL ? SSx : LSx; let p = st.get(pidKey(), ''); if (!p) { p = 'p' + rid(8); st.set(pidKey(), p); } PID = p; }
+function devKey() { return 'mcDev|' + ED + '|' + G; }
+function myRole() { if (!ST) return ''; for (const r in nz(ST.roles)) if (ST.roles[r].pid === PID) return r; return ''; }
+function phNow() { return ST ? (ST.ph || 0) : 0; }
+function adopt(r) {
+  if (r.now) SKEW = r.now - Date.now();
+  const st = r.st; if (!st) return;
+  if (ST && (st.v || 0) < (ST.v || 0)) return;
+  ST = st;
+  for (const k in INFL) setPath(ST, k, INFL[k]);
+  for (const k in PEND) setPath(ST, k, PEND[k]);
+  render();
+}
+function queue(k, v) {
+  if (!ST) ST = lblank();
+  setPath(ST, k, v); PEND[k] = v; clearTimeout(flushT); flushT = setTimeout(flush, 500);
+}
+async function flush() {
+  const keys = Object.keys(PEND); if (!keys.length || !G) return;
+  const batch = PEND; PEND = {}; Object.assign(INFL, batch);
+  const p = keys.map(k => ({k, v: batch[k]}));
+  try {
+    let last = null;
+    for (let i = 0; i < p.length; i += 40) last = await api({action: 'mc_patch', e: ED, g: G, pid: PID, p: p.slice(i, i + 40)});
+    ONLINE = true;
+    for (const k in batch) if (INFL[k] === batch[k]) delete INFL[k];
+    if (last && last.ok) adopt(last);
+  } catch (e) {
+    ONLINE = false; for (const k in batch) if (!(k in PEND)) PEND[k] = batch[k]; for (const k in batch) delete INFL[k];
+    clearTimeout(flushT); flushT = setTimeout(flush, 3000);
+  }
+  updTop();
+}
+async function poll() {
+  if (!G || polling || !ST && V === 'home') return;
+  polling = true;
+  try { const r = await apiGet({action: 'mc_get', e: ED, g: G, v: ST ? (ST.v || 0) : 0}); if (r && r.ok) { ONLINE = true; if (r.now) SKEW = r.now - Date.now(); if (!r.same && r.st) adopt(r); } } catch (e) { ONLINE = false; }
+  polling = false; updTop();
+}
+async function claim(role) {
+  try {
+    const r = await api({action: 'mc_claim', e: ED, g: G, pid: PID, role: role || ''});
+    if (r && r.ok) { if (r.taken) toast('Questa Direzione è appena stata presa da un\'altra coppia.'); adopt(r); }
+  } catch (e) { toast('Connessione non riuscita: riprovate.'); }
+}
+async function setPhase(to) {
+  try { const r = await api({action: 'mc_phase', e: ED, g: G, pid: PID, to}); if (r && r.ok) adopt(r); } catch (e) { toast('Connessione non riuscita: riprovate.'); }
+}
+
+/* ---------- DOM: aggiornamento senza perdere il cursore ---------- */
+function syncAttrs(x, y) {
+  for (const a of x.getAttributeNames()) { if (!y.hasAttribute(a) && !(x.nodeName === 'DETAILS' && a === 'open')) x.removeAttribute(a); }
+  for (const a of y.getAttributeNames()) { if (x.nodeName === 'DETAILS' && a === 'open') continue; if (x.getAttribute(a) !== y.getAttribute(a)) x.setAttribute(a, y.getAttribute(a)); }
+}
+function morph(a, b) {
+  const ac = Array.from(a.childNodes), bc = Array.from(b.childNodes), n = Math.max(ac.length, bc.length);
+  for (let i = 0; i < n; i++) {
+    const x = ac[i], y = bc[i];
+    if (!y) { a.removeChild(x); continue; }
+    if (!x) { a.appendChild(y.cloneNode(true)); continue; }
+    if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName) { a.replaceChild(y.cloneNode(true), x); continue; }
+    if (x.nodeType === 3 || x.nodeType === 8) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; continue; }
+    syncAttrs(x, y);
+    const nm = x.nodeName;
+    if (nm === 'TEXTAREA') { if (document.activeElement !== x && x.value !== y.value) x.value = y.value; }
+    else if (nm === 'INPUT') { if (document.activeElement !== x && x.value !== y.getAttribute('value')) x.value = y.getAttribute('value') || ''; if (x.type === 'checkbox') x.checked = y.hasAttribute('checked'); }
+    else if (nm === 'SELECT') { morph(x, y); if (document.activeElement !== x && y.dataset.v != null) x.value = y.dataset.v; }
+    else morph(x, y);
+  }
+}
+function patch(root, html) { const t = document.createElement('template'); t.innerHTML = html; morph(root, t.content); }
+
+/* ---------- finestre di conferma ---------- */
+function ask(title, text, okLabel, noLabel) {
+  return new Promise(res => {
+    const o = $('#ovl');
+    o.innerHTML = '<div class="ovl" role="dialog" aria-modal="true"><div class="dlg"><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p><div class="actions"><button class="btn" data-x="0">' + esc(noLabel || 'Annulla') + '</button><button class="btn primary" data-x="1">' + esc(okLabel || 'Conferma') + '</button></div></div></div>';
+    o.onclick = e => { const b = e.target.closest('[data-x]'); if (b) { o.innerHTML = ''; o.onclick = null; res(b.dataset.x === '1'); } };
+    const f = o.querySelector('[data-x="1"]'); if (f) f.focus();
+  });
+}
+function modal(html) {
+  const o = $('#ovl'); o.innerHTML = '<div class="ovl" role="dialog" aria-modal="true"><div class="dlg" style="max-width:760px;max-height:88vh;overflow:auto">' + html + '<div class="actions"><button class="btn primary" data-x="1">Chiudi</button></div></div></div>';
+  o.onclick = e => { if (e.target.closest('[data-x]') || e.target.classList.contains('ovl')) { o.innerHTML = ''; o.onclick = null; } };
+}
+
+/* ---------- componenti visivi ---------- */
+function wrapT(t, n) {
+  const w = String(t).split(/\s+/), L = []; let c = '';
+  for (const x of w) { if ((c + ' ' + x).trim().length > n && c) { L.push(c); c = x; } else c = (c + ' ' + x).trim(); }
+  if (c) L.push(c); return L.slice(0, 4);
+}
+function mapSVG(br) {
+  if (!br.length) return '';
+  const lh = 15, W = 1000, cx = 500;
+  const sides = [[], []]; br.forEach((b, i) => sides[i % 2].push({b, i}));
+  function lay(list) {
+    let y = 0; const out = [];
+    list.forEach(({b, i}) => { const kids = b.ch.map(c => ({L: wrapT(c, 27)})); const hk = kids.map(k => k.L.length * lh + 8); const tot = Math.max(hk.reduce((a, x) => a + x, 0), 34); out.push({b, i, kids, hk, y0: y, h: tot}); y += tot + 16; });
+    return {out, H: Math.max(0, y - 16)};
+  }
+  const S = [lay(sides[0]), lay(sides[1])];
+  const H = Math.max(S[0].H, S[1].H, 150) + 50, cy = H / 2;
+  let s = '<svg viewBox="0 0 ' + W + ' ' + H + '" xmlns="http://www.w3.org/2000/svg" font-family="Arial, Helvetica, sans-serif" role="img" aria-label="Mappa mentale">';
+  S.forEach((side, si) => {
+    const dir = si === 0 ? 1 : -1, top = (H - side.H) / 2;
+    side.out.forEach(o => {
+      const col = PAL[o.i % PAL.length], by = top + o.y0 + o.h / 2;
+      const bx0 = cx + dir * 92, bx1 = cx + dir * 262;
+      s += '<path d="M' + (cx + dir * 62) + ',' + cy + ' C' + (cx + dir * 95) + ',' + cy + ' ' + (cx + dir * 70) + ',' + by + ' ' + bx0 + ',' + by + ' L' + bx1 + ',' + by + '" fill="none" stroke="' + col + '" stroke-width="3" stroke-linecap="round"/>';
+      const L = wrapT(o.b.t, 20);
+      L.forEach((ln, li) => { s += '<text x="' + (cx + dir * 98) + '" y="' + (by - 6 - (L.length - 1 - li) * 13) + '" font-size="13" font-weight="700" fill="#111" text-anchor="' + (dir > 0 ? 'start' : 'end') + '">' + esc(ln) + '</text>'; });
+      let ky = top + o.y0;
+      o.kids.forEach((k, ki) => {
+        const hh = o.hk[ki], cyk = ky + hh / 2, kx = cx + dir * 282;
+        s += '<path d="M' + bx1 + ',' + by + ' C' + (bx1 + dir * 14) + ',' + by + ' ' + (kx - dir * 14) + ',' + cyk + ' ' + kx + ',' + cyk + '" fill="none" stroke="' + col + '" stroke-width="2"/>';
+        k.L.forEach((ln, li) => { s += '<text x="' + (kx + dir * 6) + '" y="' + (ky + 12 + li * lh) + '" font-size="12" fill="#222" text-anchor="' + (dir > 0 ? 'start' : 'end') + '">' + esc(ln) + '</text>'; });
+        ky += hh;
+      });
+    });
+  });
+  s += '<rect x="' + (cx - 64) + '" y="' + (cy - 30) + '" width="128" height="60" rx="30" fill="#0555FA"/>';
+  ['NUOVA SEDE', 'MOBIL CLASS'].forEach((ln, i) => { s += '<text x="' + cx + '" y="' + (cy - 4 + i * 16) + '" font-size="13" font-weight="700" fill="#fff" text-anchor="middle">' + ln + '</text>'; });
+  return s + '</svg>';
+}
+function fishHTML(cats, effect, edit) {
+  const mk = (c, idx) => {
+    const col = PAL[idx % PAL.length];
+    if (!edit) return '<div class="bone" style="--bc:' + col + '"><h4>' + esc(c.t) + '</h4><ul>' + c.ch.map(x => '<li>' + esc(x.t || x) + '</li>').join('') + '</ul></div>';
+    return '<div class="bone" style="--bc:' + col + '"><div class="nrow"><input class="t" data-k="fish.cat.' + c.id + '" data-f="t" value="' + esc(c.t) + '" aria-label="Categoria di cause"><button class="x" data-act="delCat" data-id="' + c.id + '" aria-label="Elimina la categoria" title="Elimina la categoria">✕</button></div>'
+      + c.ch.map(x => '<div class="nrow"><input class="t" data-k="fish.cause.' + x.id + '" data-f="t" value="' + esc(x.t) + '" aria-label="Causa"><button class="x" data-act="delCause" data-id="' + x.id + '" aria-label="Elimina la causa">✕</button></div>').join('')
+      + '<div class="nrow"><input class="t" id="ac_' + c.id + '" data-draft="ac_' + c.id + '" data-enter="addCause" data-id="' + c.id + '" value="' + esc(DR['ac_' + c.id] || '') + '" placeholder="Aggiungi una causa" aria-label="Nuova causa"><button class="btn small" data-act="addCause" data-id="' + c.id + '">+</button></div></div>';
+  };
+  const top = cats.filter((_, i) => i % 2 === 0).map(c => mk(c, cats.indexOf(c))).join(''), bot = cats.filter((_, i) => i % 2 === 1).map(c => mk(c, cats.indexOf(c))).join('');
+  return '<div class="fish"><div class="fz ft">' + top + '</div><div class="spine"></div><div class="fz fb">' + bot + '</div><div class="effect">' + esc(effect) + '</div></div>';
+}
+function roleChip(id) { const r = RMAP[id]; return r ? '<span class="chip"><span class="dot" style="background:' + r.c + '"></span>' + esc(r.s) + '</span>' : ''; }
+
+/* ---------- viste del gruppo ---------- */
+function elapsed() { const t = ST && ST.ts ? ST.ts[phNow()] : 0; return t ? (Date.now() + SKEW - t) : 0; }
+function vHome() {
+  let opts = ''; for (let i = 1; i <= CONFIG.groups; i++) opts += '<option value="' + i + '"' + (i === (DR.g || G || 1) ? ' selected' : '') + '>' + i + '</option>';
+  return '<p class="eyebrow">Unità 2 · Il pensiero lento</p><h1>Il caso Mobil Class</h1><p class="lead">Una nuova sede centrale da decidere in otto: quattro coppie, quattro Direzioni.</p>'
+    + '<div class="card"><h2>Come funziona</h2><ol><li><b>Tutti leggete il contesto</b> del caso.</li><li><b>Ogni coppia prende una Direzione</b> e legge soltanto il proprio briefing, senza mostrarlo agli altri. Scrivete gli 8 criteri per la nuova sede.</li><li><b>Poi lavorate tutti insieme</b>, una fase alla volta e con uno strumento per fase: mappa mentale, 5 Why, diagramma di Ishikawa, e infine i 5 criteri da portare al CdA.</li></ol><p class="note" style="margin-top:10px">Un dispositivo per coppia. Le coppie dello stesso gruppo vedono lo stesso lavoro in comune.</p></div>'
+    + '<p class="note" style="margin-top:12px">Edizione: <b>' + esc(ED) + '</b>' + (EDAUTO ? ' (codice automatico dalla data di oggi)' : '') + (LOCAL ? ' · <b>modalità prova</b>: i dati restano su questo dispositivo' : '') + '</p>'
+    + '<div class="card"><h2>Il vostro gruppo</h2><div class="row" style="margin-top:0"><label for="gSel">Numero del gruppo</label><select class="t" id="gSel" data-v="' + (DR.g || G || 1) + '">' + opts + '</select><button class="btn primary" data-act="enter">Entriamo</button></div></div>'
+    + '<div class="row noprint"><button class="btn small" data-act="teach">Area docente</button></div>';
+}
+function vCtx() {
+  const c = DATI.ctx;
+  return '<p class="eyebrow">Gruppo ' + G + ' · passo 1 di 3</p><h1>Il contesto del caso</h1><p class="lead">Leggetelo tutti insieme, prima di dividere i ruoli.</p>'
+    + '<div class="paper"><h2>La nuova sede – Mobil Class</h2>' + c.intro.map(p => '<p>' + esc(p) + '</p>').join('')
+    + '<h3 style="margin-top:12px">I Dirigenti coinvolti</h3><ul>' + c.dirigenti.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>'
+    + '<h3 style="margin-top:12px">Il compito: 8 criteri per la nuova sede</h3>' + c.compito.map(p => '<p>' + esc(p) + '</p>').join('') + '</div>'
+    + '<div class="warn"><p>' + esc(NOTA_SQ) + '</p></div>';
+}
+function vRole() {
+  const mine = myRole(), roles = nz(ST && ST.roles);
+  return '<p class="eyebrow">Gruppo ' + G + ' · passo 2 di 3</p><h1>Scegliete la vostra Direzione</h1><p class="lead">Una coppia, una Direzione. Chi arriva prima prende quella che vuole.</p>'
+    + '<div class="roles">' + ROLES.map(r => {
+      const o = roles[r.id], isMine = o && o.pid === PID, taken = o && !isMine;
+      return '<div class="rc' + (isMine ? ' mine' : '') + (taken ? ' taken' : '') + '"><h3><span class="dot" style="background:' + r.c + '"></span>' + esc(r.n) + '</h3>'
+        + '<div>' + (isMine ? '<span class="chip ok">La vostra</span>' : taken ? '<span class="chip no">Già presa</span>' : '<span class="chip">Libera</span>') + '</div>'
+        + (isMine ? '<button class="btn primary" data-act="toBrief">Leggiamo il nostro briefing</button><button class="btn small" data-act="release">Lasciamo questa Direzione</button>'
+          : '<button class="btn primary" data-act="claim" data-id="' + r.id + '"' + (taken ? ' disabled' : '') + '>Prendiamo questa Direzione</button>') + '</div>';
+    }).join('') + '</div>'
+    + '<div class="row"><button class="btn small" data-act="observer">Siamo senza Direzione: partecipiamo alla riunione</button></div>' + (mine ? '' : '<p class="note">Scegliendo la Direzione vedrete subito il vostro briefing riservato.</p>');
+}
+function vBrief() {
+  const rid_ = myRole(), r = RMAP[rid_]; if (!r) return '<p>Prima scegliete una Direzione.</p><button class="btn primary" data-act="toRole">Scegli la Direzione</button>';
+  const b = DATI.brief[rid_], cr = nz(getPath(ST, 'crit.' + rid_)), ready = !!getPath(ST, 'ready.' + rid_), ph = phNow();
+  let h = '<p class="eyebrow">Gruppo ' + G + ' · passo 3 di 3</p><h1>' + esc(b.titolo) + '</h1><div class="warn"><p><b>Briefing riservato.</b> Leggetelo solo in coppia e non mostrate lo schermo: gli altri non sanno che cosa c\'è scritto. Poi scrivete gli 8 criteri per la nuova sede.</p></div>'
+    + '<div class="paper sec">' + briefHTML(b) + '</div>'
+    + '<div class="card"><h2>I vostri 8 criteri per la nuova sede</h2><p class="note">Per la vostra funzione, ciascuno con la motivazione. Li porterete alla riunione con gli altri Direttori.</p>';
+  for (let i = 1; i <= 8; i++) { const o = nz(cr[i]); h += '<div class="crit"><span class="num">' + i + '</span><input class="t" data-k="crit.' + rid_ + '.' + i + '" data-f="t" value="' + esc(o.t || '') + '" placeholder="Criterio" aria-label="Criterio ' + i + '"><input class="t m" data-k="crit.' + rid_ + '.' + i + '" data-f="m" value="' + esc(o.m || '') + '" placeholder="Motivazione" aria-label="Motivazione del criterio ' + i + '"></div>'; }
+  h += '</div>';
+  const n = Object.keys(cr).filter(i => nz(cr[i]).t).length;
+  h += '<div class="card"><h2>' + (ready ? 'La vostra coppia è pronta' : 'Quando avete finito') + '</h2><p>Criteri scritti: <b>' + n + ' su 8</b></p>'
+    + '<div class="row"><button class="btn ' + (ready ? '' : 'primary') + '" data-act="ready">' + (ready ? 'Non siamo ancora pronti' : 'Siamo pronti') + '</button><button class="btn small" data-act="release"' + (ph >= 1 ? ' disabled' : '') + '>Cambiamo Direzione</button></div></div>';
+  if (ready) {
+    const roles = nz(ST.roles);
+    h += '<div class="card"><h2>Le altre coppie</h2>' + ROLES.map(x => { const o = roles[x.id]; const rd = !!getPath(ST, 'ready.' + x.id); return '<p><span class="dot" style="background:' + x.c + '"></span><b>' + esc(x.n) + '</b> · ' + (!o ? '<span class="chip">nessuna coppia</span>' : rd ? '<span class="chip ok">pronta</span>' : '<span class="chip">sta leggendo</span>') + '</p>'; }).join('')
+      + '<div class="row"><button class="btn primary" data-act="start">Iniziamo la riunione</button><span class="note">Parte per tutte le coppie del gruppo.</span></div></div>';
+  }
+  return h;
+}
+function briefHTML(b) {
+  return b.sezioni.map(s => '<h4>' + esc(s.h) + '</h4>' + (s.t ? '<table class="bt">' + s.t.map(r => '<tr><td>' + esc(r[0]) + '</td><td>' + esc(r[1]) + '</td></tr>').join('') + '</table>' : '') + s.p.map(p => '<p>' + esc(p) + '</p>').join('')).join('');
+}
+function stepper() {
+  const ph = phNow();
+  return '<div class="steps" role="tablist">' + PH.slice(1).map(p => {
+    const cls = p.n < ph ? 'done' : p.n === ph ? 'cur' : ''; const dis = p.n > (ST ? ST.mx : 0);
+    return '<button class="st ' + cls + (T === p.n ? ' view' : '') + '" data-act="tab" data-n="' + p.n + '"' + (dis ? ' disabled' : '') + '><span class="n">' + (p.n < ph ? '✓' : p.n) + '</span>' + esc(p.short) + '</button>';
+  }).join('') + '</div>';
+}
+function phaseHead(p) {
+  if (p.n === 5) return '<h1>Riunione conclusa</h1>';
+  return '<p class="eyebrow">' + esc(p.t) + ' · ' + esc(p.tool) + ' · tempo indicativo ' + CONFIG.dur[p.n] + ' minuti</p><h1>' + esc(p.sub) + '</h1>';
+}
+function vMap() {
+  const bs = vals(nz(getPath(ST, 'map.b'))).sort(byOrd), cs = vals(nz(getPath(ST, 'map.c'))).sort(byOrd);
+  const view = DR.mapview || 'list';
+  let h = '<div class="card"><p>Al centro c\'è la decisione: <b>Nuova sede Mobil Class</b>. Aggiungete i <b>rami principali</b>, cioè le grandi aree del problema, e per ciascuno le idee collegate. Usate anche quello che avete letto nei briefing: ogni Direzione vede cose diverse.</p><p class="note" style="margin-top:6px">Struttura gerarchica e associativa (Buzan): dal centro ai rami, dai rami ai dettagli.</p></div>'
+    + '<div class="tabs"><button class="btn small ' + (view === 'list' ? 'primary' : '') + '" data-act="mapview" data-v="list">Elenco</button><button class="btn small ' + (view === 'map' ? 'primary' : '') + '" data-act="mapview" data-v="map">Vedi la mappa</button></div>';
+  if (view === 'map') {
+    const br = bs.map(b => ({t: b.t || '…', ch: cs.filter(c => c.p === b.id).sort(byOrd).map(c => c.t || '…')}));
+    h += '<div class="mapbox">' + (br.length ? mapSVG(br) : '<p class="note" style="padding:14px">La mappa comparirà appena aggiungete i primi rami.</p>') + '</div>';
+  } else {
+    h += '<div class="row"><input class="t grow" id="nb" data-draft="nb" data-enter="addBranch" value="' + esc(DR.nb || '') + '" placeholder="Nuovo ramo principale (per esempio: Costi)" aria-label="Nuovo ramo"><button class="btn primary" data-act="addBranch">Aggiungi ramo</button></div><div class="branches">'
+      + bs.map((b, i) => {
+        const kids = cs.filter(c => c.p === b.id).sort(byOrd);
+        return '<div class="br" style="--bc:' + PAL[i % PAL.length] + '"><div class="nrow"><input class="t" data-k="map.b.' + b.id + '" data-f="t" value="' + esc(b.t || '') + '" aria-label="Ramo" style="font-weight:700"><button class="x" data-act="delBranch" data-id="' + b.id + '" aria-label="Elimina il ramo">✕</button></div>'
+          + kids.map(c => '<div class="nrow"><input class="t" data-k="map.c.' + c.id + '" data-f="t" value="' + esc(c.t || '') + '" aria-label="Idea"><button class="x" data-act="delKid" data-id="' + c.id + '" aria-label="Elimina l\'idea">✕</button></div>').join('')
+          + '<div class="nrow"><input class="t" id="nk_' + b.id + '" data-draft="nk_' + b.id + '" data-enter="addKid" data-id="' + b.id + '" value="' + esc(DR['nk_' + b.id] || '') + '" placeholder="Aggiungi un\'idea" aria-label="Nuova idea"><button class="btn small" data-act="addKid" data-id="' + b.id + '">+</button></div></div>';
+      }).join('') + '</div>' + (bs.length ? '' : '<p class="note" style="margin-top:12px">Nessun ramo ancora: cominciate voi.</p>');
+  }
+  return h;
+}
+function vWhy() {
+  const g = n => nz(getPath(ST, 'why.' + n));
+  let h = '<div class="card"><p><b>Il problema di partenza:</b> si deve spostare la sede centrale di Mobil Class.</p><p>Chiedetevi «perché?» cinque volte, andando ogni volta più in profondità. Siate specifici e coinvolgete tutta la coppia di coppie: ogni risposta è la base della domanda successiva.</p></div>';
+  for (let n = 1; n <= 5; n++) {
+    const prev = n === 1 ? 'si deve spostare la sede?' : (g(n - 1).a ? '«' + g(n - 1).a + '»?' : '…?');
+    h += '<div class="why"><div class="w">Why<b>' + n + '</b></div><div><div class="q">Perché ' + (n === 1 ? esc(prev) : '<i>' + esc(prev) + '</i>') + '</div><textarea class="t" data-k="why.' + n + '.a" aria-label="Risposta al perché ' + n + '" placeholder="La vostra risposta">' + esc(g(n).a || '') + '</textarea></div></div>';
+  }
+  const w = nz(getPath(ST, 'why'));
+  h += '<div class="card"><h2>Output del 5 Why</h2><p>Che cosa dobbiamo davvero decidere? Riformulate il <b>problema decisionale</b> come una domanda a cui il CdA possa rispondere.</p><textarea class="t" data-k="why.out" aria-label="Il problema decisionale" placeholder="Qual è la domanda da porre al CdA?">' + esc(w.out || '') + '</textarea>'
+    + '<p style="margin-top:10px"><b>I vincoli da rispettare</b> (facoltativo)</p><div class="crit" style="grid-template-columns:110px 1fr"><span class="note">Operativo</span><input class="t" data-k="why.vop" value="' + esc(w.vop || '') + '" aria-label="Vincolo operativo"></div><div class="crit" style="grid-template-columns:110px 1fr"><span class="note">Strategico</span><input class="t" data-k="why.vst" value="' + esc(w.vst || '') + '" aria-label="Vincolo strategico"></div><div class="crit" style="grid-template-columns:110px 1fr"><span class="note">Organizzativo</span><input class="t" data-k="why.vor" value="' + esc(w.vor || '') + '" aria-label="Vincolo organizzativo"></div></div>';
+  return h;
+}
+function fishData() {
+  const cats = vals(nz(getPath(ST, 'fish.cat'))).sort(byOrd), causes = vals(nz(getPath(ST, 'fish.cause'))).sort(byOrd);
+  return cats.map(c => ({id: c.id, t: c.t || '', ch: causes.filter(x => x.c === c.id).map(x => ({id: x.id, t: x.t || ''}))}));
+}
+function vFish() {
+  const out = nz(getPath(ST, 'why')).out;
+  return '<div class="card"><p>Qual è la causa del <b>mancato accordo</b> tra le Direzioni? Per ogni categoria cercate le <b>cause</b>. Le categorie partono dai rami della vostra mappa mentale: potete cambiarle, eliminarle o aggiungerne.</p>' + (out ? '<p class="note" style="margin-top:6px">La vostra domanda: «' + esc(out) + '»</p>' : '') + '</div>'
+    + fishHTML(fishData(), 'Mancato accordo tra le direzioni sui criteri della nuova sede', true)
+    + '<div class="row"><input class="t grow" id="nc" data-draft="nc" data-enter="addCat" value="' + esc(DR.nc || '') + '" placeholder="Nuova categoria di cause" aria-label="Nuova categoria"><button class="btn" data-act="addCat">Aggiungi categoria</button></div>'
+    + '<p class="note" style="margin-top:8px">Ogni categoria di cause suggerisce un criterio per la nuova sede.</p>';
+}
+function vCda() {
+  const roles = nz(ST.roles); const w = nz(getPath(ST, 'why'));
+  let h = '<div class="card"><p>Siete i Direttori riuniti con la proprietà. Dovete scegliere <b>5 criteri</b> per la nuova sede, ciascuno con un\'argomentazione convincente: sono quelli che andranno al CdA.</p>' + (w.out ? '<p style="margin-top:6px"><b>La domanda:</b> ' + esc(w.out) + '</p>' : '') + '</div>';
+  h += '<h2 style="margin-top:16px">Gli 8 criteri di ciascuna Direzione</h2>' + ROLES.map(r => {
+    const cr = nz(getPath(ST, 'crit.' + r.id)); const items = Object.keys(cr).sort((a, b) => a - b).map(i => nz(cr[i])).filter(o => o.t);
+    return '<details class="acc"><summary><span class="dot" style="background:' + r.c + '"></span>' + esc(r.n) + (roles[r.id] ? '' : ' (nessuna coppia)') + ' · ' + items.length + ' criteri</summary>' + (items.length ? '<ol>' + items.map(o => '<li><b>' + esc(o.t) + '</b>' + (o.m ? ' — ' + esc(o.m) : '') + '</li>').join('') + '</ol>' : '<p class="note">Nessun criterio scritto.</p>') + '</details>';
+  }).join('');
+  h += '<h2 style="margin-top:18px">I 5 criteri condivisi</h2>';
+  for (let i = 1; i <= 5; i++) { const o = nz(getPath(ST, 'cda.' + i)); h += '<div class="slot"><div class="num">' + i + '</div><div><input class="t" data-k="cda.' + i + '" data-f="t" value="' + esc(o.t || '') + '" placeholder="Criterio ' + i + '" aria-label="Criterio ' + i + '" style="font-weight:700"><textarea class="t" data-k="cda.' + i + '" data-f="m" aria-label="Argomentazione del criterio ' + i + '" placeholder="Argomentazione" style="margin-top:6px">' + esc(o.m || '') + '</textarea></div></div>'; }
+  return h;
+}
+function vEnd() {
+  const tot = ST.ts && ST.ts[0] && ST.ts[5] ? ST.ts[5] - ST.ts[0] : 0;
+  let h = '<div class="okbox"><p><b>Avete concluso.</b> Questi sono i criteri che il gruppo ' + G + ' porta al CdA' + (tot ? ' (tempo totale ' + mmss(tot) + ')' : '') + '. Ora il docente li mette a confronto con quelli degli altri gruppi.</p></div>';
+  for (let i = 1; i <= 5; i++) { const o = nz(getPath(ST, 'cda.' + i)); h += '<div class="slot"><div class="num">' + i + '</div><div><b>' + esc(o.t || '—') + '</b><p>' + esc(o.m || '') + '</p></div></div>'; }
+  return h + '<p class="note noprint" style="margin-top:14px">Potete ancora ritoccare le fasi precedenti con i pulsanti in alto.</p>';
+}
+function vWork() {
+  const ph = phNow(), p = PH[T] || PH[ph];
+  let h = stepper();
+  if (T !== ph) h += '<div class="warn"><p>State rivedendo una fase già conclusa. <button class="btn small" data-act="tab" data-n="' + ph + '">Torna alla fase in corso</button></p></div>';
+  h += phaseHead(p);
+  h += T === 1 ? vMap() : T === 2 ? vWhy() : T === 3 ? vFish() : T === 4 ? vCda() : vEnd();
+  return h;
+}
+
+/* ---------- barra in alto e in basso ---------- */
+function updTop() {
+  const tr = $('#tr'); let h = '';
+  if (V === 'teach') h = '<span class="chip on">Area docente</span>';
+  else if (G && V !== 'home') {
+    const m = myRole(); h = '<span class="chip">Gruppo ' + G + '</span>' + (m ? roleChip(m) : (V === 'work' ? '<span class="chip">Senza Direzione</span>' : '')) + (!ONLINE ? '<span class="chip no">connessione assente</span>' : '');
+    if (m) h += '<button class="btn small" data-act="myBrief">Il mio briefing</button>';
+    if (V === 'work' && !m) h += '<button class="btn small" data-act="toRole">Scegli la Direzione</button>';
+  }
+  if (tr.innerHTML !== h) tr.innerHTML = h;
+}
+function updNav() {
+  const nav = $('#nav'), inn = $('#navin'); let h = '';
+  if (V === 'ctx') h = '<button class="btn" data-act="toHome">Indietro</button><button class="btn primary" data-act="toRole">Abbiamo letto: scegliamo la Direzione</button>';
+  else if (V === 'role') h = '<button class="btn" data-act="toCtx">Rileggi il contesto</button><span></span>';
+  else if (V === 'work') {
+    const ph = phNow();
+    if (T === ph && ph >= 1 && ph <= 4) h = '<span class="clock" id="clk">Fase in corso: ' + mmss(elapsed()) + ' · indicativi ' + CONFIG.dur[ph] + ' min</span><button class="btn primary" data-act="next">' + (ph === 4 ? 'Concludiamo la riunione' : 'Passiamo alla fase successiva') + '</button>';
+    else if (T === ph) h = '';
+    else h = '<span></span><button class="btn primary" data-act="tab" data-n="' + ph + '">Torna alla fase in corso</button>';
+  }
+  if (!h) { nav.classList.add('hide'); return; }
+  nav.classList.remove('hide'); if (inn.innerHTML !== h) inn.innerHTML = h;
+}
+function render() {
+  if (V === 'teach') { renderTeach(); return; }
+  const ph = phNow();
+  if (G && ST && ph >= 1 && ['ctx', 'role', 'brief'].indexOf(V) >= 0) { V = 'work'; }
+  if (V === 'work') { if (lastPh !== ph) { T = ph; lastPh = ph; } if (T > (ST ? ST.mx : 0)) T = ph; }
+  let h = '';
+  if (V === 'home') h = vHome();
+  else if (!ST && V !== 'ctx' && V !== 'role') h = '<p>Caricamento…</p>';
+  else h = V === 'ctx' ? vCtx() : V === 'role' ? vRole() : V === 'brief' ? vBrief() : vWork();
+  patch($('#app'), h); updTop(); updNav();
+  const sel = $('#gSel'); if (sel && document.activeElement !== sel) sel.value = sel.dataset.v;
+}
+function go(v) { V = v; if (G) (LOCAL ? SSx : LSx).set(devKey(), {v}); render(); window.scrollTo(0, 0); }
+
+/* ---------- azioni ---------- */
+function newId() { return rid(5) + Date.now().toString(36).slice(-3); }
+function addNode(k, o) { o.o = Date.now() + SKEW; queue(k, o); }
+async function act(a, el) {
+  const id = el && el.dataset ? el.dataset.id : '';
+  const me = myRole();
+  if (a === 'enter') { const g = +$('#gSel').value; G = g; DR.g = g; LSx.set('mcLast|' + ED + '|g', g); loadPid(); ST = null; PEND = {}; INFL = {}; lastPh = -1; const r = await apiGet({action: 'mc_get', e: ED, g: G, v: 0}).catch(() => null); if (r && r.ok && r.st) { ST = r.st; if (r.now) SKEW = r.now - Date.now(); } const dv = (LOCAL ? SSx : LSx).get(devKey(), null); V = (ST && ST.ph >= 1) ? 'work' : (dv && dv.v && ['ctx', 'role', 'brief'].indexOf(dv.v) >= 0 ? dv.v : 'ctx'); if (V === 'brief' && !myRole()) V = 'role'; render(); window.scrollTo(0, 0); }
+  else if (a === 'toHome') { V = 'home'; render(); }
+  else if (a === 'toCtx') go('ctx');
+  else if (a === 'toRole') go('role');
+  else if (a === 'toBrief') go('brief');
+  else if (a === 'claim') { await claim(id); if (myRole()) go('brief'); }
+  else if (a === 'observer') { await claim(''); if (phNow() >= 1) { V = 'work'; render(); window.scrollTo(0, 0); } else toast('La riunione non è ancora iniziata: aspettate le altre coppie.'); }
+  else if (a === 'release') { if (await ask('Lasciare la Direzione?', 'Un\'altra coppia potrà prenderla. I criteri già scritti restano alla Direzione.', 'Lascia', 'Resta')) { await claim(''); go('role'); } }
+  else if (a === 'ready') { const cur = !!getPath(ST, 'ready.' + me); if (!cur) { const cr = nz(getPath(ST, 'crit.' + me)); const n = Object.keys(cr).filter(i => nz(cr[i]).t).length; if (n < 8 && !(await ask('Criteri incompleti', 'Avete scritto ' + n + ' criteri su 8. Siete pronti lo stesso?', 'Siamo pronti', 'Torna a scrivere'))) return; } queue('ready.' + me, cur ? null : 1); await flush(); render(); }
+  else if (a === 'start') { const roles = nz(ST.roles); const nr = Object.keys(roles).filter(r => !getPath(ST, 'ready.' + r)); const msg = nr.length ? 'Non tutte le coppie hanno finito di leggere (' + nr.map(r => RMAP[r].s).join(', ') + '). Partite lo stesso?' : 'La riunione parte per tutte le coppie del gruppo.'; if (await ask('Iniziamo la riunione?', msg, 'Iniziamo', 'Aspettiamo')) { await flush(); await setPhase(1); } }
+  else if (a === 'next') { const ph = phNow(); const msg = ph === 4 ? 'Il lavoro del gruppo viene chiuso e il docente lo vedrà.' : 'Passerete tutti alla fase «' + PH[ph + 1].short + '». Lo vedranno tutte le coppie del gruppo.'; if (ph === 4) { const n = [1, 2, 3, 4, 5].filter(i => nz(getPath(ST, 'cda.' + i)).t).length; if (n < 5 && !(await ask('Criteri incompleti', 'Avete scelto ' + n + ' criteri su 5. Concludete lo stesso?', 'Concludiamo', 'Torna a lavorare'))) return; } if (await ask(ph === 4 ? 'Concludere la riunione?' : 'Passare alla fase successiva?', msg, 'Sì, avanti', 'Non ancora')) { await flush(); if (ph === 2) { /* niente */ } if (ph === 2 && !getPath(ST, 'fish.init')) { const bs = vals(nz(getPath(ST, 'map.b'))).sort(byOrd); const base = Date.now() + SKEW; bs.forEach((b, i) => queue('fish.cat.m_' + b.id, {t: b.t || '', o: base + i})); queue('fish.init', 1); await flush(); } await setPhase(ph + 1); } }
+  else if (a === 'tab') { T = +el.dataset.n; render(); }
+  else if (a === 'mapview') { DR.mapview = el.dataset.v; render(); }
+  else if (a === 'addBranch') { const t = (DR.nb || '').trim(); if (!t) return; addNode('map.b.' + newId(), {t, r: me}); DR.nb = ''; render(); }
+  else if (a === 'addKid') { const t = (DR['nk_' + id] || '').trim(); if (!t) return; addNode('map.c.' + newId(), {t, p: id, r: me}); DR['nk_' + id] = ''; render(); }
+  else if (a === 'delBranch') { if (await ask('Eliminare il ramo?', 'Spariscono anche le sue idee.', 'Elimina', 'Annulla')) { queue('map.b.' + id, null); vals(nz(getPath(ST, 'map.c'))).filter(c => c.p === id).forEach(c => queue('map.c.' + c.id, null)); render(); } }
+  else if (a === 'delKid') { queue('map.c.' + id, null); render(); }
+  else if (a === 'addCat') { const t = (DR.nc || '').trim(); if (!t) return; addNode('fish.cat.' + newId(), {t}); DR.nc = ''; render(); }
+  else if (a === 'delCat') { if (await ask('Eliminare la categoria?', 'Spariscono anche le sue cause.', 'Elimina', 'Annulla')) { queue('fish.cat.' + id, null); vals(nz(getPath(ST, 'fish.cause'))).filter(c => c.c === id).forEach(c => queue('fish.cause.' + c.id, null)); render(); } }
+  else if (a === 'addCause') { const t = (DR['ac_' + id] || '').trim(); if (!t) return; addNode('fish.cause.' + newId(), {t, c: id, r: me}); DR['ac_' + id] = ''; render(); }
+  else if (a === 'delCause') { queue('fish.cause.' + id, null); render(); }
+  else if (a === 'myBrief') { const r = RMAP[me]; if (r) modal('<h2>' + esc(DATI.brief[me].titolo) + '</h2><p class="note">Il vostro briefing riservato.</p><div class="sec">' + briefHTML(DATI.brief[me]) + '</div>'); }
+  else if (a === 'teach') { V = 'teach'; TEACH.rows = null; render(); window.scrollTo(0, 0); }
+  else teachAct(a, el);
+}
+
+/* ---------- area docente ---------- */
+function minutes(ms) { return ms > 0 ? (ms / 60000).toFixed(1).replace('.', ',') + ' min' : '—'; }
+function groupInfo(row) {
+  const st = nz(row.st), roles = nz(st.roles), crit = nz(st.crit), ts = nz(st.ts);
+  const cda = [1, 2, 3, 4, 5].map(i => nz(nz(st.cda)[i])).filter(o => o.t);
+  const bs = vals(nz(nz(st.map).b)), cs = vals(nz(nz(st.map).c));
+  const fc = vals(nz(nz(st.fish).cat)), fx = vals(nz(nz(st.fish).cause));
+  const why = nz(st.why);
+  const dur = [0, 1, 2, 3, 4].map(p => ts[p] && ts[p + 1] ? ts[p + 1] - ts[p] : 0);
+  const nCrit = {}; ROLES.forEach(r => { nCrit[r.id] = Object.keys(nz(crit[r.id])).filter(i => nz(nz(crit[r.id])[i]).t).length; });
+  const contrib = {}; ROLES.forEach(r => { contrib[r.id] = bs.concat(cs, fx).filter(x => x.r === r.id).length; });
+  const ts_ = cda.map(o => themesOf(o.t + ' ' + o.m));
+  const covered = THEMES.filter(h => h.ideal && ts_.some(a => a.indexOf(h.id) >= 0)).length;
+  return {e: row.e, g: row.g, ph: st.ph || 0, mx: st.mx || 0, roles, nRoles: Object.keys(roles).length, ready: Object.keys(nz(st.ready)).length, nCrit, contrib, cda, bs, cs, fc, fx, why, dur, ts, st, themes: ts_, covered, total: ts[5] && ts[0] ? ts[5] - ts[0] : 0};
+}
+async function loadTeach() {
+  const r = await apiGet({action: 'mc_stats', key: TEACH.key}); if (!r || !r.ok) return false;
+  TEACH.rows = (r.rows || []).filter(x => x.st); if (!TEACH.ed || !TEACH.rows.some(x => x.e === TEACH.ed) && TEACH.ed !== '*') { const eds = Array.from(new Set(TEACH.rows.map(x => x.e))); TEACH.ed = eds.indexOf(ED) >= 0 ? ED : (eds[0] || ED); }
+  return true;
+}
+function tGroups() { return (TEACH.rows || []).filter(r => TEACH.ed === '*' || r.e === TEACH.ed).map(groupInfo).sort((a, b) => a.e < b.e ? -1 : a.e > b.e ? 1 : a.g - b.g); }
+function bar(label, n, tot, ideal) { const p = tot ? Math.round(100 * n / tot) : 0; return '<div class="hbar' + (ideal ? ' ideal' : '') + '"><span class="n">' + esc(label) + '</span><span class="t"><i style="width:' + p + '%"></i></span><span class="v">' + n + ' (' + p + '%)</span></div>'; }
+function renderTeach() {
+  let h = '';
+  if (!TEACH.rows) {
+    h = '<p class="eyebrow">Solo per il docente</p><h1>Area docente</h1><div class="card"><div class="row" style="margin-top:0"><label for="tk">Chiave docente</label><input class="t" id="tk" type="password" inputmode="numeric" autocomplete="off" data-draft="tk" data-enter="tlogin" value="' + esc(DR.tk || '') + '" style="max-width:200px"><button class="btn primary" data-act="tlogin">Entra</button></div>' + (TEACH.err ? '<p style="color:var(--red);margin-top:8px">' + esc(TEACH.err) + '</p>' : '') + '</div><div class="row"><button class="btn small" data-act="toHome">Esci</button></div>';
+    patch($('#app'), h); updTop(); updNav(); return;
+  }
+  const eds = Array.from(new Set(TEACH.rows.map(x => x.e))).sort(); if (eds.indexOf(ED) < 0) eds.unshift(ED);
+  const tabs = [['quadro', 'Quadro'], ['gruppi', 'Gruppi'], ['temi', 'Temi dei criteri'], ['ideale', 'Soluzione ideale']];
+  h = '<p class="eyebrow">Area docente · caso Mobil Class</p><h1>Statistiche e soluzione</h1><div class="tabsx noprint">' + eds.map(e => '<button class="chip ' + (TEACH.ed === e ? 'on' : '') + '" data-act="ted" data-id="' + esc(e) + '">' + esc(e) + '</button>').join('') + '<button class="chip ' + (TEACH.ed === '*' ? 'on' : '') + '" data-act="ted" data-id="*">Tutte le edizioni</button></div>'
+    + '<div class="tabsx noprint">' + tabs.map(t => '<button class="btn small ' + (TEACH.tab === t[0] ? 'primary' : '') + '" data-act="ttab" data-id="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>'
+    + '<div class="row noprint"><label><input type="checkbox" data-act="tauto" ' + (TEACH.auto ? 'checked' : '') + '> Aggiornamento automatico (10 secondi)</label><button class="btn small" data-act="tref">Aggiorna ora</button><button class="btn small" onclick="window.print()">Stampa / PDF</button><button class="btn small" data-act="tcsv">Scarica CSV</button><button class="btn small" data-act="toHome">Esci</button></div>';
+  h += TEACH.tab === 'quadro' ? tQuadro() : TEACH.tab === 'gruppi' ? tGruppi() : TEACH.tab === 'temi' ? tTemi() : tIdeale();
+  patch($('#app'), h); updTop(); updNav();
+}
+function tQuadro() {
+  const gs = tGroups(); if (!gs.length) return '<div class="card"><p>Nessun gruppo ha ancora lavorato in questa edizione.</p></div>';
+  const done = gs.filter(g => g.ph >= 5).length, coppie = gs.reduce((a, g) => a + g.nRoles, 0), crit = gs.reduce((a, g) => a + ROLES.reduce((b, r) => b + g.nCrit[r.id], 0), 0);
+  const avg = p => { const a = gs.map(g => g.dur[p]).filter(x => x > 0); return a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0; };
+  const faseLab = ['Briefing in coppia', 'Mappa mentale', '5 Why', 'Ishikawa', 'Riunione sui 5 criteri'];
+  let h = '<div class="grid"><div class="kpi"><b>' + gs.length + '</b><span>' + (gs.length === 1 ? 'gruppo' : 'gruppi') + '</span></div><div class="kpi"><b>' + coppie + '</b><span>coppie con una Direzione</span></div><div class="kpi"><b>' + done + '</b><span>gruppi arrivati alla fine</span></div><div class="kpi"><b>' + crit + '</b><span>criteri scritti dalle Direzioni</span></div></div>';
+  h += '<div class="card"><h2>Tempo medio per fase</h2>' + faseLab.map((l, p) => { const n = gs.filter(g => g.dur[p] > 0).length; return '<p>' + l + ': <b>' + minutes(avg(p)) + '</b> <span class="note">(' + n + (n === 1 ? ' gruppo' : ' gruppi') + ' · indicativo ' + CONFIG.dur[p] + ' min)</span></p>'; }).join('') + '</div>';
+  const fin = gs.filter(g => g.cda.length);
+  h += '<div class="card"><h2>Dove sono arrivati i gruppi</h2><table class="tbl"><tr><th>Gruppo</th><th>Fase</th><th>Coppie</th><th>Rami / idee</th><th>Cause Ishikawa</th><th>Criteri finali</th><th>Temi ideali coperti</th></tr>' + gs.map(g => '<tr><td>' + (TEACH.ed === '*' ? esc(g.e) + ' · ' : '') + g.g + '</td><td>' + esc(PH[Math.min(g.ph, 5)].short) + '</td><td>' + g.nRoles + '</td><td>' + g.bs.length + ' / ' + g.cs.length + '</td><td>' + g.fx.length + '</td><td>' + g.cda.length + ' su 5</td><td>' + (g.cda.length ? g.covered + ' su 5' : '—') + '</td></tr>').join('') + '</table></div>';
+  if (fin.length) h += '<div class="card"><h2>I temi scelti nei criteri finali</h2><p class="note">Quanti gruppi hanno almeno un criterio su ciascun tema. In verde i 5 temi della soluzione ideale. Il riconoscimento è automatico e indicativo, in base alle parole usate.</p>' + THEMES.map(t => bar(t.n, fin.filter(g => g.themes.some(a => a.indexOf(t.id) >= 0)).length, fin.length, t.ideal)).join('') + '</div>';
+  return h;
+}
+function tGruppi() {
+  const gs = tGroups(); if (!gs.length) return '<div class="card"><p>Nessun gruppo ancora.</p></div>';
+  return gs.map(g => {
+    let h = '<div class="gc"><h3>Gruppo ' + g.g + (TEACH.ed === '*' ? ' <span class="note">' + esc(g.e) + '</span>' : '') + ' <span class="chip ' + (g.ph >= 5 ? 'ok' : '') + '">' + esc(PH[Math.min(g.ph, 5)].short) + '</span>' + (g.total ? '<span class="note">tempo totale ' + mmss(g.total) + '</span>' : '') + (g.cda.length ? '<button class="btn small noprint" data-act="tproj" data-id="' + esc(g.e) + '|' + g.g + '">Proietta i 5 criteri</button>' : '') + '</h3>';
+    h += '<p>' + ROLES.map(r => g.roles[r.id] ? '<span class="chip"><span class="dot" style="background:' + r.c + '"></span>' + esc(r.s) + ' · ' + g.nCrit[r.id] + ' criteri · ' + g.contrib[r.id] + ' contributi</span>' : '<span class="chip no">' + esc(r.s) + ' non occupata</span>').join(' ') + '</p>';
+    if (g.cda.length) h += '<h4 style="margin-top:10px">I 5 criteri del gruppo</h4><ol>' + g.cda.map(o => '<li><b>' + esc(o.t) + '</b>' + (o.m ? ' — ' + esc(o.m) : '') + '</li>').join('') + '</ol>';
+    const w = g.why; const wh = [1, 2, 3, 4, 5].map(n => nz(w[n]).a).filter(Boolean);
+    h += '<details class="acc"><summary>Mappa mentale (' + g.bs.length + ' rami, ' + g.cs.length + ' idee)</summary>' + (g.bs.length ? '<div class="mapbox">' + mapSVG(g.bs.sort(byOrd).map(b => ({t: b.t, ch: g.cs.filter(c => c.p === b.id).sort(byOrd).map(c => c.t)}))) + '</div>' : '<p class="note">Vuota.</p>') + '</details>';
+    h += '<details class="acc"><summary>5 Why' + (w.out ? ' e problema decisionale' : '') + '</summary>' + (wh.length ? '<ol>' + [1, 2, 3, 4, 5].map(n => nz(w[n]).a ? '<li>' + esc(nz(w[n]).a) + '</li>' : '').join('') + '</ol>' : '<p class="note">Vuoto.</p>') + (w.out ? '<p><b>Problema decisionale:</b> ' + esc(w.out) + '</p>' : '') + [['vop', 'Vincolo operativo'], ['vst', 'Vincolo strategico'], ['vor', 'Vincolo organizzativo']].map(x => w[x[0]] ? '<p><b>' + x[1] + ':</b> ' + esc(w[x[0]]) + '</p>' : '').join('') + '</details>';
+    const fc = g.fc.sort(byOrd).map(c => ({t: c.t, ch: g.fx.filter(x => x.c === c.id).sort(byOrd).map(x => x.t)}));
+    h += '<details class="acc"><summary>Ishikawa (' + fc.length + ' categorie, ' + g.fx.length + ' cause)</summary>' + (fc.length ? fishHTML(fc, 'Mancato accordo tra le direzioni', false) : '<p class="note">Vuoto.</p>') + '</details>';
+    h += '<details class="acc"><summary>Gli 8 criteri di ogni Direzione</summary>' + ROLES.map(r => { const cr = nz(nz(g.st.crit)[r.id]); const items = Object.keys(cr).sort((a, b) => a - b).map(i => nz(cr[i])).filter(o => o.t); return '<h4><span class="dot" style="background:' + r.c + '"></span>' + esc(r.n) + '</h4>' + (items.length ? '<ol>' + items.map(o => '<li><b>' + esc(o.t) + '</b>' + (o.m ? ' — ' + esc(o.m) : '') + '</li>').join('') + '</ol>' : '<p class="note">Nessun criterio.</p>'); }).join('') + '</details>';
+    return h + '</div>';
+  }).join('');
+}
+function tTemi() {
+  const gs = tGroups(); if (!gs.length) return '<div class="card"><p>Nessun gruppo ancora.</p></div>';
+  const tab = {}; THEMES.forEach(t => { tab[t.id] = {}; ROLES.forEach(r => { tab[t.id][r.id] = 0; }); });
+  let tot = {}; ROLES.forEach(r => { tot[r.id] = 0; });
+  gs.forEach(g => ROLES.forEach(r => { const cr = nz(nz(g.st.crit)[r.id]); Object.keys(cr).forEach(i => { const o = nz(cr[i]); if (!o.t) return; tot[r.id]++; themesOf(o.t + ' ' + o.m).forEach(t => { tab[t][r.id]++; }); }); }));
+  let h = '<div class="card"><h2>Che cosa chiede ogni Direzione</h2><p class="note">Quanti degli 8 criteri scritti dalle Direzioni (somma dei gruppi) toccano ciascun tema. Mostra dove nascono i conflitti. Riconoscimento automatico e indicativo, in base alle parole usate.</p><table class="tbl"><tr><th>Tema</th>' + ROLES.map(r => '<th>' + esc(r.s) + '</th>').join('') + '</tr>'
+    + THEMES.map(t => '<tr><td>' + esc(t.n) + (t.ideal ? ' <span class="chip ok">ideale</span>' : '') + '</td>' + ROLES.map(r => '<td>' + tab[t.id][r.id] + '</td>').join('') + '</tr>').join('') + '<tr><th>Criteri scritti</th>' + ROLES.map(r => '<th>' + tot[r.id] + '</th>').join('') + '</tr></table></div>';
+  const fin = gs.filter(g => g.cda.length);
+  if (fin.length) h += '<div class="card"><h2>Nei criteri finali dei gruppi</h2>' + THEMES.map(t => bar(t.n, fin.filter(g => g.themes.some(a => a.indexOf(t.id) >= 0)).length, fin.length, t.ideal)).join('') + '</div>';
+  return h;
+}
+function tIdeale() {
+  const n = TEACH.ideal, I = IDEAL;
+  const steps = ['Mappa mentale', '5 Why', 'Ishikawa', 'Criteri per Direzione', 'I 5 criteri per il CdA', 'Cosa insegna il caso'];
+  let h = '<div class="tabsx noprint">' + steps.map((s, i) => '<button class="btn small ' + (n === i ? 'primary' : '') + '" data-act="tideal" data-id="' + i + '">' + (i + 1) + '. ' + s + '</button>').join('') + '<button class="btn small" data-act="tfull">Schermo intero</button></div><div id="idealBox" style="margin-top:16px">';
+  if (n === 0) h += '<p class="eyebrow">Problem Setting · Mappa mentale</p><h2>Circoscrivere la situazione e il contesto decisionale</h2><div class="mapbox">' + mapSVG(I.map) + '</div>';
+  else if (n === 1) h += '<p class="eyebrow">Problem Setting · 5 Why</p><h2>Definire con esattezza la decisione da prendere</h2>' + I.whys.map((w, i) => '<div class="why"><div class="w">Why<b>' + (i + 1) + '</b></div><div><div class="q">' + esc(w[0]) + '</div><p>' + esc(w[1]) + '</p></div></div>').join('') + '<div class="card"><h2>Output del 5 Why: Problem Setting completato</h2><p><b>' + esc(I.out) + '</b></p><ul>' + I.vincoli.map(v => '<li><b>' + esc(v[0]) + ':</b> ' + esc(v[1]) + '</li>').join('') + '</ul></div>';
+  else if (n === 2) h += '<p class="eyebrow">Problem Solving · Diagramma di Ishikawa</p><h2>Risalire alle cause del problema: determinare le alternative decisionali</h2>' + fishHTML(I.fish, I.effect, false);
+  else if (n === 3) h += '<p class="eyebrow">Problem Solving</p><h2>I criteri chiave per Direzione (sintesi)</h2><p class="note">Ogni Direttore porta 8 criteri: ecco i più rilevanti per funzione.</p><table class="tbl">' + I.dir.map(d => '<tr><th style="width:26%">' + esc(d[0]) + '</th><td>' + esc(d[1]) + '</td></tr>').join('') + '</table><div class="warn"><p><b>Punti di conflitto ricorrenti:</b> ' + esc(I.conflitti) + '</p></div>';
+  else if (n === 4) h += '<p class="eyebrow">Decision Making · Output della riunione dei Direttori</p><h2>I 5 criteri da portare al Consiglio di Amministrazione</h2>' + I.cri.map((c, i) => '<div class="slot"><div class="num">' + (i + 1) + '</div><div><b>' + esc(c[0]) + '</b><p>' + esc(c[1]) + '</p></div></div>').join('');
+  else h += '<p class="eyebrow">Conclusione</p><h2>Cosa ci insegna il caso Mobil Class sulla razionalità limitata e sul processo decisionale collettivo</h2>' + I.lez.map(l => '<div class="card"><h3>' + esc(l[0]) + '</h3><p>' + esc(l[1]) + '</p></div>').join('') + '<div class="okbox"><p>' + esc(I.simon) + '</p></div>';
+  return h + '</div><div class="row noprint"><button class="btn" data-act="tideal" data-id="' + Math.max(0, n - 1) + '"' + (n === 0 ? ' disabled' : '') + '>Indietro</button><button class="btn primary" data-act="tideal" data-id="' + Math.min(5, n + 1) + '"' + (n === 5 ? ' disabled' : '') + '>Avanti</button></div>';
+}
+function projGroup(key) {
+  const [e, g] = key.split('|'); const row = (TEACH.rows || []).find(r => r.e === e && String(r.g) === g); if (!row) return;
+  const gi = groupInfo(row); const p = $('#proj');
+  p.innerHTML = '<div class="row noprint" style="justify-content:flex-end"><button class="btn" data-act="tpclose">Chiudi (Esc)</button></div><h1>Gruppo ' + gi.g + ': i 5 criteri per il CdA</h1>' + gi.cda.map((o, i) => '<div class="pc"><div class="num">' + (i + 1) + '</div><div><b>' + esc(o.t) + '</b><span>' + esc(o.m || '') + '</span></div></div>').join('');
+  p.classList.remove('hide');
+}
+function csvCell(s) { return '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"'; }
+function downloadCsv() {
+  const rows = [['edizione', 'gruppo', 'tipo', 'direzione', 'n', 'titolo', 'motivazione']];
+  tGroups().forEach(g => {
+    g.cda.forEach((o, i) => rows.push([g.e, g.g, 'criterio finale', '', i + 1, o.t, o.m]));
+    ROLES.forEach(r => { const cr = nz(nz(g.st.crit)[r.id]); Object.keys(cr).sort((a, b) => a - b).forEach(i => { const o = nz(cr[i]); if (o.t) rows.push([g.e, g.g, 'criterio direzione', r.s, i, o.t, o.m]); }); });
+  });
+  const blob = new Blob(['﻿' + rows.map(r => r.map(csvCell).join(';')).join('\r\n')], {type: 'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Mobil_Class_' + (TEACH.ed === '*' ? 'tutte_le_edizioni' : TEACH.ed) + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+async function teachAct(a, el) {
+  const id = el && el.dataset ? el.dataset.id : '';
+  if (a === 'tlogin') { TEACH.key = (DR.tk || '').trim(); TEACH.err = ''; let ok = false; try { ok = await loadTeach(); } catch (e) { ok = false; } if (!ok) { TEACH.rows = null; TEACH.err = 'Chiave non valida o servizio non raggiungibile.'; } renderTeach(); }
+  else if (a === 'ted') { TEACH.ed = id; renderTeach(); }
+  else if (a === 'ttab') { TEACH.tab = id; renderTeach(); }
+  else if (a === 'tref') { try { await loadTeach(); } catch (e) { toast('Aggiornamento non riuscito'); } renderTeach(); }
+  else if (a === 'tauto') { TEACH.auto = el.checked; }
+  else if (a === 'tcsv') downloadCsv();
+  else if (a === 'tideal') { TEACH.ideal = +id; renderTeach(); }
+  else if (a === 'tfull') { const b = $('#idealBox'); if (b && b.requestFullscreen) { b.style.background = '#fff'; b.style.padding = '24px'; b.requestFullscreen().catch(() => {}); } }
+  else if (a === 'tproj') projGroup(id);
+  else if (a === 'tpclose') $('#proj').classList.add('hide');
+}
+
+/* ---------- eventi ---------- */
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'INPUT') return; e.preventDefault(); act(b.dataset.act, b); });
+document.addEventListener('change', e => { const t = e.target; if (t.dataset && t.dataset.act === 'tauto') teachAct('tauto', t); if (t.id === 'gSel') { DR.g = +t.value; t.dataset.v = t.value; } });
+document.addEventListener('input', e => {
+  const t = e.target; if (!t.dataset) return;
+  if (t.dataset.k) { const k = t.dataset.k, f = t.dataset.f; let v = t.value; if (f) v = Object.assign({}, nz(getPath(ST, k)), {[f]: v}); queue(k, v); }
+  else if (t.dataset.draft) DR[t.dataset.draft] = t.value;
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { const p = $('#proj'); if (p && !p.classList.contains('hide')) p.classList.add('hide'); }
+  const t = e.target; if (e.key === 'Enter' && t.dataset && t.dataset.enter && t.tagName === 'INPUT') { e.preventDefault(); act(t.dataset.enter, t); }
+});
+window.addEventListener('storage', ev => { if (ev.key && ev.key.indexOf('mcL|') === 0) { poll(); } });
+setInterval(() => { if (V === 'work' || V === 'brief' || V === 'role') poll(); }, CONFIG.poll);
+setInterval(() => { const c = $('#clk'); if (c && V === 'work') { const ph = phNow(); c.textContent = 'Fase in corso: ' + mmss(elapsed()) + ' · indicativi ' + CONFIG.dur[ph] + ' min'; } }, 1000);
+setInterval(async () => { if (V === 'teach' && TEACH.rows && TEACH.auto) { try { await loadTeach(); renderTeach(); } catch (e) {} } }, 10000);
+window.addEventListener('beforeunload', () => { if (Object.keys(PEND).length) flush(); });
+render();
+</script>
+</body>
+</html>
