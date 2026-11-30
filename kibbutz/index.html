@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Il kibbutz del Negev · Decision Making</title>
+<meta name="theme-color" content="#0555FA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230555FA'/%3E%3Ctext x='50' y='68' font-size='52' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3EMC%3C/text%3E%3C/svg%3E">
+<style>
+:root{--blue:#0555FA;--red:#E61400;--green:#008556;--ink:#111;--muted:#555;--line:#8c8c8c;--grey:#C6C6C6;--soft:#F2F3F5;--ok-bg:#E6F4EE;--ko-bg:#FDEBE8;--warn-bg:#FFF6DB}
+*{box-sizing:border-box}
+html{color-scheme:light;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fff;line-height:1.4}
+button,input,select,textarea{font-family:inherit}
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--grey);border-top:4px solid var(--blue)}
+.top-in{max-width:1000px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:15px}.brand small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.tr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+main{max-width:1000px;margin:0 auto;padding:16px 16px 110px}
+h1{margin:0;font-size:28px;line-height:1.15}h2{margin:0 0 8px;font-size:19px}h3{margin:0 0 6px;font-size:16px}h4{margin:0 0 6px;font-size:15px}
+.eyebrow{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.lead{margin:6px 0 16px;font-size:18px;color:var(--muted)}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.primary:hover{background:#0446d4}
+.btn.small{min-height:36px;padding:0 12px;font-size:14px}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.card{background:var(--soft);border-radius:16px;padding:16px;margin-top:14px}
+.card p{margin:0 0 8px}.card p:last-child{margin-bottom:0}.card ul,.card ol{margin:0;padding-left:20px}.card li{margin-bottom:5px}
+.paper{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:16px;margin-top:14px}
+.paper p{margin:0 0 9px}.paper p:last-child{margin-bottom:0}
+.warn{background:var(--warn-bg);border-radius:14px;padding:12px 14px;margin-top:14px}
+.okbox{background:var(--ok-bg);border-radius:14px;padding:12px 14px;margin-top:14px}
+.note{font-size:14px;color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.grow{flex:1}
+input.t,textarea.t,select.t{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:#fff}
+textarea.t{min-height:64px;resize:vertical}
+select.t{width:auto;min-width:90px}
+.chip{display:inline-block;border-radius:99px;padding:3px 11px;font-size:13px;font-weight:700;background:#fff;border:2px solid var(--line);color:var(--ink)}
+.chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.chip.ok{border-color:var(--green);color:#00694a;background:var(--ok-bg)}
+.chip.no{border-color:var(--red);color:var(--red)}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+/* tappe */
+.steps{display:flex;gap:4px;overflow-x:auto;padding:6px 2px 10px;margin:6px -2px 0}
+.st{flex:1 0 96px;display:flex;flex-direction:column;align-items:center;gap:4px;background:none;border:0;padding:2px;cursor:pointer;color:var(--muted);font-size:12px;font-weight:700;position:relative;text-align:center}
+.st:disabled{cursor:default;opacity:.55}
+.st .n{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff;border:2px solid var(--grey);color:var(--muted);position:relative;z-index:1;font-size:15px}
+.st::before{content:"";position:absolute;top:20px;left:-50%;width:100%;height:3px;background:var(--grey);z-index:0}
+.st:first-child::before{display:none}
+.st.done .n{background:var(--green);border-color:var(--green);color:#fff}
+.st.done::before,.st.cur::before{background:var(--green)}
+.st.cur .n{background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:0 0 0 4px #cfdcff}
+.st.view .n{outline:3px solid var(--blue);outline-offset:2px}
+.st.cur,.st.done{color:var(--ink)}
+/* ruoli */
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:12px}
+.rc{border:2px solid var(--grey);border-radius:16px;padding:14px;background:#fff;display:flex;flex-direction:column;gap:8px}
+.rc.mine{border-color:var(--blue);box-shadow:0 0 0 3px #cfdcff}
+.rc.taken{background:var(--soft)}
+.rc h3{margin:0}.rc .btn{flex:none;min-height:46px}
+/* briefing */
+.bt{border-collapse:collapse;width:100%;font-size:14px;margin:4px 0 10px;background:#fff}
+.bt td{border:1px solid var(--grey);padding:6px 9px;vertical-align:top}.bt td:first-child{font-weight:700;width:38%;background:var(--soft)}
+.sec h4{color:var(--blue);margin-top:14px}
+.crit{display:grid;grid-template-columns:30px 1fr 1.4fr;gap:8px;align-items:center;margin-bottom:8px}
+.crit .num{font-weight:700;color:var(--blue);text-align:center}
+@media(max-width:640px){.crit{grid-template-columns:26px 1fr}.crit .m{grid-column:2}}
+/* mappa e liste */
+.tabs{display:flex;gap:8px;margin-top:12px}
+.branches{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:12px}
+.br{border-radius:14px;border-left:8px solid var(--bc,var(--blue));background:var(--soft);padding:12px}
+.nrow{display:flex;gap:6px;align-items:center;margin-top:6px}
+.nrow input.t{min-height:38px;padding:4px 10px;font-size:15px}
+.x{width:36px;height:36px;flex:none;border:2px solid var(--line);background:#fff;border-radius:10px;font-size:15px;cursor:pointer;color:var(--ink)}
+.x:hover{border-color:var(--red);color:var(--red)}
+.mapbox{background:#fff;border:2px solid var(--grey);border-radius:16px;margin-top:12px;overflow:auto;padding:6px}
+.mapbox svg{width:100%;height:auto;min-width:720px;display:block}
+/* why */
+.why{display:grid;grid-template-columns:70px 1fr;gap:10px;align-items:start;margin-top:10px}
+.why .w{background:var(--blue);color:#fff;border-radius:12px;text-align:center;padding:8px 4px;font-weight:700;font-size:13px;line-height:1.2}
+.why .w b{display:block;font-size:22px}
+.why .q{font-weight:700;font-size:15px;margin-bottom:5px}
+.why .q i{font-weight:400;color:var(--muted)}
+/* ishikawa */
+.fish{display:grid;grid-template-columns:1fr 190px;gap:0 10px;margin-top:14px}
+.fz{display:flex;flex-wrap:wrap;gap:10px;padding:6px 0;align-content:flex-start}
+.fz.ft{align-items:flex-end;grid-column:1;grid-row:1}.fz.fb{grid-column:1;grid-row:3}
+.spine{grid-column:1;grid-row:2;height:6px;background:var(--ink);border-radius:3px;position:relative;margin:4px 0}
+.spine::after{content:"";position:absolute;right:-8px;top:-7px;border-left:14px solid var(--ink);border-top:10px solid transparent;border-bottom:10px solid transparent}
+.effect{grid-column:2;grid-row:1/4;align-self:center;background:var(--blue);color:#fff;border-radius:14px;padding:14px;font-weight:700;text-align:center}
+.bone{flex:1 1 210px;max-width:320px;background:var(--soft);border-radius:12px;border-top:6px solid var(--bc,var(--blue));padding:10px}
+.bone h4{margin:0 0 6px}
+.bone ul{margin:0;padding-left:18px;font-size:14px}
+.fish .bone{position:relative;border-top:0;padding-top:0;overflow:visible}
+.fish .bone .nrow:first-child{margin:-1px -10px 8px;}
+.fish .bone .nrow:first-child input.t{background:var(--bc);color:#fff;font-weight:700;border-color:var(--bc);border-radius:12px 12px 0 0}
+.fish .bone .nrow:first-child .x{background:rgba(0,0,0,.28);border-color:#fff;color:#fff}
+.fish .bone{border-left:5px solid var(--bc)}
+.fz.ft .bone::after,.fz.fb .bone::after{content:"";position:absolute;left:calc(50% + 6px);width:6px;height:30px;background:var(--bc);border-radius:3px;transform-origin:50% 0}
+.fz.ft .bone::after{top:100%;transform:rotate(-30deg)}
+.fz.fb .bone::after{bottom:100%;transform:rotate(30deg) scaleY(-1);transform-origin:50% 100%}
+.fz{gap:18px 12px;padding:10px 0}
+.spine{height:8px}
+.fishsvg{margin-top:10px;background:#fff;border:1px solid var(--line,#d9deea);border-radius:14px;padding:8px}
+@media(max-width:760px){.fish{grid-template-columns:1fr}.effect{grid-column:1;grid-row:auto;order:-1;margin-bottom:8px}.spine{display:none}.fz.ft,.fz.fb{grid-column:1;grid-row:auto}}
+/* cda */
+.slot{display:grid;grid-template-columns:44px 1fr;gap:10px;margin-top:10px;align-items:start}
+.slot .num{width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font-weight:700;font-size:20px;display:flex;align-items:center;justify-content:center}
+details.acc{background:#fff;border:2px solid var(--grey);border-radius:12px;padding:8px 12px;margin-top:8px}
+details.acc summary{cursor:pointer;font-weight:700}
+details.acc ol{margin:8px 0 0;padding-left:22px;font-size:14px}
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#fff;border-top:1px solid var(--grey);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}
+.nav-in{max-width:1000px;margin:0 auto;display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.clock{font-variant-numeric:tabular-nums;font-weight:700}
+/* statistiche */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-top:12px}
+.kpi{background:var(--soft);border-radius:14px;padding:12px}.kpi b{display:block;font-size:28px;line-height:1.1}.kpi span{font-size:13px;color:var(--muted)}
+.hbar{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:14px}.hbar .n{width:230px;flex:none}.hbar .t{flex:1;background:#e4e6ea;border-radius:5px;height:20px;overflow:hidden}.hbar .t i{display:block;height:100%;background:var(--blue)}.hbar .v{width:90px;flex:none;text-align:right}
+.hbar.ideal .t i{background:var(--green)}
+.tbl{border-collapse:collapse;width:100%;font-size:14px;background:#fff}.tbl th,.tbl td{border:1px solid var(--grey);padding:6px 8px;text-align:left;vertical-align:top}.tbl th{background:var(--soft)}
+.gc{border:2px solid var(--grey);border-radius:16px;padding:14px;margin-top:12px;background:#fff}
+.gc h3{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tabsx{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.proj{position:fixed;inset:0;z-index:100;background:#fff;overflow:auto;padding:28px 40px}
+.proj h1{font-size:34px;color:var(--blue)}
+.proj .pc{display:grid;grid-template-columns:70px 1fr;gap:16px;margin:16px 0;align-items:start}
+.proj .pc .num{width:60px;height:60px;border-radius:50%;background:var(--blue);color:#fff;font-size:30px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.proj .pc b{font-size:26px;display:block}.proj .pc span{font-size:20px;color:var(--muted)}
+.ovl{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg{background:#fff;border-radius:18px;padding:20px;max-width:460px;width:100%}
+.dlg .actions{display:flex;gap:8px;margin-top:16px}.dlg .actions .btn{flex:1}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111;color:#fff;border-radius:99px;padding:10px 18px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:120;max-width:90vw}
+#toast.on{opacity:1}
+.hide{display:none!important}
+@media print{.top,.nav,.noprint,.tabsx{display:none!important}.gc,.card{break-inside:avoid}}
+
+/* kibbutz */
+.clockbar{position:sticky;top:62px;z-index:15;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--soft);border:2px solid var(--grey);border-radius:14px;padding:10px 14px;margin:0 0 6px}
+.clockbar .big{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1}
+.clockbar.warn2{background:var(--warn-bg);border-color:#d6a100}
+.clockbar.late{background:var(--ko-bg);border-color:var(--red)}
+.clockbar.done{background:var(--ok-bg);border-color:var(--green)}
+.wtabs{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px}
+.wtabs .btn{flex:none;min-height:40px;padding:0 14px;font-size:14px}
+.le{display:grid;grid-template-columns:62px 1fr auto;gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--grey)}
+.le .tm{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px;font-weight:700}
+.le p{margin:2px 0 0;white-space:pre-wrap;word-break:break-word}
+.tg{display:inline-block;font-size:12px;font-weight:700;border-radius:6px;padding:1px 7px;background:#e8ecf5;color:#243;margin-left:6px}
+.pcard{background:#fff;border:2px solid var(--grey);border-left:8px solid var(--bc,var(--blue));border-radius:14px;padding:12px;margin-top:10px}
+.pcard h3{margin:0 0 4px}
+.pcard .nums{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;color:var(--muted);margin:4px 0}
+.pcard .nums b{color:var(--ink)}
+.f2{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:8px}
+.f2 label{font-size:12px;font-weight:700;color:var(--muted);display:block;margin-bottom:2px}
+.meter{height:22px;background:#e4e6ea;border-radius:6px;overflow:hidden;margin:6px 0}
+.meter i{display:block;height:100%;background:var(--green)}
+.meter.over i{background:var(--red)}
+.wb{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:10px}
+.wbn{border-radius:6px;padding:8px;box-shadow:0 2px 4px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:6px}
+.wbn textarea{min-height:90px;border:0;background:transparent;font-size:15px;resize:vertical;width:100%;padding:2px}
+.wbn.y{background:#FFF1A8}.wbn.b{background:#CFE0FF}.wbn.g{background:#CDEFD9}.wbn.p{background:#F8D3E1}
+.sw{width:30px;height:30px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 2px var(--grey);cursor:pointer;padding:0}
+.sw.on{box-shadow:0 0 0 3px var(--ink)}
+.opt{display:flex;gap:8px;align-items:center;margin:6px 0}
+.opt .t{flex:1}
+.vbtn{min-width:38px;min-height:38px;border-radius:10px;border:2px solid var(--grey);background:#fff;font-weight:700;cursor:pointer}
+.vbtn.on{background:var(--blue);border-color:var(--blue);color:#fff}
+.vrow{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center;margin:8px 0}
+.hm td.c0{background:#fff}.hm td.c1{background:#DCE8FF}.hm td.c2{background:#9DBDFF}.hm td.c3{background:#4F86FA;color:#fff;font-weight:700}
+.hm td,.hm th{text-align:center}.hm td:first-child,.hm th:first-child{text-align:left}
+.tl{border-left:3px solid var(--blue);margin:8px 0 8px 6px;padding-left:12px}
+.tl p{margin:0 0 6px;font-size:14px}.tl b{font-variant-numeric:tabular-nums}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><div class="brand">Decision Making<small id="sub">Il kibbutz del Negev</small></div><div class="tr" id="tr"></div></div></header>
+<main id="app" aria-live="polite"></main>
+<div class="nav hide" id="nav"><div class="nav-in" id="navin"></div></div>
+<div id="ovl"></div>
+<div id="proj" class="proj hide"></div>
+<div id="toast"></div>
+<script>
+/*DATI*/
+const DATI = {"ctx": {"obiettivo": ["Obiettivo dell’esercizio", "L'obiettivo di questo lavoro di gruppo è simulare una Riunione Decisionale in tutte le sue fasi al fine di far emergere tutte le modalità che la rendano efficace e ben gestita."], "caso": ["Il caso", "Siete uno dei membri del governo di questo kibbutz, un grande kibbutz nel deserto del Negev in Israele. Questo kibbutz è di antica fondazione, ma si è dotato di regole moderne.", "Le sue caratteristiche principali sono le seguenti:", "250 nuclei familiari;", "930 persone;", "le famiglie hanno ciascuna una abitazione;", "450 tra bambini e ragazzi;", "480 persone interne che lavorano per il kibbutz stesso;", "attività agricole, di allevamento e macellazione animale e industriali.", "Il kibbutz ha un'intensa produzione agricola che consuma internamente e vende in Israele e anche sui mercati internazionali. La produzione industriale riguarda apparecchiature elettrotecniche civili quali ad esempio interruttori, punti luce, termostato civili eccetera.", "Il fatturato complessivo di tutte le attività è di circa 15 milioni di euro. Altri 270 lavoratori esterni si aggiungono ogni giorno ai lavoratori interni per la produzione agricola, di macellazione di carne e industriale. Parte dei profitti sono annualmente spesi per migliorare la vita del kibbutz con investimenti di vario genere, quali ad esempio strutture non necessariamente legate alla produzione agricola ed industriale.", "Quest'anno sono ancora da destinare € 500.000 provenienti da eccedenze di profitti delle attività economiche. Come membri del governo siete chiamati a proporre e a decidere come investire questa somma di denaro. Potete anche proporre investimenti aggiuntivi derivanti da diverse forme di finanziamento se il vostro investimento richiede un finanziamento superiore."], "valori": ["I valori fondamentale della vita del kibbutz sono fin dall'atto della sua fondazione I seguenti:", "Solidarietà tra i membri E le famiglie del Kibbutz;", "Riferimento ai valori della religione;", "Educazione, innovazione e progresso;", "Socialità e cultura, divertimento sano;", "Lavoro, parsimonia e equilibrio finanziario.", "I vostri investimenti devono necessariamente tener conto di questi valori fondamentali oltre che delle vostre personali convinzioni.", "Più che il risultato è importante il processo."], "svolgimento": ["Dovete incontrarvi in una riunione dei ministri per decidere come destinare questi € 500.000. Non avete molto tempo perché il capo del governo in caso di non decisione ha deciso di destinare questi soldi alla riorganizzazione del suo partito.", "Definire chi invitare alla Riunione (Il numero deve essere uguale al numero di persone che formano il Vostro gruppo)", "Ciascuno di voi interpreterà un membro del governo del Kibbutz che parteciperà alla Riunione.", "I ruoli (massimo 13) sono distribuiti casualmente da 1 a 13. Il testo destinato ai ruoli è riservato solo al partecipante che interpreterà il ruolo assegnato in questa dinamica decisionale di gruppo. Ciascun partecipante dovrà immedesimarsi nel ruolo per presentare agli altri la propria alternativa decisionale e influenzarli, tenendo comunque presente che si deve giungere ad una soluzione e che l’interesse del Kibbutz è superiore ai propri interessi specifici.", "Potete organizzarvi come volete, l’importante è che rispettiate le seguenti regole:", "Bisogna giungere ad una decisione entro il tempo assegnato", "Bisogna tenere conto nella decisione dei 5 valori del Kibbutz che rappresentano l’interesse superiore", "Non vale prendere decisioni che non sono coerenti con i vincoli posti dal testo", "Attenzione ai BIAS decisionali", "Al termine del tempo un portavoce dovrà illustrare la decisione assunta, le ragioni della decisione presa e le dinamiche decisionali che sono avvenute durante la simulazione."]}, "brief": {"1": {"nome": "Sviluppo economico", "testo": ["Siete laureata/o in agro economia, molto orientato nell'innovazione anche nell'agricoltura.", "Avete una lunga esperienza come agronomo e siete esperto di culture agricole innovative.", "Volete proporre un investimento in un nuovo laboratorio per lo sviluppo di culture agricole moderne, compresi gli OGM. Non solo gli OGM, anche nuovi metodi di cultura quali ad esempio la cultura verticale in acqua.", "Data la scarsità d'acqua tipica dei deserti, nuove specie a basso consumo d'acqua sarebbero per il kibbutz di grande aiuto per la produttività e i ricavi.", "Il vostro progetto richiede un investimento di 2 milioni di euro, (€ 500.000, oltre a finanziamenti per i restanti 1 milione e mezzo di euro che il kibbutz potrebbe ottenere dalle banche come attività economica sotto forma di mutuo da restituire in vent'anni, a tassi convenienti in questo periodo).", "Il progetto richiede un tempo di attuazione di circa un anno e produrrebbe lavoro per 20 giovani scienziati. Viene stimato un rientro dell'investimento in circa cinque anni.", "Potrebbero esserci inoltre delle ricadute importanti non facilmente prevedibili."]}, "2": {"nome": "Educazione, istruzione e scuole", "testo": ["Siete un/a laureato/a in storia e filosofia. Siete inoltre insegnante delle scuole superiori interne al kibbutz.", "La vostra proposta è quella di dotare tutti gli studenti di ogni ordine grado delle scuole del kibbutz di un tablet, e di dotare inoltre tutte le aule di nuove infrastrutture elettroniche (lavagne elettroniche) per ammodernare l'insegnamento con questi nuovi strumenti informatici.", "I costi previsti sono di circa € 450.000.", "I tempi per la realizzazione del progetto sono di circa tre mesi.", "Molti altri kibbutz come il vostro hanno già adottato da tempo queste innovazioni nell'istruzione dei giovani."]}, "3": {"nome": "Cultura e tempo libero", "testo": ["Siete un famoso/ famosa attore di teatro. Siete il promotore in molti spettacoli all'interno del vostro kibbutz, ma lavorate anche in spettacoli adibiti all'esterno di esso in vari teatri del paese e all'estero.", "Il vostro progetto consta nella realizzazione di una nuova biblioteca multimediale dotata dei più moderni strumenti di archiviazione di file multimediali e di consultazione degli stessi.", "La biblioteca è pensata per scopi di ricerca, ma anche semplicemente per l'intrattenimento dei cittadini.", "I costi previsti del progetto sono di circa 1 milione di euro. € 500.000 dei profitti più altrettanti derivati dal finanziamento governativo a basso costo della durata di 15 anni.", "I tempi per la realizzazione del progetto sono stimati in circa 16 mesi."]}, "4": {"nome": "Politiche familiari", "testo": ["Siete un/una laureato/a in licenze sociali.", "Proponete di donare questi € 500.000 a famiglie bisognose che vogliono mandare i propri figli meritevoli all'università.", "Si stima che con € 500.000 si possono soddisfare la necessità di 25 studenti nelle migliori università mondiali per almeno tre anni di corso.", "Senza queste disponibilità finanziarie questi ragazzi sono destinati a studiare in università molto più modeste all'interno del paese o addirittura a non per potersi permettere studi universitari.", "Naturalmente non avete alcuna garanzia che i ragazzi dopo l'università ritornino a lavorare nel kibbutz. Storicamente però dopo una carriera internazionale, molti studenti brillanti sono tornati in patria e hanno contribuito allo sviluppo economico e sociale del vostro kibbutz.", "Voi ed altri membri del governo siete l'esempio di ciò."]}, "5": {"nome": "Lavoro", "testo": ["Siete un/una laureato/a in psicologia del lavoro e delle organizzazioni.", "Proponete di investire queste eccedenze finanziarie per la qualificazione o riqualificazione di 150 lavoratori che mostrano un po' il segno del tempo. Questi lavoratori evidenziano esigenze di addestramento e formazione di vario genere.", "Alcuni percorsi saranno per la riqualificazione di competenze che riguardano l'informatica o l'uso di nuove tecnologie nell'ambito lavorativo. Altri percorsi riguarderanno le lingue, poiché ormai la vostra produzione è destinata a paesi esteri.", "I costi stimati di questi percorsi sono di circa € 400.000. I tempi solo a partire da circa tre mesi da oggi a circa 6 mesi.", "Senza questi percorsi probabilmente molti lavoratori andranno incontro a delle difficoltà."]}, "6": {"nome": "Salute e sport", "testo": ["Siete un medico. Oltre che al governo fate il dottore di base per molte famiglie del kibbutz.", "Proponete di investire il denaro nella realizzazione il nuovo pronto soccorso. L'attuale è vecchio e sottodimensionato, dunque spesso bisogna ricorrere alle cure del vicino ospedale cittadino.", "L'investimento totale è stimato in circa 1 milione mezzo di euro (ti € 500.000 eccedenti, € 500.000 a fondo perduto dello Stato d'Israele, € 500.000 da un finanziamento governativo a tassi agevolati di vent’anni).", "I tempi stimati per questo investimento sono di circa 11 mesi."]}, "7": {"nome": "Edilizia e abitazioni civili", "testo": ["Siete un ingegnere civile.", "Proponete di rinnovare la grande mensa comune ampliandola, realizzando delle tecnologie per l'assorbimento dei rumori, rinnovando le cucine e dotandola di un nuovo impianto di aria condizionata.", "La mensa comune è utilizzata da moltissimi cittadini tutti i giorni.", "È un ambiente datato molto rumoroso e anche con aria poco viziata. Questo investimento migliorerebbe sensibilmente un momento molto importante nella vita quotidiana del vostro kibbutz.", "Non sono necessari grandi lavori edili, si tratta di modificare alcuni impianti tecnici delle cucine, di riammodernare gli allestimenti delle sale, di inserire dei pannelli fono assorbenti, di rinnovare parte dell'impianto di areazione e condizionamento.", "La stima dell'investimento è di circa  € 450.000, infatti molte apparecchiature elettriche sarebbero di provenienza dell'industria interna.", "I tempi di realizzazione sono stimati in circa quattro / cinque mesi."]}, "8": {"nome": "Sicurezza", "testo": ["Siete un ingegnere, ex membro dell'esercito israeliano.", "Proponete un nuovo sistema di videosorveglianza per l'intero perimetro del kibbutz.", "Nuove telecamere a raggi infrarossi che vedono anche di notte. Nuovo sistema di allarme a prova di manomissioni.", "Nonostante un periodo di pace, gli attentati ultimamente si sono fatti più frequenti nel paese. Gli estremisti ormai sono dotati anche loro delle più moderne tecnologie, molti altri kibbutz  come il vostro sono già ricorsi a queste nuove tecnologie di difesa.", "Il costo complessivo del vostro progetto ammonta a € 750.000. (€ 500.000 delle vostre finanze in eccedenza, € 250.000 provenienti da un presto governativo a tasso agevolato da restituire in cinque anni).", "I tempi di realizzazione sono stimabili in quattro/sei mesi."]}, "9": {"nome": "Culto e attività religiose", "testo": ["Siete un laureato in teologia.", "Il vostro progetto riguarda la ristrutturazione della Sinagoga.", "Per i vostri cittadini la religione è un fatto determinante nella propria vita.", "La sinagoga è molto vecchia e oltre ad essere inadatta, è assolutamente insufficiente al numero dei credenti.", "Il rinnovo della struttura e la realizzazione di alcune opere, è stimato in circa € 400.000, con dei tempi previsti in circa sei mesi.", "Il rabbino capo, molto influente nella vita politica sociale del kibbutz, auspica questa scelta."]}, "10": {"nome": "Integrazione con la società civile", "testo": ["Siete un/una laureato/a in comunicazione.", "Il vostro programma riguarda una serie di attività di promozione del kibbutz presso la società civile. L'attività principale prevede di ospitare per una settimana presso la struttura turistica del kibbutz 100 famiglie israeliane e straniere provenienti da tutto il mondo.", "L'intero progetto ha un costo di € 100.000 e potrebbe essere messo in piedi in circa un mese/un mese mezzo. Ultimamente nella società israeliana si sono messi in discussione i diversi finanziamenti a titolo gratuito o agevolato ai kibbutz. Questo, anche a causa della crisi economica perdurante, potrebbe rappresentare una minaccia a lungo termine per la stessa sopravvivenza delle vostre strutture."]}, "11": {"nome": "Reclutamento di nuovi cittadini", "testo": ["Siete un laureato in marketing.", "Il vostro programma consta nella promozione della vita del kibbutz presso giovani coppie di religione o provenienza ebraica in Israele e in altre parti del mondo.", "Prevede seminari itineranti e altre iniziative di promozione con lo scopo di reclutare nuovi cittadini.", "I costi complessivi del vostro programma sono di circa € 150.000 per una durata di circa sei mesi.", "Ultimamente i kibbutz hanno visto diminuire la loro popolazione, questa insieme ad altre cose rappresenta una minaccia a lungo termine per la sopravvivenza di queste strutture."]}, "12": {"nome": "Politiche ambientali", "testo": ["Siete un ingegnere ambientale.", "Il vostro progetto riguarda un nuovo impianto di depurazione delle acque più efficiente rispetto all'attuale.", "Con questo nuovo impianto si avrebbe un recupero di quasi il 100% delle acque reflue con un risparmio energetico di circa il 50% rispetto ad oggi. Nel beneficerebbero sia le attività economiche sia il consumo civile di acqua.", "Il costo complessivo è stimato in circa € 1.200.000, i € 500.000 dei profitti, oltre a € 700.000 di un debito bancario ventennale.", "I tempi di realizzazione sono di circa nove mesi. Il rientro dell'investimento è stimato in tre anni. Oltre al beneficio economico, il nuovo impianto produrrebbe anche un beneficio ambientale, con una riduzione sensibile dell'inquinamento."]}, "13": {"nome": "Comunicazione istituzionale", "testo": ["Siete una/un laureata/o in lettere.", "Avete una lunga esperienza nella comunicazione e nella pubblicità.", "Il vostro progetto riguarda una campagna pubblicitaria istituzionale per far conoscere all’interno del paese il vostro Kibbutz e le sue produzioni agricole e industriali.", "Il vostro progetto supporta il lavoro di alcuni vostri colleghi, in particolare il lavoro di quelli che si occupano di integrazione con la società civile e del reclutamento di nuovi cittadini, nonché è a supporto della vendita all’esterno della vostra produzione.", "Il costo complessivo della campagna per avere una copertura accettabile è di 350.000 €.", "I tempi di realizzazione sono di circa tre mesi.", "Il capo supremo ci tiene molto alla comunicazione istituzionale e vi ha manifestato un certo interesse personale nel partecipare al progetto."]}}};
+/*CONFIG*/
+const CONFIG = {
+  endpoint: 'https://script.google.com/macros/s/AKfycbz7rufIHmRGmm5CnyR3UQXiHZxR7qIk9EPQBp26WNhd3IRGpS_BQN2sWb2zWzJEMRsI/exec',   // servizio Apps Script del foglio «Decision Making» (vuoto = prova sul dispositivo)
+  statsKey: '2634',          // chiave docente (in prova vale sempre questa)
+  poll: 4000,                // aggiornamento tra i partecipanti, in millisecondi
+  groups: 12,                // numero massimo di gruppi per aula
+  dur: 60,                   // minuti a disposizione per decidere
+  fondo: 500000              // eccedenze da investire (euro)
+};
+const QP = new URLSearchParams(location.search);
+const LOCAL = !CONFIG.endpoint || QP.get('locale') === '1' || QP.get('demo') === '1';
+if (LOCAL) CONFIG.poll = 1200;
+
+/* ---------- utilità ---------- */
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LSx = {get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} }};
+const SSx = {get(k, d) { try { const v = sessionStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }};
+const rid = (n) => Math.random().toString(36).slice(2, 2 + (n || 6));
+function getPath(o, k) { return k.split('.').reduce((a, p) => (a == null ? undefined : a[p]), o); }
+function setPath(o, k, v) {
+  const parts = k.split('.'); let c = o;
+  for (let i = 0; i < parts.length - 1; i++) { if (typeof c[parts[i]] !== 'object' || c[parts[i]] === null) { if (v === null) return; c[parts[i]] = {}; } c = c[parts[i]]; }
+  if (v === null) delete c[parts[parts.length - 1]]; else c[parts[parts.length - 1]] = v;
+}
+function toast(m) { const t = $('#toast'); t.textContent = m; t.className = 'on'; clearTimeout(toast._t); toast._t = setTimeout(() => { t.className = ''; }, 2800); }
+function mmss(ms) { const s = Math.max(0, Math.round(ms / 1000)); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); }
+function today() { return new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date()); }
+function nz(o) { return o && typeof o === 'object' ? o : {}; }
+function vals(o) { return Object.keys(nz(o)).map(k => Object.assign({id: k}, nz(o[k]))); }
+function eur(n) { n = Math.round(Number(n) || 0); return n.toLocaleString('it-IT') + ' €'; }
+function num(v, mode) { let s = String(v == null ? '' : v).trim().replace(/\s/g, ''); if (mode === 'mes') s = s.replace(',', '.'); else s = s.replace(/\./g, '').replace(',', '.'); const x = parseFloat(s); return isFinite(x) && x >= 0 ? x : 0; }
+
+const ED = (QP.get('e') || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '') || ('DM-ENEL-' + today());
+const EDAUTO = !QP.get('e');
+const COLS = ['#0555FA', '#008556', '#E61400', '#D64100', '#7B3FE4', '#157EA3', '#B8860B', '#C2185B', '#4A5568', '#2F855A', '#9C4221', '#6B46C1', '#B83280'];
+const SHORT = ['Economia', 'Istruzione', 'Cultura', 'Famiglia', 'Lavoro', 'Salute', 'Edilizia', 'Sicurezza', 'Culto', 'Integrazione', 'Reclutamento', 'Ambiente', 'Comunicazione'];
+const ROLES = []; for (let i = 1; i <= 13; i++) ROLES.push({id: String(i), n: 'Responsabile · ' + DATI.brief[i].nome, s: SHORT[i - 1], c: COLS[i - 1]});
+const RMAP = {}; ROLES.forEach(r => { RMAP[r.id] = r; });
+const VALORI = [
+  {id: 's', n: 'Solidarietà', long: 'Solidarietà tra i membri e le famiglie del kibbutz'},
+  {id: 'r', n: 'Religione', long: 'Riferimento ai valori della religione'},
+  {id: 'e', n: 'Educazione e innovazione', long: 'Educazione, innovazione e progresso'},
+  {id: 'c', n: 'Socialità e cultura', long: 'Socialità e cultura, divertimento sano'},
+  {id: 'l', n: 'Lavoro e parsimonia', long: 'Lavoro, parsimonia e equilibrio finanziario'}
+];
+// Valori di partenza delle schede proposta, dai briefing: titolo, costo totale, quota dalle eccedenze, altre fonti, mesi
+const PROP0 = {
+  '1': {t: 'Laboratorio per colture agricole moderne (anche OGM e coltura verticale)', c: 2000000, e: 500000, x: 1500000, m: 12, d: 'Mutuo ventennale per 1,5 milioni. Lavoro per 20 giovani scienziati; rientro in circa 5 anni.'},
+  '2': {t: 'Tablet per tutti gli studenti e lavagne elettroniche in tutte le aule', c: 450000, e: 450000, x: 0, m: 3, d: ''},
+  '3': {t: 'Nuova biblioteca multimediale', c: 1000000, e: 500000, x: 500000, m: 16, d: 'Finanziamento governativo a basso costo, 15 anni.'},
+  '4': {t: 'Borse di studio per 25 studenti nelle migliori università', c: 500000, e: 500000, x: 0, m: 0, d: 'Tre anni di corso per 25 ragazzi di famiglie bisognose.'},
+  '5': {t: 'Qualificazione e riqualificazione di 150 lavoratori', c: 400000, e: 400000, x: 0, m: 6, d: 'Percorsi di informatica, nuove tecnologie e lingue. Si parte tra circa 3 mesi.'},
+  '6': {t: 'Nuovo pronto soccorso', c: 1500000, e: 500000, x: 1000000, m: 11, d: '500.000 a fondo perduto dallo Stato e 500.000 di finanziamento agevolato ventennale.'},
+  '7': {t: 'Rinnovo e ampliamento della mensa comune', c: 450000, e: 450000, x: 0, m: 5, d: 'Pannelli fonoassorbenti, cucine, aria condizionata. Apparecchiature dell\'industria interna.'},
+  '8': {t: 'Videosorveglianza e allarme su tutto il perimetro', c: 750000, e: 500000, x: 250000, m: 6, d: 'Prestito governativo agevolato da restituire in 5 anni.'},
+  '9': {t: 'Ristrutturazione della sinagoga', c: 400000, e: 400000, x: 0, m: 6, d: ''},
+  '10': {t: 'Una settimana di ospitalità per 100 famiglie', c: 100000, e: 100000, x: 0, m: 1.5, d: 'Promozione del kibbutz presso la società civile.'},
+  '11': {t: 'Promozione per reclutare nuovi cittadini', c: 150000, e: 150000, x: 0, m: 6, d: 'Seminari itineranti rivolti a giovani coppie.'},
+  '12': {t: 'Nuovo impianto di depurazione delle acque', c: 1200000, e: 500000, x: 700000, m: 9, d: 'Debito bancario ventennale. Rientro in circa 3 anni, risparmio energetico del 50%.'},
+  '13': {t: 'Campagna pubblicitaria istituzionale', c: 350000, e: 350000, x: 0, m: 3, d: ''}
+};
+const TAGS = {met: 'Metodo', pro: 'Proposta', obj: 'Obiezione', dec: 'Decisione', not: 'Nota'};
+const WBC = ['y', 'b', 'g', 'p']; const WBH = {y: '#FFF1A8', b: '#CFE0FF', g: '#CDEFD9', p: '#F8D3E1'};
+const WTABS = [['diario', 'Diario'], ['prop', 'Proposte'], ['costi', 'Costi'], ['wb', 'Lavagna'], ['poll', 'Sondaggi'], ['fin', 'Decisione'], ['org', 'Come ci siamo organizzati']];
+// Lettura indicativa dei 13 progetti rispetto ai 5 valori (0-3): bozza per il docente, da validare
+const VM = {'1': [1, 0, 3, 0, 1], '2': [1, 0, 3, 1, 2], '3': [1, 0, 2, 3, 1], '4': [3, 1, 3, 0, 1], '5': [2, 0, 2, 0, 3], '6': [3, 1, 1, 0, 2], '7': [2, 0, 0, 3, 2], '8': [1, 0, 1, 0, 1], '9': [2, 3, 0, 1, 2], '10': [1, 0, 1, 2, 3], '11': [1, 1, 0, 1, 3], '12': [1, 0, 3, 0, 3], '13': [0, 0, 1, 1, 1]};
+
+/* ---------- servizio e prova locale ---------- */
+const EP = CONFIG.endpoint;
+let SKEW = 0;
+function lkey(g) { return 'kbL|' + ED + '|' + g; }
+function lload(g) { return LSx.get(lkey(g), null); }
+function lsave(g, st) { st.v = (st.v || 0) + 1; LSx.set(lkey(g), st); }
+function lblank() { return {v: 0, t0: 0, roles: {}}; }
+function cleanVal(v) {
+  if (v && typeof v === 'object') { const o = {}; for (const f in v) if (/^[a-z]{1,3}$/.test(f)) { const x = v[f]; o[f] = typeof x === 'number' ? x : String(x == null ? '' : x).slice(0, 1000); } return o; }
+  return typeof v === 'number' ? v : String(v == null ? '' : v).slice(0, 1000);
+}
+const TOPS = ['log', 'prop', 'wb', 'poll', 'vote', 'fin', 'calc', 'ready'];
+function localOp(d) {
+  const g = d.g; const st = lload(g) || lblank(); const res = {ok: true};
+  if (d.action === 'kb_claim') {
+    const role = d.role || '';
+    Object.keys(st.roles).forEach(r => { if (st.roles[r].pid === d.pid && r !== role) { delete st.roles[r]; if (st.ready) delete st.ready[r]; } });
+    if (role) { const cur = st.roles[role]; if (cur && cur.pid !== d.pid) res.taken = true; else st.roles[role] = {pid: d.pid, t: Date.now()}; }
+  } else if (d.action === 'kb_mark') {
+    if (d.name === 'start') { if (!st.t0) st.t0 = Date.now(); }
+    else if (d.name === 'end') { st.fin = st.fin || {}; if (d.on) { if (!st.fin.at) st.fin.at = Date.now(); } else delete st.fin.at; }
+  } else if (d.action === 'kb_patch') {
+    (d.p || []).slice(0, 40).forEach(o => { const parts = String(o.k).split('.'); if (o.k !== 'fin.at' && parts.length >= 2 && parts.length <= 3 && TOPS.indexOf(parts[0]) >= 0 && parts.every(p => /^[A-Za-z0-9_-]{1,40}$/.test(p))) setPath(st, o.k, o.v === null ? null : cleanVal(o.v)); });
+  }
+  lsave(g, st); res.st = st; res.now = Date.now(); return res;
+}
+async function api(body) {
+  if (LOCAL) return localOp(body);
+  const r = await fetch(EP, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(body)});
+  return r.json();
+}
+async function apiGet(p) {
+  if (LOCAL) {
+    if (p.action === 'kb_get') { const st = lload(p.g); return {ok: true, now: Date.now(), same: !!(st && st.v === Number(p.v)), st: st}; }
+    if (p.action === 'kb_stats') {
+      if (p.key !== CONFIG.statsKey) return {ok: false};
+      const rows = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.indexOf('kbL|') === 0) { const parts = k.split('|'); rows.push({e: parts[1], g: Number(parts[2]), st: LSx.get(k, null)}); } } } catch (e) {}
+      return {ok: true, rows: rows.filter(r => r.st)};
+    }
+    return {ok: false};
+  }
+  const r = await fetch(EP + '?' + new URLSearchParams(p).toString());
+  return r.json();
+}
+
+/* ---------- stato del gruppo e sincronizzazione ---------- */
+let G = LSx.get('kbLast|' + ED + '|g', 0) || 0;
+if (QP.get('g') && +QP.get('g') >= 1 && +QP.get('g') <= CONFIG.groups) G = +QP.get('g');
+let PID = '', ST = null, PEND = {}, INFL = {}, flushT = null, polling = false, V = 'home', T = 'diario', ONLINE = true;
+const DR = {};
+let TEACH = {key: '', rows: null, ed: '', tab: 'quadro', auto: false, grp: 0, err: ''};
+function pidKey() { return 'kbPid|' + ED + '|' + G; }
+function loadPid() { const st = LOCAL ? SSx : LSx; let p = st.get(pidKey(), ''); if (!p) { p = 'p' + rid(8); st.set(pidKey(), p); } PID = p; }
+function devKey() { return 'kbDev|' + ED + '|' + G; }
+function myRole() { if (!ST) return ''; for (const r in nz(ST.roles)) if (ST.roles[r].pid === PID) return r; return ''; }
+function t0() { return ST ? (ST.t0 || 0) : 0; }
+function nowS() { return Date.now() + SKEW; }
+function remaining() { return t0() ? t0() + CONFIG.dur * 60000 - nowS() : CONFIG.dur * 60000; }
+function minOf(a, base) { const b = base || t0(); return b && a ? Math.max(0, Math.round((a - b) / 60000)) : 0; }
+function nMembers() { return Object.keys(nz(ST && ST.roles)).length; }
+function adopt(r) {
+  if (r.now) SKEW = r.now - Date.now();
+  const st = r.st; if (!st) return;
+  if (ST && (st.v || 0) < (ST.v || 0)) return;
+  ST = st;
+  for (const k in INFL) setPath(ST, k, INFL[k]);
+  for (const k in PEND) setPath(ST, k, PEND[k]);
+  render();
+}
+function queue(k, v) {
+  if (!ST) ST = lblank();
+  setPath(ST, k, v); PEND[k] = v; clearTimeout(flushT); flushT = setTimeout(flush, 500);
+}
+async function flush() {
+  const keys = Object.keys(PEND); if (!keys.length || !G) return;
+  const batch = PEND; PEND = {}; Object.assign(INFL, batch);
+  const p = keys.map(k => ({k, v: batch[k]}));
+  try {
+    let last = null;
+    for (let i = 0; i < p.length; i += 40) last = await api({action: 'kb_patch', e: ED, g: G, pid: PID, p: p.slice(i, i + 40)});
+    if (last && last.grande) toast('Il diario di questo gruppo è pieno: scrivete in modo più breve.');
+    ONLINE = true;
+    for (const k in batch) if (INFL[k] === batch[k]) delete INFL[k];
+    if (last && last.ok) adopt(last);
+  } catch (e) {
+    ONLINE = false; for (const k in batch) if (!(k in PEND)) PEND[k] = batch[k]; for (const k in batch) delete INFL[k];
+    clearTimeout(flushT); flushT = setTimeout(flush, 3000);
+  }
+  updTop();
+}
+async function poll() {
+  if (!G || polling || !ST && V === 'home') return;
+  polling = true;
+  try { const r = await apiGet({action: 'kb_get', e: ED, g: G, v: ST ? (ST.v || 0) : 0}); if (r && r.ok) { ONLINE = true; if (r.now) SKEW = r.now - Date.now(); if (!r.same && r.st) adopt(r); } } catch (e) { ONLINE = false; }
+  polling = false; updTop();
+}
+async function claim(role) {
+  try {
+    const r = await api({action: 'kb_claim', e: ED, g: G, pid: PID, role: role || ''});
+    if (r && r.ok) { if (r.taken) toast('Questo ruolo è appena stato preso da un altro partecipante.'); adopt(r); }
+  } catch (e) { toast('Connessione non riuscita: riprova.'); }
+}
+async function mark(name, on) {
+  try { const r = await api({action: 'kb_mark', e: ED, g: G, pid: PID, name, on: on ? 1 : 0}); if (r && r.ok) adopt(r); } catch (e) { toast('Connessione non riuscita: riprova.'); }
+}
+
+/* ---------- DOM: aggiornamento senza perdere il cursore ---------- */
+function syncAttrs(x, y) {
+  for (const a of x.getAttributeNames()) { if (!y.hasAttribute(a) && !(x.nodeName === 'DETAILS' && a === 'open')) x.removeAttribute(a); }
+  for (const a of y.getAttributeNames()) { if (x.nodeName === 'DETAILS' && a === 'open') continue; if (x.getAttribute(a) !== y.getAttribute(a)) x.setAttribute(a, y.getAttribute(a)); }
+}
+function morph(a, b) {
+  const ac = Array.from(a.childNodes), bc = Array.from(b.childNodes), n = Math.max(ac.length, bc.length);
+  for (let i = 0; i < n; i++) {
+    const x = ac[i], y = bc[i];
+    if (!y) { a.removeChild(x); continue; }
+    if (!x) { a.appendChild(y.cloneNode(true)); continue; }
+    if (x.nodeType !== y.nodeType || x.nodeName !== y.nodeName) { a.replaceChild(y.cloneNode(true), x); continue; }
+    if (x.nodeType === 3 || x.nodeType === 8) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; continue; }
+    syncAttrs(x, y);
+    const nm = x.nodeName;
+    if (nm === 'TEXTAREA') { if (document.activeElement !== x && x.value !== y.value) x.value = y.value; }
+    else if (nm === 'INPUT') { if (document.activeElement !== x && x.value !== y.getAttribute('value')) x.value = y.getAttribute('value') || ''; if (x.type === 'checkbox') x.checked = y.hasAttribute('checked'); }
+    else if (nm === 'SELECT') { morph(x, y); if (document.activeElement !== x && y.dataset.v != null) x.value = y.dataset.v; }
+    else morph(x, y);
+  }
+}
+function patch(root, html) { const t = document.createElement('template'); t.innerHTML = html; morph(root, t.content); }
+function ask(title, text, okLabel, noLabel) {
+  return new Promise(res => {
+    const o = $('#ovl');
+    o.innerHTML = '<div class="ovl" role="dialog" aria-modal="true"><div class="dlg"><h2>' + esc(title) + '</h2><p>' + esc(text) + '</p><div class="actions"><button class="btn" data-x="0">' + esc(noLabel || 'Annulla') + '</button><button class="btn primary" data-x="1">' + esc(okLabel || 'Conferma') + '</button></div></div></div>';
+    o.onclick = e => { const b = e.target.closest('[data-x]'); if (b) { o.innerHTML = ''; o.onclick = null; res(b.dataset.x === '1'); } };
+    const f = o.querySelector('[data-x="1"]'); if (f) f.focus();
+  });
+}
+function modal(html) {
+  const o = $('#ovl'); o.innerHTML = '<div class="ovl" role="dialog" aria-modal="true"><div class="dlg" style="max-width:760px;max-height:88vh;overflow:auto">' + html + '<div class="actions"><button class="btn primary" data-x="1">Chiudi</button></div></div></div>';
+  o.onclick = e => { if (e.target.closest('[data-x]') || e.target.classList.contains('ovl')) { o.innerHTML = ''; o.onclick = null; } };
+}
+function roleChip(id) { const r = RMAP[id]; return r ? '<span class="chip"><span class="dot" style="background:' + r.c + '"></span>' + esc(r.s) + '</span>' : ''; }
+function paras(list, opt) {
+  // elenco di righe del testo originale: righe brevi consecutive diventano punti elenco
+  opt = opt || {}; let h = '', ul = false;
+  list.forEach((t, i) => {
+    const short = i > 0 && t.length < 90 && !/:$/.test(t) && !/^Più che il risultato/.test(t) && !(opt.noBullets);
+    if (short) { if (!ul) { h += '<ul>'; ul = true; } h += '<li>' + esc(t) + '</li>'; }
+    else { if (ul) { h += '</ul>'; ul = false; } h += (/^Più che il risultato/.test(t) ? '<p><b>' + esc(t) + '</b></p>' : '<p>' + esc(t) + '</p>'); }
+  });
+  if (ul) h += '</ul>'; return h;
+}
+
+/* ---------- viste dei partecipanti ---------- */
+function vHome() {
+  let opts = ''; for (let i = 1; i <= CONFIG.groups; i++) opts += '<option value="' + i + '"' + (i === (DR.g || G || 1) ? ' selected' : '') + '>' + i + '</option>';
+  return '<p class="eyebrow">Unità 3 · Dinamica di gruppo</p><h1>Il kibbutz del Negev</h1><p class="lead">Un governo, tredici ministri, 500.000 euro da investire e poco tempo per decidere.</p>'
+    + '<div class="card"><h2>Come funziona</h2><ol><li><b>Tutti leggete il contesto</b> del caso e i valori del kibbutz.</li><li><b>Ognuno sceglie un ruolo</b> e legge, solo lui, il proprio briefing.</li><li><b>Poi aprite la riunione</b>: avete ' + CONFIG.dur + ' minuti per decidere insieme come investire i 500.000 euro, nel rispetto dei valori del kibbutz.</li></ol>'
+    + '<p class="note" style="margin-top:10px">L\'app è il vostro diario di bordo: tiene il tempo, raccoglie quello che scrivete e offre qualche strumento neutro. <b>Come vi organizzate e come decidete lo stabilite voi.</b></p></div>'
+    + '<p class="note" style="margin-top:12px">Edizione: <b>' + esc(ED) + '</b>' + (EDAUTO ? ' (codice automatico dalla data di oggi)' : '') + (LOCAL ? ' · <b>modalità prova</b>: i dati restano su questo dispositivo' : '') + '</p>'
+    + '<div class="card"><h2>Il vostro gruppo</h2><div class="row" style="margin-top:0"><label for="gSel">Numero del gruppo</label><select class="t" id="gSel" data-v="' + (DR.g || G || 1) + '">' + opts + '</select><button class="btn primary" data-act="enter">Entriamo</button></div></div>'
+    + '<div class="row noprint"><button class="btn small" data-act="teach">Area docente</button></div>';
+}
+function vCtx() {
+  const c = DATI.ctx;
+  return '<p class="eyebrow">Gruppo ' + G + ' · passo 1 di 3</p><h1>Il contesto del caso</h1><p class="lead">Leggetelo tutti, prima di scegliere il ruolo.</p>'
+    + '<div class="paper"><h2>' + esc(c.obiettivo[0]) + '</h2>' + paras(c.obiettivo.slice(1), {noBullets: 1})
+    + '<h2 style="margin-top:14px">' + esc(c.caso[0]) + '</h2>' + paras(c.caso.slice(1)) + '</div>'
+    + '<div class="paper"><h2>I valori del kibbutz</h2>' + paras(c.valori, {}) + '</div>'
+    + '<div class="paper"><h2>Svolgimento del lavoro</h2>' + paras(c.svolgimento) + '<p class="note">In questa versione ognuno sceglie il proprio ruolo nell\'app, tra i 13 ministeri. Se siete meno di 13, restano vuoti i ministeri che nessuno prende.</p></div>';
+}
+function vRole() {
+  const mine = myRole(), roles = nz(ST && ST.roles), started = !!t0();
+  return '<p class="eyebrow">Gruppo ' + G + ' · passo 2 di 3</p><h1>Scegli il tuo ruolo</h1><p class="lead">Uno per persona. Chi arriva prima prende quello che vuole.</p>'
+    + '<div class="roles">' + ROLES.map(r => {
+      const o = roles[r.id], isMine = o && o.pid === PID, taken = o && !isMine;
+      return '<div class="rc' + (isMine ? ' mine' : '') + (taken ? ' taken' : '') + '"><h3><span class="dot" style="background:' + r.c + '"></span>' + esc(DATI.brief[r.id].nome) + '</h3>'
+        + '<div>' + (isMine ? '<span class="chip ok">Il tuo</span>' : taken ? '<span class="chip no">Già preso</span>' : '<span class="chip">Libero</span>') + '</div>'
+        + (isMine ? '<button class="btn primary" data-act="toBrief">Leggo il mio briefing</button><button class="btn small" data-act="release">Lascio questo ruolo</button>'
+          : '<button class="btn primary" data-act="claim" data-id="' + r.id + '"' + (taken ? ' disabled' : '') + '>Prendo questo ruolo</button>') + '</div>';
+    }).join('') + '</div>'
+    + (started ? '<div class="row"><button class="btn" data-act="toWork">Torna alla riunione</button></div>' : (mine ? '' : '<p class="note">Scegliendo il ruolo vedrai subito il tuo briefing riservato.</p>'));
+}
+function vBrief() {
+  const me = myRole(), r = RMAP[me]; if (!r) return '<p>Prima scegli un ruolo.</p><button class="btn primary" data-act="toRole">Scegli il ruolo</button>';
+  const b = DATI.brief[me], ready = !!getPath(ST, 'ready.' + me), roles = nz(ST.roles);
+  let h = '<p class="eyebrow">Gruppo ' + G + ' · passo 3 di 3</p><h1>' + esc(r.n) + '</h1><div class="warn"><p><b>Briefing riservato.</b> Leggilo solo tu e non mostrare lo schermo: gli altri non sanno che cosa c\'è scritto. Dovrai presentare la tua proposta e cercare di convincere gli altri, ricordando che l\'interesse del kibbutz viene prima del tuo.</p></div>'
+    + '<div class="paper">' + paras(b.testo, {noBullets: 1}) + '</div>';
+  h += '<div class="card"><h2>' + (ready ? 'Sei pronto/a' : 'Quando hai finito di leggere') + '</h2><div class="row"><button class="btn ' + (ready ? '' : 'primary') + '" data-act="ready">' + (ready ? 'Non sono ancora pronto/a' : 'Ho letto: sono pronto/a') + '</button><button class="btn small" data-act="release">Cambio ruolo</button></div></div>';
+  if (ready) {
+    h += '<div class="card"><h2>Chi è pronto nel gruppo ' + G + '</h2><p>' + ROLES.filter(x => roles[x.id]).map(x => '<span class="chip ' + (getPath(ST, 'ready.' + x.id) ? 'ok' : '') + '">' + esc(x.s) + (getPath(ST, 'ready.' + x.id) ? ' ✓' : ' …') + '</span>').join(' ') + '</p>'
+      + '<div class="row"><button class="btn primary" data-act="start">Apriamo la riunione</button><span class="note">Parte il cronometro di ' + CONFIG.dur + ' minuti per tutto il gruppo.</span></div></div>';
+  }
+  return h;
+}
+function clockHTML() {
+  const rem = remaining(), end = nz(ST && ST.fin).at;
+  let cls = 'clockbar', big;
+  if (end) { cls += ' done'; big = 'Decisione registrata al minuto ' + minOf(end); }
+  else if (rem < 0) { cls += ' late'; big = '−' + mmss(-rem); }
+  else { if (rem < 300000) cls += ' late'; else if (rem < 600000) cls += ' warn2'; big = mmss(rem); }
+  return '<div class="' + cls + '" id="clkbar"><div><span class="big" id="clk">' + esc(big) + '</span> <span class="note" id="clkn">' + (end ? '' : rem < 0 ? 'Tempo scaduto' : 'rimasti') + '</span></div><div class="note" id="clkm">' + (rem < 0 && !end ? 'Senza una decisione, i fondi vanno al partito del capo del governo.' : nMembers() + ' persone nel gruppo ' + G) + '</div></div>';
+}
+function vWork() {
+  let h = clockHTML();
+  h += '<div class="wtabs noprint">' + WTABS.map(t => '<button class="btn ' + (T === t[0] ? 'primary' : '') + '" data-act="tab" data-id="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>';
+  h += T === 'diario' ? vDiario() : T === 'prop' ? vProp() : T === 'costi' ? vCosti() : T === 'wb' ? vWb() : T === 'poll' ? vPoll() : T === 'fin' ? vFin() : vOrg();
+  return h;
+}
+function vDiario() {
+  const lg = vals(ST && ST.log).sort((a, b) => (b.a || 0) - (a.a || 0)), me = myRole();
+  let h = '<div class="card"><h2>Diario di bordo</h2><p class="note">Annotate quello che volete: un\'idea, una regola che vi date, un\'obiezione, una decisione. Ogni voce porta il vostro ruolo e il minuto. Nessuno vi chiede di usarlo in un modo preciso.</p>'
+    + '<textarea class="t" id="logt" maxlength="280" data-draft="logt" placeholder="Che cosa sta succedendo?">' + esc(DR.logt || '') + '</textarea>'
+    + '<div class="row"><span class="note">Etichetta (facoltativa):</span>' + Object.keys(TAGS).map(k => '<button class="chip ' + (DR.logk === k ? 'on' : '') + '" data-act="logtag" data-id="' + k + '">' + TAGS[k] + '</button>').join('') + '<button class="btn primary" data-act="addlog">Aggiungi al diario</button></div></div>';
+  if (!lg.length) h += '<p class="note">Il diario è ancora vuoto.</p>';
+  else h += '<div class="paper"><h3>Voci del diario (' + lg.length + ')</h3>' + lg.map(x => '<div class="le"><span class="tm">min ' + minOf(x.a) + '</span><div>' + roleChip(x.r) + (x.k && TAGS[x.k] ? '<span class="tg">' + TAGS[x.k] + '</span>' : '') + '<p>' + esc(x.t) + '</p></div>' + (x.r === me ? '<button class="x" data-act="dellog" data-id="' + x.id + '" aria-label="Elimina la voce">✕</button>' : '<span></span>') + '</div>').join('') + '</div>';
+  return h;
+}
+function pcard(key, o, mine, grp) {
+  const col = grp ? '#4A5568' : (RMAP[key] ? RMAP[key].c : '#0555FA');
+  const tit = grp ? 'Proposta del gruppo' : esc(RMAP[key].n.replace('Responsabile · ', ''));
+  return '<div class="pcard" style="--bc:' + col + '"><p class="eyebrow">' + tit + (o.a ? ' · presentata al minuto ' + minOf(o.a) : '') + '</p><h3>' + esc(o.t) + '</h3><div class="nums"><span>Costo <b>' + eur(o.c) + '</b></span><span>Dalle eccedenze <b>' + eur(o.e) + '</b></span><span>Altre fonti <b>' + eur(o.x) + '</b></span><span>Tempi <b>' + (o.m ? o.m + ' mesi' : '—') + '</b></span></div>' + (o.d ? '<p>' + esc(o.d) + '</p>' : '')
+    + '<div class="row" style="margin-top:6px"><button class="btn small ' + (getPath(ST, 'calc.' + key) ? 'primary' : '') + '" data-act="calcToggle" data-id="' + key + '">' + (getPath(ST, 'calc.' + key) ? '✓ Nella lista dei costi' : 'Aggiungi alla lista dei costi') + '</button>' + (grp ? '<button class="btn small" data-act="propEdit" data-id="' + key + '">Modifica</button><button class="btn small danger" data-act="propDel" data-id="' + key + '">Elimina</button>' : (mine ? '' : '')) + '</div></div>';
+}
+function propForm(key, o, grp, canPresent) {
+  const k = 'prop.' + key;
+  return '<div class="pcard" style="--bc:' + (grp ? '#4A5568' : RMAP[key].c) + '"><p class="eyebrow">' + (grp ? 'Proposta del gruppo' : 'La mia proposta') + (o.a ? ' · già presentata' : ' · ancora privata') + '</p>'
+    + '<label class="note" for="pt_' + key + '">Titolo</label><input class="t" id="pt_' + key + '" data-k="' + k + '" data-f="t" data-prop="' + key + '" maxlength="140" value="' + esc(o.t || '') + '">'
+    + '<div class="f2"><div><label>Costo totale (€)</label><input class="t" inputmode="decimal" data-k="' + k + '" data-f="c" data-prop="' + key + '" data-num="eur" value="' + esc(o.c || '') + '"></div>'
+    + '<div><label>Dalle eccedenze (€)</label><input class="t" inputmode="decimal" data-k="' + k + '" data-f="e" data-prop="' + key + '" data-num="eur" value="' + esc(o.e || '') + '"></div>'
+    + '<div><label>Altre fonti (€)</label><input class="t" inputmode="decimal" data-k="' + k + '" data-f="x" data-prop="' + key + '" data-num="eur" value="' + esc(o.x || '') + '"></div>'
+    + '<div><label>Tempi (mesi)</label><input class="t" inputmode="decimal" data-k="' + k + '" data-f="m" data-prop="' + key + '" data-num="mes" value="' + esc(o.m || '') + '"></div></div>'
+    + '<label class="note" for="pd_' + key + '" style="margin-top:8px;display:block">Note (finanziamenti, benefici, rischi)</label><textarea class="t" id="pd_' + key + '" maxlength="300" data-k="' + k + '" data-f="d" data-prop="' + key + '">' + esc(o.d || '') + '</textarea>'
+    + '<div class="row">' + (grp ? '<button class="btn primary" data-act="propDone" data-id="' + key + '">Fatto</button>' : o.a ? '<span class="chip ok">Visibile al gruppo</span>' : '<button class="btn primary" data-act="propPresent" data-id="' + key + '">Presento la mia proposta al gruppo</button>') + '</div></div>';
+}
+function curProp(key) { return Object.assign({}, PROP0[key] || {t: '', c: 0, e: 0, x: 0, m: 0, d: ''}, nz(getPath(ST, 'prop.' + key))); }
+function vProp() {
+  const me = myRole(), roles = nz(ST && ST.roles), props = nz(ST && ST.prop);
+  const pres = Object.keys(props).filter(k => nz(props[k]).a).sort((a, b) => props[a].a - props[b].a);
+  const gKeys = Object.keys(props).filter(k => k.charAt(0) === 'g');
+  let h = '<div class="card"><h2>Proposte</h2><p class="note">Quando vuoi, presenti la tua proposta al gruppo: da quel momento tutti vedono la scheda. L\'ordine lo decidete voi.</p><p>' + ROLES.filter(r => roles[r.id]).map(r => '<span class="chip ' + (nz(props[r.id]).a ? 'ok' : '') + '">' + esc(r.s) + (nz(props[r.id]).a ? ' ✓' : '') + '</span>').join(' ') + '</p><p class="note">Hanno presentato: ' + ROLES.filter(r => roles[r.id] && nz(props[r.id]).a).length + ' su ' + nMembers() + '</p></div>';
+  if (me) h += propForm(me, curProp(me), false);
+  else h += '<div class="warn"><p>Non hai un ruolo: scegline uno per presentare una proposta.</p><button class="btn small" data-act="toRole">Scegli il ruolo</button></div>';
+  const others = pres.filter(k => k !== me && k.charAt(0) !== 'g');
+  if (others.length) h += '<h2 style="margin-top:18px">Presentate dagli altri</h2>' + others.map(k => pcard(k, curProp(k), false, false)).join('');
+  if (me && nz(props[me]).a) h += '<h2 style="margin-top:18px">La mia, come la vede il gruppo</h2>' + pcard(me, curProp(me), true, false);
+  h += '<h2 style="margin-top:18px">Proposte del gruppo</h2><p class="note">Una combinazione di più proposte, o una variante nuova: la scrive e la modifica chiunque.</p>';
+  h += gKeys.map(k => (DR['edit_' + k] ? propForm(k, Object.assign({a: 1}, curGProp(k)), true) : pcard(k, curGProp(k), false, true))).join('');
+  h += '<div class="row"><button class="btn" data-act="propAddGroup">+ Aggiungi una proposta del gruppo</button></div>';
+  return h;
+}
+function curGProp(k) { return Object.assign({t: '', c: 0, e: 0, x: 0, m: 0, d: ''}, nz(getPath(ST, 'prop.' + k))); }
+function calcSel() {
+  const props = nz(ST && ST.prop), calc = nz(ST && ST.calc);
+  return Object.keys(calc).filter(k => calc[k] && nz(props[k]).a).map(k => Object.assign({id: k}, curProp2(k)));
+}
+function curProp2(k) { return k.charAt(0) === 'g' ? curGProp(k) : curProp(k); }
+function vCosti() {
+  const props = nz(ST && ST.prop), pres = Object.keys(props).filter(k => nz(props[k]).a).sort((a, b) => props[a].a - props[b].a);
+  const sel = calcSel(); const tot = sel.reduce((a, o) => a + (o.c || 0), 0), ecc = sel.reduce((a, o) => a + (o.e || 0), 0), alt = sel.reduce((a, o) => a + (o.x || 0), 0), mm = sel.reduce((a, o) => Math.max(a, o.m || 0), 0);
+  const over = ecc > CONFIG.fondo, pct = Math.min(100, Math.round(100 * ecc / CONFIG.fondo));
+  let h = '<div class="card"><h2>Calcolo dei costi</h2><p class="note">Spuntate le proposte che state considerando (anche in più): il calcolo si aggiorna per tutto il gruppo. Non decide nulla, non blocca nulla.</p>';
+  if (!pres.length) h += '<p>Nessuna proposta è ancora stata presentata.</p>';
+  else h += pres.map(k => { const o = curProp2(k); return '<p><label><input type="checkbox" data-act="calcToggle" data-id="' + k + '"' + (getPath(ST, 'calc.' + k) ? ' checked' : '') + '> <b>' + esc(k.charAt(0) === 'g' ? 'Gruppo' : RMAP[k].s) + '</b> · ' + esc(o.t) + ' <span class="note">(' + eur(o.c) + ')</span></label></p>'; }).join('');
+  h += '</div><div class="card"><h2>Totali della lista</h2><div class="grid"><div class="kpi"><b>' + eur(tot) + '</b><span>costo totale</span></div><div class="kpi"><b>' + eur(ecc) + '</b><span>dalle eccedenze</span></div><div class="kpi"><b>' + eur(alt) + '</b><span>da altre fonti</span></div><div class="kpi"><b>' + (mm ? mm + ' mesi' : '—') + '</b><span>tempo più lungo</span></div></div>'
+    + '<div class="meter' + (over ? ' over' : '') + '"><i style="width:' + pct + '%"></i></div><p class="note">Eccedenze usate: ' + eur(ecc) + ' su ' + eur(CONFIG.fondo) + '</p>'
+    + (over ? '<div class="warn"><p><b>Attenzione:</b> la lista usa più eccedenze di quelle disponibili. Il caso non lo permette.</p></div>' : '')
+    + (alt > 0 ? '<p class="note">La lista richiede finanziamenti esterni: sono ammessi se li proponete, ma pesano sui valori del kibbutz.</p>' : '') + '</div>';
+  return h;
+}
+function vWb() {
+  const nt = vals(ST && ST.wb).sort((a, b) => (a.o || 0) - (b.o || 0)), c = DR.wbc || 'y';
+  let h = '<div class="card"><h2>Lavagna libera</h2><p class="note">Post-it condivisi: scrivete, spostate idee, tenete un elenco. Chiunque può modificare o eliminare qualsiasi nota.</p><div class="row"><textarea class="t" id="wbt" maxlength="200" data-draft="wbt" placeholder="Una nota…" style="flex:1">' + esc(DR.wbt || '') + '</textarea></div><div class="row">' + WBC.map(k => '<button class="sw ' + (c === k ? 'on' : '') + '" style="background:' + WBH[k] + '" data-act="wbcol" data-id="' + k + '" aria-label="Colore"></button>').join('') + '<button class="btn primary" data-act="wbAdd">Aggiungi la nota</button></div></div>';
+  h += '<div class="wb">' + nt.map(n => '<div class="wbn ' + (WBC.indexOf(n.c) >= 0 ? n.c : 'y') + '"><textarea data-k="wb.' + n.id + '" data-f="t" maxlength="200" aria-label="Nota">' + esc(n.t) + '</textarea><div class="row" style="margin:0;justify-content:space-between">' + roleChip(n.r) + '<button class="x" data-act="wbDel" data-id="' + n.id + '" aria-label="Elimina la nota">✕</button></div></div>').join('') + '</div>';
+  return h;
+}
+function vPoll() {
+  const ps = vals(ST && ST.poll).sort((a, b) => (b.o || 0) - (a.o || 0)), me = myRole(), n = nMembers();
+  const k = DR.pn || 3; let opts = '';
+  for (let i = 1; i <= k; i++) opts += '<div class="opt"><input class="t" data-draft="po' + i + '" maxlength="120" placeholder="Opzione ' + i + '" value="' + esc(DR['po' + i] || '') + '"></div>';
+  let h = '<div class="card"><h2>Sondaggi</h2><p class="note">Una domanda, da 2 a 6 opzioni, un voto a testa (modificabile finché è aperto). Serve a chi vuole sondare il gruppo: usatelo come credete.</p>'
+    + '<input class="t" id="pq" data-draft="pq" maxlength="160" placeholder="La domanda" value="' + esc(DR.pq || '') + '">' + opts + '<div class="row">' + (k < 6 ? '<button class="btn small" data-act="pollOpt">+ opzione</button>' : '') + '<button class="btn primary" data-act="pollCreate">Lancia il sondaggio</button></div></div>';
+  h += ps.map(p => {
+    const os = ['a', 'b', 'c', 'd', 'e', 'f'].filter(x => p[x]), votes = nz(nz(ST.vote)[p.id]), tot = Object.keys(votes).length, mine = votes[me];
+    return '<div class="paper"><h3>' + esc(p.q) + (p.cl ? ' <span class="chip no">Chiuso</span>' : '') + '</h3><p class="note">Ha votato ' + tot + ' su ' + n + ' · ' + roleChip(p.r) + '</p>' + os.map((x, i) => {
+      const c = Object.keys(votes).filter(r => votes[r] === i).length, pc = tot ? Math.round(100 * c / tot) : 0;
+      return '<div class="hbar"><span class="n" style="width:auto;flex:1 1 40%"><button class="btn small ' + (mine === i ? 'primary' : '') + '" data-act="vote" data-id="' + p.id + '" data-n="' + i + '"' + (p.cl || !me ? ' disabled' : '') + '>' + esc(p[x]) + '</button></span><span class="t"><i style="width:' + pc + '%"></i></span><span class="v">' + c + '</span></div>';
+    }).join('') + '<div class="row"><button class="btn small" data-act="pollClose" data-id="' + p.id + '">' + (p.cl ? 'Riapri' : 'Chiudi il sondaggio') + '</button></div></div>';
+  }).join('');
+  return h;
+}
+function vFin() {
+  const fin = nz(ST && ST.fin), end = fin.at, sel = calcSel(), rem = remaining();
+  let h = '<div class="card"><h2>La decisione del gruppo</h2><p class="note">Scrivete che cosa decidete: quale investimento (o quale combinazione) e perché. Poi dite quanto, secondo voi, la decisione rispetta ciascun valore del kibbutz.</p>'
+    + '<label class="note" for="fd">Che cosa decide il gruppo?</label><textarea class="t" id="fd" maxlength="600" data-k="fin.d">' + esc(fin.d || '') + '</textarea>'
+    + '<label class="note" for="fm" style="margin-top:8px;display:block">Perché? Le ragioni della scelta</label><textarea class="t" id="fm" maxlength="600" data-k="fin.m">' + esc(fin.m || '') + '</textarea>';
+  h += '<p class="note" style="margin-top:8px">Proposte nella lista dei costi: ' + (sel.length ? sel.map(o => '<b>' + esc(o.id.charAt(0) === 'g' ? 'Gruppo' : RMAP[o.id].s) + '</b>').join(', ') + ' · ' + eur(sel.reduce((a, o) => a + (o.c || 0), 0)) : 'nessuna') + '</p></div>';
+  h += '<div class="card"><h2>Quanto rispetta i valori?</h2><p class="note">0 per niente · 1 poco · 2 abbastanza · 3 molto</p>' + VALORI.map((v, i) => '<div class="vrow"><span>' + esc(v.long) + '</span><span>' + [0, 1, 2, 3].map(n => '<button class="vbtn ' + (fin['v' + (i + 1)] === n ? 'on' : '') + '" data-act="val" data-id="' + (i + 1) + '" data-n="' + n + '">' + n + '</button>').join(' ') + '</span></div>').join('') + '</div>';
+  h += '<div class="card"><h2>' + (end ? 'Decisione registrata' : 'Registrare la decisione') + '</h2>' + (end ? '<p>La decisione è stata registrata al minuto <b>' + minOf(end) + '</b>' + (end <= t0() + CONFIG.dur * 60000 ? ', entro il tempo.' : ', oltre il tempo.') + '</p><div class="row"><button class="btn" data-act="endReopen">Riapri la decisione</button></div>'
+    : '<p class="note">Registrate quando il gruppo ha deciso: il minuto viene salvato per il debriefing. ' + (rem < 0 ? 'Il tempo è scaduto.' : 'Restano ' + mmss(rem) + '.') + '</p><div class="row"><button class="btn primary" data-act="endReg">Registriamo la decisione</button></div>') + '</div>';
+  return h;
+}
+function vOrg() {
+  const f = nz(ST && ST.fin);
+  const ta = (k, lab, hint) => '<div class="card"><label for="' + k + '"><b>' + lab + '</b></label><p class="note">' + hint + '</p><textarea class="t" id="' + k + '" maxlength="700" data-k="fin.' + k + '">' + esc(f[k] || '') + '</textarea></div>';
+  return '<p class="note" style="margin-top:12px">Scrivete qui, in qualunque momento, come state lavorando. Non è obbligatorio compilarlo prima della fine: serve a chi parlerà per il gruppo.</p>'
+    + ta('org', 'Come vi siete organizzati', 'Chi ha fatto che cosa, come avete preso la parola, come vi siete divisi i compiti.')
+    + ta('met', 'Quale metodo avete usato per decidere', 'Come siete arrivati alla scelta: votazione, discussione, criteri, altro.')
+    + ta('tem', 'Come avete gestito il tempo', 'Come avete diviso i ' + CONFIG.dur + ' minuti, che cosa è andato bene o male.')
+    + ta('din', 'Che cosa è successo nel gruppo (facoltativo)', 'Dinamiche, tensioni, momenti chiave, che cosa farete diversamente.');
+}
+function updTop() {
+  const tr = $('#tr'); let h = '';
+  if (V === 'teach') h = '<span class="chip on">Area docente</span>';
+  else if (G && V !== 'home') {
+    const m = myRole(); h = '<span class="chip">Gruppo ' + G + '</span>' + (m ? roleChip(m) : '') + (!ONLINE ? '<span class="chip no">connessione assente</span>' : '');
+    if (m) h += '<button class="btn small" data-act="myBrief">Il mio briefing</button>';
+    if (V === 'work' && !m) h += '<button class="btn small" data-act="toRole">Scegli il ruolo</button>';
+  }
+  if (tr.innerHTML !== h) tr.innerHTML = h;
+}
+function updNav() {
+  const nav = $('#nav'), inn = $('#navin'); let h = '';
+  if (V === 'ctx') h = '<button class="btn" data-act="toHome">Indietro</button><button class="btn primary" data-act="toRole">Ho letto: scelgo il ruolo</button>';
+  else if (V === 'role' && !t0()) h = '<button class="btn" data-act="toCtx">Rileggi il contesto</button><span></span>';
+  if (!h) { nav.classList.add('hide'); return; }
+  nav.classList.remove('hide'); if (inn.innerHTML !== h) inn.innerHTML = h;
+}
+function render() {
+  if (V === 'teach') { renderTeach(); return; }
+  if (G && ST && t0() && (V === 'ctx' || V === 'brief')) V = 'work';
+  let h = '';
+  if (V === 'home') h = vHome();
+  else if (!ST && V !== 'ctx' && V !== 'role') h = '<p>Caricamento…</p>';
+  else h = V === 'ctx' ? vCtx() : V === 'role' ? vRole() : V === 'brief' ? vBrief() : vWork();
+  patch($('#app'), h); updTop(); updNav();
+  const sel = $('#gSel'); if (sel && document.activeElement !== sel) sel.value = sel.dataset.v;
+}
+function go(v) { V = v; if (G) (LOCAL ? SSx : LSx).set(devKey(), {v}); render(); window.scrollTo(0, 0); }
+function newId() { return rid(5) + Date.now().toString(36).slice(-3); }
+
+/* ---------- azioni ---------- */
+async function act(a, el) {
+  const id = el && el.dataset ? el.dataset.id : '';
+  const me = myRole();
+  if (a === 'enter') {
+    const g = +$('#gSel').value; G = g; DR.g = g; LSx.set('kbLast|' + ED + '|g', g); loadPid(); ST = null; PEND = {}; INFL = {};
+    const r = await apiGet({action: 'kb_get', e: ED, g: G, v: 0}).catch(() => null);
+    if (r && r.ok && r.st) { ST = r.st; if (r.now) SKEW = r.now - Date.now(); }
+    const dv = (LOCAL ? SSx : LSx).get(devKey(), null);
+    if (ST && t0()) V = 'work'; else V = dv && ['ctx', 'role', 'brief'].indexOf(dv.v) >= 0 ? dv.v : 'ctx';
+    if (V === 'brief' && !myRole()) V = 'role';
+    go(V);
+  }
+  else if (a === 'toHome') { V = 'home'; render(); }
+  else if (a === 'toCtx') go('ctx');
+  else if (a === 'toRole') go('role');
+  else if (a === 'toBrief') go('brief');
+  else if (a === 'toWork') { V = 'work'; render(); window.scrollTo(0, 0); }
+  else if (a === 'claim') { await claim(id); if (myRole()) go(t0() ? 'work' : 'brief'); }
+  else if (a === 'release') { if (await ask('Lasciare il ruolo?', 'Un altro partecipante potrà prenderlo. Quello che hai scritto resta al ruolo.', 'Lascio', 'Resto')) { await claim(''); go('role'); } }
+  else if (a === 'ready') { const cur = !!getPath(ST, 'ready.' + me); queue('ready.' + me, cur ? null : 1); await flush(); render(); }
+  else if (a === 'start') {
+    const roles = nz(ST.roles), nr = Object.keys(roles).filter(r => !getPath(ST, 'ready.' + r));
+    const msg = nr.length ? 'Non tutti hanno finito di leggere (' + nr.map(r => RMAP[r].s).join(', ') + '). Aprite lo stesso?' : 'Parte il cronometro di ' + CONFIG.dur + ' minuti per tutto il gruppo.';
+    if (await ask('Apriamo la riunione?', msg, 'Apriamo', 'Aspettiamo')) { await flush(); await mark('start'); T = 'diario'; V = 'work'; render(); window.scrollTo(0, 0); }
+  }
+  else if (a === 'tab') { T = id; render(); }
+  else if (a === 'myBrief') { if (me) modal('<h2>' + esc(RMAP[me].n) + '</h2><p class="note">Il tuo briefing riservato.</p>' + paras(DATI.brief[me].testo, {noBullets: 1})); }
+  else if (a === 'logtag') { DR.logk = DR.logk === id ? '' : id; render(); }
+  else if (a === 'addlog') {
+    const t = (DR.logt || '').trim(); if (!t) return; if (!me) { toast('Scegli prima un ruolo.'); return; }
+    const o = {t: t.slice(0, 280), r: me, a: nowS()}; if (DR.logk) o.k = DR.logk;
+    queue('log.' + newId(), o); DR.logt = ''; DR.logk = ''; render();
+  }
+  else if (a === 'dellog') { queue('log.' + id, null); render(); }
+  else if (a === 'propPresent') {
+    const o = Object.assign({}, curProp(id)); if (!String(o.t).trim()) { toast('Scrivi il titolo della proposta.'); return; }
+    o.a = nowS(); o.r = me; queue('prop.' + id, o); await flush(); render(); toast('Proposta presentata al gruppo.');
+  }
+  else if (a === 'propAddGroup') { if (!me) { toast('Scegli prima un ruolo.'); return; } const k = 'g' + newId(); queue('prop.' + k, {t: 'Nuova proposta del gruppo', c: 0, e: 0, x: 0, m: 0, d: '', a: nowS(), r: me}); DR['edit_' + k] = 1; render(); }
+  else if (a === 'propEdit') { DR['edit_' + id] = 1; render(); }
+  else if (a === 'propDone') { DR['edit_' + id] = 0; render(); }
+  else if (a === 'propDel') { if (await ask('Eliminare la proposta?', 'La scheda sparisce per tutto il gruppo.', 'Elimina', 'Annulla')) { queue('prop.' + id, null); queue('calc.' + id, null); render(); } }
+  else if (a === 'calcToggle') { queue('calc.' + id, getPath(ST, 'calc.' + id) ? null : 1); render(); }
+  else if (a === 'wbcol') { DR.wbc = id; render(); }
+  else if (a === 'wbAdd') { const t = (DR.wbt || '').trim(); if (!t) return; queue('wb.' + newId(), {t: t.slice(0, 200), c: DR.wbc || 'y', r: me || '', o: nowS()}); DR.wbt = ''; render(); }
+  else if (a === 'wbDel') { queue('wb.' + id, null); render(); }
+  else if (a === 'pollOpt') { DR.pn = Math.min(6, (DR.pn || 3) + 1); render(); }
+  else if (a === 'pollCreate') {
+    const q = (DR.pq || '').trim(); const o = []; for (let i = 1; i <= (DR.pn || 3); i++) { const t = (DR['po' + i] || '').trim(); if (t) o.push(t); }
+    if (!q || o.length < 2) { toast('Servono la domanda e almeno due opzioni.'); return; }
+    const p = {q: q.slice(0, 160), r: me || '', o: nowS()}; ['a', 'b', 'c', 'd', 'e', 'f'].forEach((k, i) => { if (o[i]) p[k] = o[i].slice(0, 120); });
+    queue('poll.' + newId(), p); DR.pq = ''; for (let i = 1; i <= 6; i++) DR['po' + i] = ''; DR.pn = 3; render();
+  }
+  else if (a === 'vote') { if (!me) { toast('Scegli prima un ruolo.'); return; } queue('vote.' + id + '.' + me, +el.dataset.n); render(); }
+  else if (a === 'pollClose') { const p = nz(getPath(ST, 'poll.' + id)); queue('poll.' + id, Object.assign({}, p, {cl: p.cl ? 0 : 1})); render(); }
+  else if (a === 'val') { queue('fin.v' + id, +el.dataset.n); render(); }
+  else if (a === 'endReg') {
+    const f = nz(ST.fin); if (!String(f.d || '').trim()) { toast('Scrivete prima che cosa decide il gruppo.'); return; }
+    const sel = calcSel(), ecc = sel.reduce((x, o) => x + (o.e || 0), 0);
+    const msg = ecc > CONFIG.fondo ? 'Attenzione: la lista dei costi usa più delle eccedenze disponibili. Registrate lo stesso?' : 'Il minuto viene salvato per il debriefing.';
+    if (await ask('Registrare la decisione?', msg, 'Registriamo', 'Torniamo a lavorare')) { queue('fin.p', sel.map(o => o.id).join(',')); await flush(); await mark('end', 1); render(); }
+  }
+  else if (a === 'endReopen') { await mark('end', 0); render(); }
+  else if (a === 'teach') { V = 'teach'; TEACH.rows = null; render(); window.scrollTo(0, 0); }
+  else teachAct(a, el);
+}
+
+/* ---------- area docente ---------- */
+function minutes(ms) { return ms > 0 ? (ms / 60000).toFixed(1).replace('.', ',') + ' min' : '—'; }
+function groupInfo(row) {
+  const st = nz(row.st), roles = nz(st.roles), log = vals(st.log).sort((a, b) => (a.a || 0) - (b.a || 0)), props = nz(st.prop), fin = nz(st.fin), base = st.t0 || 0;
+  const pres = Object.keys(props).filter(k => nz(props[k]).a).sort((a, b) => props[a].a - props[b].a);
+  const nLog = {}; Object.keys(roles).forEach(r => { nLog[r] = 0; }); log.forEach(x => { if (x.r) nLog[x.r] = (nLog[x.r] || 0) + 1; });
+  const polls = vals(st.poll), calc = Object.keys(nz(st.calc)).filter(k => st.calc[k]);
+  const chosen = String(fin.p || '').split(',').filter(Boolean);
+  const vv = [1, 2, 3, 4, 5].map(i => typeof fin['v' + i] === 'number' ? fin['v' + i] : null);
+  const tDec = fin.at && base ? fin.at - base : 0;
+  const metLog = log.find(x => x.k === 'met');
+  return {e: row.e, g: row.g, st, roles, nRoles: Object.keys(roles).length, log, nLog, props, pres, polls, calc, fin, chosen, vv, base, tDec, started: !!base, inTime: fin.at && base ? fin.at <= base + CONFIG.dur * 60000 : false, metLog, firstLog: log[0]};
+}
+async function loadTeach() {
+  const r = await apiGet({action: 'kb_stats', key: TEACH.key}); if (!r || !r.ok) return false;
+  TEACH.rows = (r.rows || []).filter(x => x.st); if (!TEACH.ed || !TEACH.rows.some(x => x.e === TEACH.ed) && TEACH.ed !== '*') { const eds = Array.from(new Set(TEACH.rows.map(x => x.e))); TEACH.ed = eds.indexOf(ED) >= 0 ? ED : (eds[0] || ED); }
+  return true;
+}
+function tGroups() { return (TEACH.rows || []).filter(r => TEACH.ed === '*' || r.e === TEACH.ed).map(groupInfo).sort((a, b) => a.e < b.e ? -1 : a.e > b.e ? 1 : a.g - b.g); }
+function bar(label, n, tot, cls) { const p = tot ? Math.round(100 * n / tot) : 0; return '<div class="hbar' + (cls ? ' ' + cls : '') + '"><span class="n">' + esc(label) + '</span><span class="t"><i style="width:' + p + '%"></i></span><span class="v">' + n + ' (' + p + '%)</span></div>'; }
+function pname(k) { return k.charAt(0) === 'g' ? 'Proposta del gruppo' : RMAP[k] ? RMAP[k].s : k; }
+function renderTeach() {
+  let h = '';
+  if (!TEACH.rows) {
+    h = '<p class="eyebrow">Solo per il docente</p><h1>Area docente</h1><div class="card"><div class="row" style="margin-top:0"><label for="tk">Chiave docente</label><input class="t" id="tk" type="password" inputmode="numeric" autocomplete="off" data-draft="tk" data-enter="tlogin" value="' + esc(DR.tk || '') + '" style="max-width:200px"><button class="btn primary" data-act="tlogin">Entra</button></div>' + (TEACH.err ? '<p class="note" style="color:var(--red)">' + esc(TEACH.err) + '</p>' : '') + '</div><div class="row"><button class="btn small" data-act="toHome">Indietro</button></div>';
+    patch($('#app'), h); updTop(); updNav(); return;
+  }
+  const eds = Array.from(new Set(TEACH.rows.map(x => x.e))).sort(); if (eds.indexOf(ED) < 0) eds.unshift(ED);
+  const tabs = [['quadro', 'Quadro'], ['gruppi', 'Gruppi'], ['osserva', 'Osservazione e debriefing'], ['valori', 'Lettura sui valori']];
+  h = '<p class="eyebrow">Area docente · il kibbutz del Negev</p><h1>Il lavoro dei gruppi</h1><div class="tabsx noprint">' + eds.map(e => '<button class="chip ' + (TEACH.ed === e ? 'on' : '') + '" data-act="ted" data-id="' + esc(e) + '">' + esc(e) + '</button>').join('') + '<button class="chip ' + (TEACH.ed === '*' ? 'on' : '') + '" data-act="ted" data-id="*">Tutte le edizioni</button></div>'
+    + '<div class="tabsx noprint">' + tabs.map(t => '<button class="btn small ' + (TEACH.tab === t[0] ? 'primary' : '') + '" data-act="ttab" data-id="' + t[0] + '">' + t[1] + '</button>').join('') + '</div>'
+    + '<div class="row noprint"><label><input type="checkbox" data-act="tauto" ' + (TEACH.auto ? 'checked' : '') + '> Aggiornamento automatico (10 secondi)</label><button class="btn small" data-act="tref">Aggiorna ora</button><button class="btn small" onclick="window.print()">Stampa / PDF</button><button class="btn small" data-act="tcsv">Scarica CSV</button><button class="btn small" data-act="toHome">Esci</button></div>';
+  h += TEACH.tab === 'quadro' ? tQuadro() : TEACH.tab === 'gruppi' ? tGruppi() : TEACH.tab === 'osserva' ? tOsserva() : tValori();
+  patch($('#app'), h); updTop(); updNav();
+}
+function tQuadro() {
+  const gs = tGroups(); if (!gs.length) return '<div class="card"><p>Nessun gruppo ha ancora lavorato in questa edizione.</p></div>';
+  const dec = gs.filter(g => g.fin.at), pers = gs.reduce((a, g) => a + g.nRoles, 0), voci = gs.reduce((a, g) => a + g.log.length, 0);
+  const avg = dec.length ? dec.reduce((a, g) => a + g.tDec, 0) / dec.length : 0;
+  let h = '<div class="grid"><div class="kpi"><b>' + gs.length + '</b><span>' + (gs.length === 1 ? 'gruppo' : 'gruppi') + '</span></div><div class="kpi"><b>' + pers + '</b><span>persone con un ruolo</span></div><div class="kpi"><b>' + dec.length + ' / ' + gs.length + '</b><span>decisioni registrate</span></div><div class="kpi"><b>' + minutes(avg) + '</b><span>tempo medio alla decisione</span></div><div class="kpi"><b>' + voci + '</b><span>voci nei diari</span></div></div>';
+  h += '<div class="card"><h2>Dove sono i gruppi</h2><table class="tbl"><tr><th>Gruppo</th><th>Persone</th><th>Tempo</th><th>Voci diario</th><th>Proposte presentate</th><th>Sondaggi</th><th>Decisione</th><th>Valori (media)</th></tr>' + gs.map(g => {
+    const el = g.started ? Math.round((Date.now() - g.base) / 60000) : 0, vs = g.vv.filter(x => x !== null), vm = vs.length ? (vs.reduce((a, b) => a + b, 0) / vs.length).toFixed(1).replace('.', ',') : '—';
+    return '<tr><td>' + (TEACH.ed === '*' ? esc(g.e) + ' · ' : '') + g.g + '</td><td>' + g.nRoles + '</td><td>' + (g.started ? (g.fin.at ? 'chiuso' : (el > CONFIG.dur ? 'scaduto' : 'min ' + el + ' di ' + CONFIG.dur)) : 'non iniziata') + '</td><td>' + g.log.length + '</td><td>' + g.pres.length + ' di ' + g.nRoles + '</td><td>' + g.polls.length + '</td><td>' + (g.fin.at ? 'min ' + Math.round(g.tDec / 60000) + (g.inTime ? '' : ' (oltre)') : '—') + '</td><td>' + vm + '</td></tr>';
+  }).join('') + '</table></div>';
+  const withDec = dec.filter(g => g.chosen.length);
+  if (withDec.length) {
+    const cnt = {}; withDec.forEach(g => g.chosen.forEach(k => { const key = k.charAt(0) === 'g' ? 'g' : k; cnt[key] = (cnt[key] || 0) + 1; }));
+    h += '<div class="card"><h2>Che cosa hanno scelto i gruppi</h2><p class="note">Quanti gruppi hanno inserito ciascuna proposta nella lista finale (' + withDec.length + ' gruppi con decisione).</p>' + ROLES.filter(r => cnt[r.id]).sort((a, b) => cnt[b.id] - cnt[a.id]).map(r => bar(DATI.brief[r.id].nome, cnt[r.id], withDec.length)).join('') + (cnt.g ? bar('Proposte nuove del gruppo', cnt.g, withDec.length) : '') + '</div>';
+  }
+  return h;
+}
+function tGruppi() {
+  const gs = tGroups(); if (!gs.length) return '<div class="card"><p>Nessun gruppo ha ancora lavorato in questa edizione.</p></div>';
+  return gs.map(g => {
+    const key = g.e + '|' + g.g, ev = [];
+    if (g.base) ev.push([g.base, 'Si apre la riunione']);
+    if (g.firstLog) ev.push([g.firstLog.a, 'Prima voce nel diario (' + esc(pname(g.firstLog.r)) + ')']);
+    if (g.metLog) ev.push([g.metLog.a, 'Prima voce etichettata «Metodo» (' + esc(pname(g.metLog.r)) + ')']);
+    g.pres.forEach(k => ev.push([g.props[k].a, 'Presenta la proposta: ' + esc(pname(k))]));
+    g.polls.forEach(p => { if (p.o) ev.push([p.o, 'Sondaggio: ' + esc(p.q)]); });
+    if (g.fin.at) ev.push([g.fin.at, 'Decisione registrata']);
+    ev.sort((a, b) => a[0] - b[0]);
+    const mx = Math.max(1, ...Object.values(g.nLog));
+    let h = '<div class="gc"><h3>Gruppo ' + g.g + (TEACH.ed === '*' ? ' <span class="note">' + esc(g.e) + '</span>' : '') + ' <span class="chip ' + (g.fin.at ? 'ok' : '') + '">' + (g.fin.at ? 'Ha deciso' : g.started ? 'In corso' : 'Non iniziata') + '</span> <span class="chip">' + g.nRoles + ' persone</span></h3>';
+    h += '<h4>Partecipazione al diario (voci per ruolo)</h4>' + Object.keys(g.roles).sort((a, b) => (g.nLog[b] || 0) - (g.nLog[a] || 0)).map(r => '<div class="hbar"><span class="n" style="width:140px">' + esc(RMAP[r] ? RMAP[r].s : r) + '</span><span class="t"><i style="width:' + Math.round(100 * (g.nLog[r] || 0) / mx) + '%"></i></span><span class="v">' + (g.nLog[r] || 0) + '</span></div>').join('');
+    if (ev.length) h += '<h4 style="margin-top:10px">Linea del tempo</h4><div class="tl">' + ev.map(e => '<p><b>min ' + minOf(e[0], g.base) + '</b> · ' + e[1] + '</p>').join('') + '</div>';
+    if (g.fin.d || g.fin.m) {
+      h += '<h4>La decisione</h4><div class="paper"><p><b>' + esc(g.fin.d || '—') + '</b></p>' + (g.fin.m ? '<p>' + esc(g.fin.m) + '</p>' : '') + (g.chosen.length ? '<p class="note">Proposte nella lista: ' + g.chosen.map(k => esc(pname(k))).join(', ') + '</p>' : '')
+        + '<p class="note">Valori (0-3): ' + VALORI.map((v, i) => esc(v.n) + ' <b>' + (g.vv[i] === null ? '—' : g.vv[i]) + '</b>').join(' · ') + '</p></div>';
+    }
+    ['org', 'met', 'tem', 'din'].forEach((k, i) => { if (g.fin[k]) h += '<details class="acc"><summary>' + ['Come si sono organizzati', 'Il metodo usato', 'La gestione del tempo', 'Le dinamiche osservate'][i] + '</summary><p>' + esc(g.fin[k]) + '</p></details>'; });
+    if (g.log.length) h += '<details class="acc"><summary>Diario completo (' + g.log.length + ' voci)</summary>' + g.log.map(x => '<div class="le"><span class="tm">min ' + minOf(x.a, g.base) + '</span><div>' + roleChip(x.r) + (x.k && TAGS[x.k] ? '<span class="tg">' + TAGS[x.k] + '</span>' : '') + '<p>' + esc(x.t) + '</p></div><span></span></div>').join('') + '</details>';
+    if (g.pres.length) h += '<details class="acc"><summary>Proposte presentate (' + g.pres.length + ')</summary>' + g.pres.map(k => '<p><b>' + esc(pname(k)) + '</b> · min ' + minOf(g.props[k].a, g.base) + ' · ' + esc(g.props[k].t) + ' <span class="note">(' + eur(g.props[k].c) + '; eccedenze ' + eur(g.props[k].e) + ')</span></p>').join('') + '</details>';
+    g.polls.forEach(p => { const os = ['a', 'b', 'c', 'd', 'e', 'f'].filter(x => p[x]), vs = nz(nz(g.st.vote)[p.id]); h += '<details class="acc"><summary>Sondaggio: ' + esc(p.q) + '</summary>' + os.map((x, i) => '<p>' + esc(p[x]) + ': <b>' + Object.keys(vs).filter(r => vs[r] === i).length + '</b></p>').join('') + '</details>'; });
+    const wb = vals(g.st.wb); if (wb.length) h += '<details class="acc"><summary>Lavagna (' + wb.length + ' note)</summary>' + wb.map(n => '<p>' + roleChip(n.r) + ' ' + esc(n.t) + '</p>').join('') + '</details>';
+    h += '<div class="row noprint">' + (g.fin.d ? '<button class="btn small" data-act="tproj" data-id="' + esc(key) + '">Proietta la decisione</button>' : '') + (g.log.length ? '<button class="btn small" data-act="tprojlog" data-id="' + esc(key) + '">Proietta il diario</button>' : '') + '</div></div>';
+    return h;
+  }).join('');
+}
+const OBS = [['prima', 'Chi ha parlato per primo e che cosa ha proposto'], ['leva', 'Chi ha influenzato il gruppo e con quale leva'], ['tempo', 'Gestione del tempo: quando è stato deciso il metodo, quanto è durata la fase delle proposte'], ['metodo', 'È nato un metodo comune? Quale?'], ['bias', 'Bias osservati']];
+function tOsserva() {
+  const gs = tGroups(), cur = TEACH.grp && gs.some(g => g.e + '|' + g.g === TEACH.grp) ? TEACH.grp : (gs[0] ? gs[0].e + '|' + gs[0].g : '');
+  let h = '<div class="card"><h2>Griglia di osservazione</h2><p class="note">I tuoi appunti restano su questo dispositivo, non vengono salvati sul foglio. Scegli il gruppo e scrivi mentre osservi.</p><div class="tabsx noprint">' + gs.map(g => { const k = g.e + '|' + g.g; return '<button class="chip ' + (cur === k ? 'on' : '') + '" data-act="tgrp" data-id="' + esc(k) + '">Gruppo ' + g.g + '</button>'; }).join('') + '</div>';
+  if (cur) h += OBS.map(o => '<label class="note" style="display:block;margin-top:10px">' + esc(o[1]) + '</label><textarea class="t" data-obs="' + esc(cur + '|' + o[0]) + '">' + esc(LSx.get('kbObs|' + cur + '|' + o[0], '')) + '</textarea>').join('');
+  else h += '<p>Nessun gruppo ancora.</p>';
+  h += '</div><div class="card"><h2>Domande per il debriefing</h2><ul>'
+    + '<li>Chi ha deciso come organizzarsi? Se n\'è parlato prima di partire, o si è partiti subito con le proposte?</li>'
+    + '<li>Come si è presa la parola? Ha parlato per primo chi aveva l\'idea migliore o chi era più rapido?</li>'
+    + '<li>Quanto tempo è andato in proposte e quanto nella decisione? Che cosa avreste fatto diversamente?</li>'
+    + '<li>Il gruppo ha tenuto davvero conto dei cinque valori, o sono rimasti sullo sfondo? Che cosa ne dice l\'autovalutazione, confrontata con le scelte?</li>'
+    + '<li>Quali bias sono comparsi: ancoraggio sulla prima proposta, conformismo, autorità del rabbino o del capo del governo, costi sommersi, effetto alone?</li>'
+    + '<li>Che cosa è successo a chi non ha parlato? Che cosa si è perso?</li></ul></div>'
+    + '<div class="card"><h2>Poi: gli strumenti</h2><p>Solo dopo il debriefing introduci Fishbein: i cinque valori sono già i criteri e le proposte presentate sono le alternative. Si può rifare la scelta con pesi e voti e confrontarla con quella presa in gruppo. Il SWOT arriva dopo.</p></div>';
+  return h;
+}
+function tValori() {
+  const gs = tGroups().filter(g => g.fin.d);
+  let h = '<div class="card"><h2>Lettura indicativa dei 13 progetti sui 5 valori</h2><p class="note"><b>Bozza da validare.</b> È una lettura mia dei briefing, da 0 a 3: serve a cominciare la discussione e va corretta da te. Non è mai mostrata ai partecipanti.</p>'
+    + '<table class="tbl hm"><tr><th>Proposta</th>' + VALORI.map(v => '<th>' + esc(v.n) + '</th>').join('') + '<th>Totale</th><th>Eccedenze</th></tr>' + ROLES.map(r => {
+      const m = VM[r.id], tot = m.reduce((a, b) => a + b, 0);
+      return '<tr><td>' + esc(DATI.brief[r.id].nome) + '</td>' + m.map(x => '<td class="c' + x + '">' + x + '</td>').join('') + '<td><b>' + tot + '</b></td><td>' + eur(PROP0[r.id].e) + '</td></tr>';
+    }).join('') + '</table><p class="note">Il caso dice che conta più il processo del risultato: una proposta con un totale alto non è «la risposta giusta». Lo scopo è vedere se il gruppo ha tenuto conto dei valori e come ha ragionato.</p></div>';
+  if (gs.length) h += '<div class="card"><h2>Decisioni dei gruppi e autovalutazione</h2><table class="tbl"><tr><th>Gruppo</th><th>Proposte nella lista</th>' + VALORI.map(v => '<th>' + esc(v.n) + '<br><span class="note">gruppo · lettura</span></th>').join('') + '</tr>' + gs.map(g => {
+    const roles = g.chosen.filter(k => VM[k]), cells = VALORI.map((v, i) => { const a = roles.length ? (roles.reduce((s, k) => s + VM[k][i], 0) / roles.length).toFixed(1).replace('.', ',') : '—'; return '<td>' + (g.vv[i] === null ? '—' : g.vv[i]) + ' · ' + a + '</td>'; }).join('');
+    return '<tr><td>' + g.g + '</td><td>' + (g.chosen.map(k => esc(pname(k))).join(', ') || '—') + '</td>' + cells + '</tr>';
+  }).join('') + '</table><p class="note">La lettura è la media delle proposte nella lista finale (le proposte nuove del gruppo non sono incluse).</p></div>';
+  return h;
+}
+function projGroup(key, mode) {
+  const [e, g] = key.split('|'); const row = (TEACH.rows || []).find(r => r.e === e && String(r.g) === g); if (!row) return;
+  const gi = groupInfo(row); const p = $('#proj');
+  if (mode === 'log') p.innerHTML = '<div class="row noprint" style="justify-content:flex-end"><button class="btn" data-act="tpclose">Chiudi (Esc)</button></div><h1>Gruppo ' + gi.g + ': il diario di bordo</h1>' + gi.log.map(x => '<div class="le" style="font-size:20px"><span class="tm">min ' + minOf(x.a, gi.base) + '</span><div>' + roleChip(x.r) + (x.k && TAGS[x.k] ? '<span class="tg">' + TAGS[x.k] + '</span>' : '') + '<p>' + esc(x.t) + '</p></div><span></span></div>').join('');
+  else p.innerHTML = '<div class="row noprint" style="justify-content:flex-end"><button class="btn" data-act="tpclose">Chiudi (Esc)</button></div><h1>Gruppo ' + gi.g + ': la decisione</h1><div class="pc"><div class="num">✓</div><div><b>' + esc(gi.fin.d || '') + '</b><span>' + esc(gi.fin.m || '') + '</span></div></div>' + (gi.chosen.length ? '<p style="font-size:20px">Proposte nella lista: ' + gi.chosen.map(k => esc(pname(k))).join(', ') + '</p>' : '') + '<p style="font-size:20px">' + VALORI.map((v, i) => esc(v.n) + ' <b>' + (gi.vv[i] === null ? '—' : gi.vv[i]) + '</b>').join(' · ') + '</p>';
+  p.classList.remove('hide');
+}
+function csvCell(s) { return '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"'; }
+function downloadCsv() {
+  const rows = [['edizione', 'gruppo', 'tipo', 'minuto', 'ruolo', 'etichetta', 'testo']];
+  tGroups().forEach(g => {
+    g.log.forEach(x => rows.push([g.e, g.g, 'diario', minOf(x.a, g.base), RMAP[x.r] ? RMAP[x.r].s : x.r, TAGS[x.k] || '', x.t]));
+    g.pres.forEach(k => rows.push([g.e, g.g, 'proposta', minOf(g.props[k].a, g.base), pname(k), '', g.props[k].t + ' | costo ' + g.props[k].c + ' | eccedenze ' + g.props[k].e]));
+    if (g.fin.d) rows.push([g.e, g.g, 'decisione', g.tDec ? Math.round(g.tDec / 60000) : '', '', '', g.fin.d + ' | ' + (g.fin.m || '') + ' | valori ' + g.vv.map(x => x === null ? '-' : x).join('/')]);
+    ['org', 'met', 'tem', 'din'].forEach(k => { if (g.fin[k]) rows.push([g.e, g.g, 'organizzazione-' + k, '', '', '', g.fin[k]]); });
+  });
+  const blob = new Blob(['﻿' + rows.map(r => r.map(csvCell).join(';')).join('\r\n')], {type: 'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Kibbutz_' + (TEACH.ed === '*' ? 'tutte_le_edizioni' : TEACH.ed) + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+async function teachAct(a, el) {
+  const id = el && el.dataset ? el.dataset.id : '';
+  if (a === 'tlogin') { TEACH.key = (DR.tk || '').trim(); TEACH.err = ''; let ok = false; try { ok = await loadTeach(); } catch (e) { ok = false; } if (!ok) { TEACH.rows = null; TEACH.err = 'Chiave non valida o servizio non raggiungibile.'; } renderTeach(); }
+  else if (a === 'ted') { TEACH.ed = id; renderTeach(); }
+  else if (a === 'ttab') { TEACH.tab = id; renderTeach(); }
+  else if (a === 'tgrp') { TEACH.grp = id; renderTeach(); }
+  else if (a === 'tref') { try { await loadTeach(); } catch (e) { toast('Aggiornamento non riuscito'); } renderTeach(); }
+  else if (a === 'tauto') { TEACH.auto = el.checked; }
+  else if (a === 'tcsv') downloadCsv();
+  else if (a === 'tproj') projGroup(id, 'dec');
+  else if (a === 'tprojlog') projGroup(id, 'log');
+  else if (a === 'tpclose') $('#proj').classList.add('hide');
+}
+
+/* ---------- eventi ---------- */
+document.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'INPUT') return; e.preventDefault(); act(b.dataset.act, b); });
+document.addEventListener('change', e => { const t = e.target; if (t.dataset && t.dataset.act === 'tauto') teachAct('tauto', t); if (t.dataset && t.dataset.act === 'calcToggle' && t.type === 'checkbox') act('calcToggle', t); if (t.id === 'gSel') { DR.g = +t.value; t.dataset.v = t.value; } });
+document.addEventListener('input', e => {
+  const t = e.target; if (!t.dataset) return;
+  if (t.dataset.obs) { LSx.set('kbObs|' + t.dataset.obs, t.value); return; }
+  if (t.dataset.prop) { const key = t.dataset.prop, f = t.dataset.f; let v = t.value; if (t.dataset.num) v = num(v, t.dataset.num); queue('prop.' + key, Object.assign({}, curProp2(key), {[f]: v})); }
+  else if (t.dataset.k) { const k = t.dataset.k, f = t.dataset.f; let v = t.value; if (f) v = Object.assign({}, nz(getPath(ST, k)), {[f]: v}); queue(k, v); }
+  else if (t.dataset.draft) DR[t.dataset.draft] = t.value;
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') { const p = $('#proj'); if (p && !p.classList.contains('hide')) p.classList.add('hide'); }
+  const t = e.target; if (e.key === 'Enter' && t.dataset && t.dataset.enter && t.tagName === 'INPUT') { e.preventDefault(); act(t.dataset.enter, t); }
+});
+window.addEventListener('storage', ev => { if (ev.key && ev.key.indexOf('kbL|') === 0) { poll(); } });
+setInterval(() => { if (V === 'work' || V === 'brief' || V === 'role') poll(); }, CONFIG.poll);
+setInterval(() => {
+  if (V !== 'work' || !ST) return; const bar = $('#clkbar'); if (!bar) return;
+  const rem = remaining(), end = nz(ST.fin).at; let cls = 'clockbar', big, n = '';
+  if (end) { cls += ' done'; big = 'Decisione registrata al minuto ' + minOf(end); }
+  else if (rem < 0) { cls += ' late'; big = '−' + mmss(-rem); n = 'Tempo scaduto'; }
+  else { if (rem < 300000) cls += ' late'; else if (rem < 600000) cls += ' warn2'; big = mmss(rem); n = 'rimasti'; }
+  if (bar.className !== cls) bar.className = cls; const c = $('#clk'); if (c && c.textContent !== big) c.textContent = big; const cn = $('#clkn'); if (cn && cn.textContent !== n) cn.textContent = n;
+}, 1000);
+setInterval(async () => { if (V === 'teach' && TEACH.rows && TEACH.auto) { try { await loadTeach(); renderTeach(); } catch (e) {} } }, 10000);
+window.addEventListener('beforeunload', () => { if (Object.keys(PEND).length) flush(); });
+render();
+</script>
+</body>
+</html>
