@@ -1,0 +1,545 @@
+// Corso Decision Making Enel — backend su Google Sheet (Quiz Factfulness + I cinque amici + Le trappole decisionali + Test per modulo e lesson learned + Caso Mobil Class)
+// I dati più vecchi di 60 giorni si cancellano da soli (vedi GIORNI_CONSERVAZIONE).
+// Incolla in Estensioni > Apps Script, poi Distribuisci > Gestisci distribuzioni > matita > Nuova versione.
+var CHIAVE_DOCENTE = '2634';
+var FOGLIO = 'Risposte';      // quiz Factfulness
+var FOGLIO_AMICI = 'Amici';   // esercizio I cinque amici
+var FOGLIO_TRAP = 'Trappole'; // esercitazione Le trappole decisionali
+var HEAD_TRAP = ['Data/ora', 'Edizione', 'ID anonimo', 'Trappola principale', 'Trappola seconda', 'Sicurezza (1-5)', 'Decisione', 'Antidoto scelto', 'Prossima volta'];
+var FOGLIO_DMTEST = 'Test moduli';     // test per modulo: una riga per risposta
+var FOGLIO_DMLESSON = 'Lesson learned'; // lesson learned: una riga per (edizione + partecipante + modulo)
+var HEAD_DMTEST = ['data', 'edizione', 'partecipante', 'test', 'tentativo', 'domanda', 'giusta', 'frazione', 'risposta'];
+var HEAD_DMLESSON = ['data', 'edizione', 'partecipante', 'modulo', 'nome', 'lesson learned', 'versione'];
+var N = 13;
+var HEAD_AMICI = ['Data/ora', 'Edizione', 'Gruppo', 'Metodo', 'Stato', 'T fase 1 (s)', 'Risolto fase 1', 'Tentativi fase 1', 'T fase 2 (s)', 'Risolto fase 2', 'Tentativi fase 2', 'Tentativi (dettaglio)', 'Matrice', 'Albero', 'Esclusioni', 'Appunti'];
+
+function sheet_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(FOGLIO);
+  if (!sh) {
+    sh = ss.insertSheet(FOGLIO);
+    var h = ['Data/ora', 'Edizione', 'ID anonimo', 'Punteggio'];
+    for (var i = 1; i <= N; i++) h.push('D' + i);
+    sh.appendRow(h);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+function sheetAmici_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(FOGLIO_AMICI);
+  if (!sh) { sh = ss.insertSheet(FOGLIO_AMICI); sh.appendRow(HEAD_AMICI); sh.setFrozenRows(1); }
+  if (sh.getLastColumn() < HEAD_AMICI.length) sh.getRange(1, 1, 1, HEAD_AMICI.length).setValues([HEAD_AMICI]);
+  return sh;
+}
+function sheetTrap_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(FOGLIO_TRAP);
+  if (!sh) { sh = ss.insertSheet(FOGLIO_TRAP); sh.appendRow(HEAD_TRAP); sh.setFrozenRows(1); }
+  return sh;
+}
+function json_(o) {
+  return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
+}
+function js_(v) {
+  var s = (v === undefined || v === null) ? '' : (typeof v === 'string' ? v : JSON.stringify(v));
+  return s.length > 45000 ? s.substring(0, 45000) : s;
+}
+function num_(x) { x = Number(x); return isFinite(x) ? x : 0; }
+
+// ---- Il kibbutz del Negev (diario di bordo) ----
+// Una riga per gruppo (edizione + numero): lo stato in comune in formato JSON.
+// I partecipanti lo leggono con kb_get (senza chiave) e lo modificano con kb_claim, kb_mark, kb_patch.
+// Il docente legge tutto con kb_stats (chiave docente).
+var FOGLIO_KB = 'Kibbutz';
+var HEAD_KB = ['edizione', 'gruppo', 'versione', 'aggiornato', 'stato'];
+var KB_TOP = ['log', 'prop', 'wb', 'poll', 'vote', 'fin', 'calc', 'ready'];
+
+function sheetKb_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(FOGLIO_KB);
+  if (!sh) { sh = ss.insertSheet(FOGLIO_KB); sh.appendRow(HEAD_KB); sh.setFrozenRows(1); sh.setColumnWidth(5, 300); }
+  return sh;
+}
+function kbKey_(ed, g) { return 'kb|' + ed + '|' + g; }
+function kbRow_(sh, ed, g) {
+  var n = sh.getLastRow(); if (n < 2) return 0;
+  var v = sh.getRange(2, 1, n - 1, 2).getValues();
+  for (var i = 0; i < v.length; i++) if (String(v[i][0]) === ed && Number(v[i][1]) === g) return i + 2;
+  return 0;
+}
+function kbLoad_(ed, g) {
+  var cache = CacheService.getScriptCache();
+  var c = cache.get(kbKey_(ed, g));
+  if (c) { try { return JSON.parse(c); } catch (e) {} }
+  var sh = sheetKb_(); var r = kbRow_(sh, ed, g);
+  if (!r) return null;
+  try { var st = JSON.parse(String(sh.getRange(r, 5).getValue())); cache.put(kbKey_(ed, g), JSON.stringify(st), 21600); return st; } catch (e) { return null; }
+}
+function kbSave_(ed, g, st) {
+  st.v = (st.v || 0) + 1;
+  var s = JSON.stringify(st);
+  if (s.length > 48000) return false;
+  var sh = sheetKb_(); var r = kbRow_(sh, ed, g);
+  var riga = [ed, g, st.v, new Date(), s];
+  if (r) sh.getRange(r, 1, 1, 5).setValues([riga]); else sh.appendRow(riga);
+  try { CacheService.getScriptCache().put(kbKey_(ed, g), s, 21600); } catch (e) {}
+  return true;
+}
+function kbSet_(st, k, v) {
+  var parts = String(k).split('.');
+  if (parts.length < 2 || parts.length > 3 || KB_TOP.indexOf(parts[0]) < 0) return;
+  for (var i = 0; i < parts.length; i++) if (!/^[A-Za-z0-9_-]{1,40}$/.test(parts[i])) return;
+  var o = st;
+  for (var j = 0; j < parts.length - 1; j++) {
+    if (typeof o[parts[j]] !== 'object' || o[parts[j]] === null) { if (v === null) return; o[parts[j]] = {}; }
+    o = o[parts[j]];
+  }
+  var last = parts[parts.length - 1];
+  if (v === null) delete o[last]; else o[last] = mcVal_(v);
+}
+function kbOp_(d) {
+  var ed = edCode_(d.e), g = Math.round(num_(d.g));
+  if (!ed || g < 1 || g > 30) return json_({ ok: false });
+  var pid = String(d.pid || '').replace(/[^A-Za-z0-9]/g, '').substring(0, 24);
+  if (!pid) return json_({ ok: false });
+  var st = kbLoad_(ed, g) || { v: 0, t0: 0, roles: {} };
+  if (!st.roles) st.roles = {};
+  var res = { ok: true };
+  if (d.action === 'kb_claim') {
+    var role = String(d.role || '');
+    if (role && !/^([1-9]|1[0-3])$/.test(role)) return json_({ ok: false });
+    Object.keys(st.roles).forEach(function (r) {
+      if (st.roles[r].pid === pid && r !== role) { delete st.roles[r]; if (st.ready) delete st.ready[r]; }
+    });
+    if (role) {
+      var cur = st.roles[role];
+      if (cur && cur.pid !== pid) res.taken = true; else st.roles[role] = { pid: pid, t: Date.now() };
+    }
+  } else if (d.action === 'kb_mark') {
+    // start: parte il cronometro (una sola volta). end: decisione registrata (si può riaprire con on = 0)
+    if (d.name === 'start') { if (!st.t0) st.t0 = Date.now(); }
+    else if (d.name === 'end') {
+      if (!st.fin) st.fin = {};
+      if (num_(d.on)) { if (!st.fin.at) st.fin.at = Date.now(); } else { delete st.fin.at; }
+    } else return json_({ ok: false });
+  } else if (d.action === 'kb_patch') {
+    var p = (d.p || []).slice(0, 40);
+    for (var i = 0; i < p.length; i++) {
+      if (!p[i] || typeof p[i].k !== 'string') continue;
+      if (p[i].k === 'fin.at') continue;   // l'ora della decisione la scrive solo il server con kb_mark
+      kbSet_(st, p[i].k, p[i].v === null ? null : p[i].v);
+    }
+  } else {
+    return json_({ ok: false });
+  }
+  if (!kbSave_(ed, g, st)) return json_({ ok: false, grande: true });
+  res.st = st; res.now = Date.now();
+  return json_(res);
+}
+function kbGet_(p) {
+  var ed = edCode_(p.e), g = Math.round(num_(p.g));
+  if (!ed || g < 1 || g > 30) return json_({ ok: false });
+  var st = kbLoad_(ed, g);
+  if (!st) return json_({ ok: true, now: Date.now(), st: null });
+  if (Number(p.v) === st.v) return json_({ ok: true, now: Date.now(), same: true });
+  return json_({ ok: true, now: Date.now(), st: st });
+}
+function kbStats_() {
+  var sh = sheetKb_(); var n = sh.getLastRow(); var rows = [];
+  if (n >= 2) {
+    var v = sh.getRange(2, 1, n - 1, 5).getValues();
+    for (var i = 0; i < v.length; i++) {
+      var st = null; try { st = JSON.parse(String(v[i][4])); } catch (e) {}
+      if (st) rows.push({ e: String(v[i][0]), g: Number(v[i][1]), u: tsOut_(v[i][3]), st: st });
+    }
+  }
+  return json_({ ok: true, rows: rows });
+}
+
+// ---- Pulizia automatica dei dati vecchi ----
+// Ogni giorno, alla prima scrittura, si cancellano le righe più vecchie di GIORNI_CONSERVAZIONE giorni
+// da tutte le schede. Un gruppo ancora attivo non perde nulla: nel Mobil Class conta l'ultimo aggiornamento.
+// Per cambiare il periodo basta modificare il numero qui sotto e fare Nuova versione della distribuzione.
+var GIORNI_CONSERVAZIONE = 60;
+// scheda, colonna della data (1 = prima colonna)
+var PULIZIA_SCHEDE = [['Risposte', 1], ['Amici', 1], ['Trappole', 1], ['Test moduli', 1], ['Lesson learned', 1], ['Mobil Class', 4], ['Kibbutz', 4]];
+
+function puliziaSeServe_() {
+  try {
+    var oggi = Utilities.formatDate(new Date(), 'Europe/Rome', 'yyyy-MM-dd');
+    var props = PropertiesService.getScriptProperties();
+    if (props.getProperty('ultima_pulizia') === oggi) return;
+    props.setProperty('ultima_pulizia', oggi);   // prima di pulire: un errore non blocca le risposte né si ripete tutto il giorno
+    puliziaOra();
+  } catch (e) {}
+}
+
+// Si può lanciare anche a mano da Apps Script (menu Esegui > puliziaOra). Restituisce quante righe ha cancellato.
+function puliziaOra() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var limite = Date.now() - GIORNI_CONSERVAZIONE * 86400000;
+  var tot = 0;
+  PULIZIA_SCHEDE.forEach(function (sc) {
+    var sh = ss.getSheetByName(sc[0]);
+    if (!sh) return;
+    var n = sh.getLastRow() - 1;
+    if (n < 1) return;
+    var col = sh.getRange(2, sc[1], n, 1).getValues();
+    var vecchie = [];
+    for (var i = 0; i < n; i++) {
+      var v = col[i][0];
+      var t = v instanceof Date ? v.getTime() : Date.parse(String(v));
+      if (isFinite(t) && t < limite) vecchie.push(i + 2);   // data illeggibile o vuota: la riga si tiene
+    }
+    if (!vecchie.length) return;
+    if (vecchie.length === n) {
+      sh.getRange(2, 1, n, sh.getLastColumn()).clearContent();   // Sheets non permette di cancellare tutte le righe non bloccate
+    } else {
+      // dal fondo, a blocchi di righe consecutive
+      var fine = vecchie.length - 1;
+      while (fine >= 0) {
+        var ini = fine;
+        while (ini > 0 && vecchie[ini - 1] === vecchie[ini] - 1) ini--;
+        sh.deleteRows(vecchie[ini], fine - ini + 1);
+        fine = ini - 1;
+      }
+    }
+    tot += vecchie.length;
+  });
+  return tot;
+}
+
+function doPost(e) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    puliziaSeServe_();
+    var d = JSON.parse(e.postData.contents);
+    if (d.action === 'amici') return amici_(d);
+    if (d.action === 'trappole') return trappole_(d);
+    if (d.action === 'test') return dmTest_(d);
+    if (d.action === 'lesson') return dmLesson_(d);
+    if (String(d.action).indexOf('mc_') === 0) return mcOp_(d);
+    if (String(d.action).indexOf('kb_') === 0) return kbOp_(d);
+    if (d.action !== 'submit') return json_({ ok: false });
+    var ed = String(d.e || '').toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    var id = String(d.id || '').replace(/[^A-Za-z0-9]/g, '');
+    if (!ed || !id || !d.a || d.a.length !== N) return json_({ ok: false });
+    var a = d.a.map(function (x) { x = Number(x); return (x >= 0 && x <= 2) ? x : -1; });
+    var s = 0, CORR = [2, 1, 2, 2, 2, 1, 2, 0, 2, 0, 2, 2, 0];
+    for (var i = 0; i < N; i++) if (a[i] === CORR[i]) s++;
+    var sh = sheet_();
+    var vals = sh.getDataRange().getValues();
+    var riga = [new Date(), ed, id, s].concat(a.map(function (x) { return x < 0 ? '' : 'ABC'.charAt(x); }));
+    for (var r = 1; r < vals.length; r++) {
+      if (vals[r][1] === ed && vals[r][2] === id) {
+        sh.getRange(r + 1, 1, 1, riga.length).setValues([riga]);
+        return json_({ ok: true, aggiornata: true });
+      }
+    }
+    sh.appendRow(riga);
+    return json_({ ok: true });
+  } catch (err) {
+    return json_({ ok: false, errore: String(err) });
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+// I cinque amici: una riga per (edizione + gruppo), aggiornata a ogni passaggio.
+function amici_(d) {
+  var ed = String(d.e || '').toUpperCase().replace(/[^A-Z0-9-]/g, '');
+  var g = Math.round(num_(d.g));
+  var m = ['matrice', 'albero', 'esclusione', ''].indexOf(d.m) >= 0 ? d.m : '';
+  var st = ['F1', 'F2', 'FINE'].indexOf(d.st) >= 0 ? d.st : 'F1';
+  if (!ed || g < 1 || g > 8) return json_({ ok: false });
+  var riga = [new Date(), ed, g, m, st, num_(d.t1), d.ok1 ? 'sì' : 'no', num_(d.a1), num_(d.t2), d.ok2 ? 'sì' : 'no', num_(d.a2), js_(d.h), js_(d.mx), js_(d.tr), js_(d.ex), String(d.nt || '').substring(0, 5000)];
+  var sh = sheetAmici_();
+  var vals = sh.getDataRange().getValues();
+  for (var r = 1; r < vals.length; r++) {
+    if (vals[r][1] === ed && Number(vals[r][2]) === g) {
+      sh.getRange(r + 1, 1, 1, riga.length).setValues([riga]);
+      return json_({ ok: true, aggiornata: true });
+    }
+  }
+  sh.appendRow(riga);
+  return json_({ ok: true });
+}
+
+// Le trappole decisionali: una riga per (edizione + ID anonimo).
+function trappole_(d) {
+  var ed = String(d.e || '').toUpperCase().replace(/[^A-Z0-9-]/g, '');
+  var id = String(d.id || '').replace(/[^A-Za-z0-9]/g, '');
+  var s = Math.round(num_(d.s));
+  if (!ed || !id || s < 1 || s > 5 || !d.p) return json_({ ok: false });
+  var t = function (x, n) { return String(x || '').substring(0, n); };
+  var riga = [new Date(), ed, id, t(d.p, 40), t(d.p2, 40), s, t(d.d, 220), t(d.a, 120), t(d.n, 220)];
+  var sh = sheetTrap_();
+  var vals = sh.getDataRange().getValues();
+  for (var r = 1; r < vals.length; r++) {
+    if (vals[r][1] === ed && vals[r][2] === id) {
+      sh.getRange(r + 1, 1, 1, riga.length).setValues([riga]);
+      return json_({ ok: true, aggiornata: true });
+    }
+  }
+  sh.appendRow(riga);
+  return json_({ ok: true });
+}
+
+function doGet(e) {
+  var p = e.parameter || {};
+  if (p.action === 'mc_get') return mcGet_(p);
+  if (p.action === 'kb_get') return kbGet_(p);
+  if (p.key !== CHIAVE_DOCENTE) return json_({ ok: false });
+  if (p.action === 'mc_stats') return mcStats_();
+  if (p.action === 'kb_stats') return kbStats_();
+  if (p.action === 'stats') {
+    var vals = sheet_().getDataRange().getValues();
+    var rows = [];
+    for (var r = 1; r < vals.length; r++) {
+      var a = [];
+      for (var i = 0; i < N; i++) { var c = vals[r][4 + i]; a.push(c === '' ? -1 : 'ABC'.indexOf(c)); }
+      rows.push({ e: vals[r][1], s: vals[r][3], a: a });
+    }
+    return json_({ ok: true, rows: rows });
+  }
+  if (p.action === 'dm_stats') return dmStats_(p);
+  if (p.action === 'dm_lessons') return dmLessons_(p);
+  if (p.action === 'trappole_stats') {
+    var w = sheetTrap_().getDataRange().getValues();
+    var o = [];
+    for (var j = 1; j < w.length; j++) {
+      o.push({ e: w[j][1], id: w[j][2], p: w[j][3], p2: w[j][4], s: Number(w[j][5]), d: w[j][6], a: w[j][7], n: w[j][8] });
+    }
+    return json_({ ok: true, rows: o });
+  }
+  if (p.action === 'amici_stats') {
+    var v = sheetAmici_().getDataRange().getValues();
+    var out = [];
+    for (var k = 1; k < v.length; k++) {
+      out.push({ e: v[k][1], g: Number(v[k][2]), m: v[k][3], st: v[k][4], t1: Number(v[k][5]), ok1: v[k][6] === 'sì', a1: Number(v[k][7]), t2: Number(v[k][8]), ok2: v[k][9] === 'sì', a2: Number(v[k][10]), h: v[k][11], mx: String(v[k][12]), tr: v[k][13], ex: v[k][14], nt: v[k][15] });
+    }
+    return json_({ ok: true, rows: out });
+  }
+  return json_({ ok: false });
+}
+
+
+// ======================= TEST PER MODULO E LESSON LEARNED =======================
+function clean_(s, n) { return String(s === undefined || s === null ? '' : s).substring(0, n); }
+function tsOut_(x) { return x instanceof Date ? x.toISOString() : String(x); }
+function edCode_(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').substring(0, 40); }
+
+function sheetDmTest_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(FOGLIO_DMTEST);
+  if (!sh) {
+    sh = ss.insertSheet(FOGLIO_DMTEST);
+    sh.appendRow(HEAD_DMTEST); sh.setFrozenRows(1);
+    sh.getRange('A:D').setNumberFormat('@');   // tutto testo: data, codici e risposta ("1,2") non devono diventare date o numeri
+    sh.getRange('F:F').setNumberFormat('@');
+    sh.getRange('I:I').setNumberFormat('@');
+  }
+  return sh;
+}
+function sheetDmLesson_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(FOGLIO_DMLESSON);
+  if (!sh) {
+    sh = ss.insertSheet(FOGLIO_DMLESSON);
+    sh.appendRow(HEAD_DMLESSON); sh.setFrozenRows(1);
+    sh.getRange('A:D').setNumberFormat('@');
+    sh.getRange('F:F').setNumberFormat('@'); sh.setColumnWidth(6, 520);
+  }
+  return sh;
+}
+
+// Una consegna di test: una riga per domanda. Il doppione (stesso partecipante, test, tentativo) viene ignorato.
+function dmTest_(d) {
+  var ed = edCode_(d.edition), pid = clean_(d.pid, 20).replace(/[^A-Za-z0-9]/g, ''), test = clean_(d.test, 10).replace(/[^A-Za-z0-9]/g, '');
+  var att = Math.round(num_(d.attempt)) || 1;
+  if (!ed || !pid || !test || !d.answers || !d.answers.length || d.answers.length > 60) return json_({ ok: false });
+  var sh = sheetDmTest_();
+  var last = sh.getLastRow();
+  if (last > 1) {
+    var ex = sh.getRange(2, 2, last - 1, 4).getValues();   // edizione, partecipante, test, tentativo
+    for (var r = 0; r < ex.length; r++) if (String(ex[r][0]) === ed && String(ex[r][1]) === pid && String(ex[r][2]) === test && Number(ex[r][3]) === att) return json_({ ok: true, doppione: true });
+  }
+  var ts = clean_(d.ts, 40);
+  var righe = d.answers.map(function (a) { return [ts, ed, pid, test, att, clean_(a.q, 12), num_(a.ok) ? 1 : 0, num_(a.f), clean_(a.g, 200)]; });
+  sh.getRange(last + 1, 1, righe.length, HEAD_DMTEST.length).setValues(righe);
+  return json_({ ok: true });
+}
+
+// Lesson learned: una riga per (edizione + partecipante + modulo); un nuovo invio sostituisce il precedente.
+function dmLesson_(d) {
+  var ed = edCode_(d.edition), pid = clean_(d.pid, 20).replace(/[^A-Za-z0-9]/g, ''), test = clean_(d.test, 10).replace(/[^A-Za-z0-9]/g, '');
+  var text = clean_(d.text, 2000).trim();
+  if (!ed || !pid || !test || text.length < 3) return json_({ ok: false });
+  var rev = Math.round(num_(d.rev)) || 1;
+  var riga = [clean_(d.ts, 40), ed, pid, test, clean_(d.name, 40).trim(), text, rev];
+  var sh = sheetDmLesson_();
+  var last = sh.getLastRow();
+  if (last > 1) {
+    var ex = sh.getRange(2, 2, last - 1, 3).getValues();   // edizione, partecipante, modulo
+    var ver = sh.getRange(2, 7, last - 1, 1).getValues();
+    for (var r = 0; r < ex.length; r++) {
+      if (String(ex[r][0]) === ed && String(ex[r][1]) === pid && String(ex[r][2]) === test) {
+        if (Number(ver[r][0]) >= rev) return json_({ ok: true, doppione: true });   // invio già registrato
+        sh.getRange(r + 2, 1, 1, riga.length).setValues([riga]);
+        return json_({ ok: true, aggiornata: true });
+      }
+    }
+  }
+  sh.getRange(last + 1, 1, 1, riga.length).setValues([riga]);
+  return json_({ ok: true });
+}
+
+// Statistiche: edition = codice dell'edizione, oppure * per tutte (cumulativo sulle nove sessioni).
+function dmStats_(p) {
+  var ed = String(p.edition || '') === '*' ? '*' : edCode_(p.edition);
+  var sh = sheetDmTest_();
+  if (sh.getLastRow() < 2) return json_({ ok: true, submissions: [] });
+  var v = sh.getRange(2, 1, sh.getLastRow() - 1, HEAD_DMTEST.length).getValues();
+  var m = {}, ord = [];
+  v.forEach(function (r) {
+    if (ed !== '*' && String(r[1]) !== ed) return;
+    var k = [r[1], r[2], r[3], r[4]].join('|');
+    if (!m[k]) { m[k] = { edition: String(r[1]), pid: String(r[2]), test: String(r[3]), attempt: Number(r[4]), ts: tsOut_(r[0]), answers: [], score: 0, n: 0 }; ord.push(k); }
+    m[k].answers.push({ q: r[5], ok: Number(r[6]), f: Number(r[7]), g: String(r[8]).replace(/^'/, '') });
+    m[k].score += Number(r[7]); m[k].n++;
+  });
+  return json_({ ok: true, submissions: ord.map(function (k) { return m[k]; }) });
+}
+function dmLessons_(p) {
+  var ed = String(p.edition || '') === '*' ? '*' : edCode_(p.edition);
+  var sh = sheetDmLesson_();
+  if (sh.getLastRow() < 2) return json_({ ok: true, lessons: [] });
+  var v = sh.getRange(2, 1, sh.getLastRow() - 1, HEAD_DMLESSON.length).getValues();
+  var out = [];
+  v.forEach(function (r) {
+    if (ed !== '*' && String(r[1]) !== ed) return;
+    out.push({ ts: tsOut_(r[0]), edition: String(r[1]), pid: String(r[2]), test: String(r[3]), name: String(r[4]), text: String(r[5]) });
+  });
+  return json_({ ok: true, lessons: out });
+}
+
+
+// ======================= CASO MOBIL CLASS (Modulo 2) =======================
+// Una riga per gruppo (edizione + numero): lo stato del lavoro in comune delle coppie, in formato JSON.
+// Le coppie leggono lo stato con mc_get (senza chiave) e lo modificano con mc_claim, mc_phase, mc_patch.
+// Il docente legge tutto con mc_stats (chiave docente).
+var FOGLIO_MC = 'Mobil Class';
+var HEAD_MC = ['edizione', 'gruppo', 'versione', 'aggiornato', 'stato'];
+var MC_ROLES = ['com', 'pro', 'amm', 'mkt'];
+var MC_TOP = ['crit', 'map', 'why', 'fish', 'cda', 'ready'];
+
+function sheetMc_() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sh = ss.getSheetByName(FOGLIO_MC);
+  if (!sh) { sh = ss.insertSheet(FOGLIO_MC); sh.appendRow(HEAD_MC); sh.setFrozenRows(1); sh.setColumnWidth(5, 300); }
+  return sh;
+}
+function mcKey_(ed, g) { return 'mc|' + ed + '|' + g; }
+function mcRow_(sh, ed, g) {
+  var n = sh.getLastRow(); if (n < 2) return 0;
+  var v = sh.getRange(2, 1, n - 1, 2).getValues();
+  for (var i = 0; i < v.length; i++) if (String(v[i][0]) === ed && Number(v[i][1]) === g) return i + 2;
+  return 0;
+}
+function mcLoad_(ed, g) {
+  var cache = CacheService.getScriptCache();
+  var c = cache.get(mcKey_(ed, g));
+  if (c) { try { return JSON.parse(c); } catch (e) {} }
+  var sh = sheetMc_(); var r = mcRow_(sh, ed, g);
+  if (!r) return null;
+  try { var st = JSON.parse(String(sh.getRange(r, 5).getValue())); cache.put(mcKey_(ed, g), JSON.stringify(st), 21600); return st; } catch (e) { return null; }
+}
+function mcSave_(ed, g, st) {
+  st.v = (st.v || 0) + 1;
+  var s = JSON.stringify(st);
+  if (s.length > 48000) return false;
+  var sh = sheetMc_(); var r = mcRow_(sh, ed, g);
+  var riga = [ed, g, st.v, new Date(), s];
+  if (r) sh.getRange(r, 1, 1, 5).setValues([riga]); else sh.appendRow(riga);
+  try { CacheService.getScriptCache().put(mcKey_(ed, g), s, 21600); } catch (e) {}
+  return true;
+}
+function mcSet_(st, k, v) {
+  var parts = String(k).split('.');
+  if (parts.length < 2 || parts.length > 4 || MC_TOP.indexOf(parts[0]) < 0) return;
+  for (var i = 0; i < parts.length; i++) if (!/^[A-Za-z0-9_-]{1,40}$/.test(parts[i])) return;
+  var o = st;
+  for (var j = 0; j < parts.length - 1; j++) {
+    if (typeof o[parts[j]] !== 'object' || o[parts[j]] === null) { if (v === null) return; o[parts[j]] = {}; }
+    o = o[parts[j]];
+  }
+  var last = parts[parts.length - 1];
+  if (v === null) delete o[last]; else o[last] = mcVal_(v);
+}
+function mcVal_(v) {
+  if (v && typeof v === 'object') {
+    var o = {};
+    for (var f in v) if (/^[a-z]{1,3}$/.test(f)) { var x = v[f]; o[f] = (typeof x === 'number') ? x : clean_(x, 1000); }
+    return o;
+  }
+  return (typeof v === 'number') ? v : clean_(v, 1000);
+}
+function mcOp_(d) {
+  var ed = edCode_(d.e), g = Math.round(num_(d.g));
+  if (!ed || g < 1 || g > 30) return json_({ ok: false });
+  var pid = String(d.pid || '').replace(/[^A-Za-z0-9]/g, '').substring(0, 24);
+  if (!pid) return json_({ ok: false });
+  var st = mcLoad_(ed, g) || { v: 0, ph: 0, mx: 0, ts: { '0': Date.now() }, roles: {} };
+  if (!st.roles) st.roles = {};
+  if (!st.ts) st.ts = {};
+  var res = { ok: true };
+  if (d.action === 'mc_claim') {
+    var role = String(d.role || '');
+    if (role && MC_ROLES.indexOf(role) < 0) return json_({ ok: false });
+    Object.keys(st.roles).forEach(function (r) {
+      if (st.roles[r].pid === pid && r !== role) { delete st.roles[r]; if (st.ready) delete st.ready[r]; }
+    });
+    if (role) {
+      var cur = st.roles[role];
+      if (cur && cur.pid !== pid) res.taken = true; else st.roles[role] = { pid: pid, t: Date.now() };
+    }
+  } else if (d.action === 'mc_phase') {
+    var to = Math.round(num_(d.to));
+    if (to >= 0 && to <= 5 && to <= (st.mx || 0) + 1) {
+      st.ph = to;
+      if (to > (st.mx || 0)) { st.mx = to; st.ts[String(to)] = Date.now(); }
+    }
+  } else if (d.action === 'mc_patch') {
+    var p = (d.p || []).slice(0, 40);
+    for (var i = 0; i < p.length; i++) {
+      if (!p[i] || typeof p[i].k !== 'string') continue;
+      mcSet_(st, p[i].k, p[i].v === null ? null : p[i].v);
+    }
+  } else {
+    return json_({ ok: false });
+  }
+  if (!mcSave_(ed, g, st)) return json_({ ok: false, grande: true });
+  res.st = st; res.now = Date.now();
+  return json_(res);
+}
+function mcGet_(p) {
+  var ed = edCode_(p.e), g = Math.round(num_(p.g));
+  if (!ed || g < 1 || g > 30) return json_({ ok: false });
+  var st = mcLoad_(ed, g);
+  if (!st) return json_({ ok: true, now: Date.now(), st: null });
+  if (Number(p.v) === st.v) return json_({ ok: true, now: Date.now(), same: true });
+  return json_({ ok: true, now: Date.now(), st: st });
+}
+function mcStats_() {
+  var sh = sheetMc_(); var n = sh.getLastRow(); var rows = [];
+  if (n >= 2) {
+    var v = sh.getRange(2, 1, n - 1, 5).getValues();
+    for (var i = 0; i < v.length; i++) {
+      var st = null; try { st = JSON.parse(String(v[i][4])); } catch (e) {}
+      if (st) rows.push({ e: String(v[i][0]), g: Number(v[i][1]), u: tsOut_(v[i][3]), st: st });
+    }
+  }
+  return json_({ ok: true, rows: rows });
+}
