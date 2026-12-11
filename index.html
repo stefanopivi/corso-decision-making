@@ -277,6 +277,9 @@ dialog::backdrop{background:rgba(10,11,12,.55);backdrop-filter:blur(2px)}
 .card.lockc .cimg.has{filter:grayscale(.25) opacity(.88)}
 .banner .bg.has{inset:46px 16px 16px auto}
 
+.ih .back{flex:none;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.ih .back .i{width:16px;height:16px}
+
 </style>
 </head>
 <body>
@@ -380,7 +383,7 @@ var P={lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4
  flag:'<path d="M6 21V4M6 5h11l-2 4 2 4H6"/>',copy:'<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/>',
  key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/>',star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
  spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/>',
- chat:'<path d="M4 5h16v11H9l-5 4z"/>',puzzle:'<path d="M9 4h4v3a2 2 0 1 0 4 0V4h3v5h-3a2 2 0 1 0 0 4h3v7h-5v-3a2 2 0 1 0-4 0v3H4v-6h3a2 2 0 1 0 0-4H4V4z"/>'};
+ chat:'<path d="M4 5h16v11H9l-5 4z"/>',back:'<path d="M15 5l-7 7 7 7"/>',puzzle:'<path d="M9 4h4v3a2 2 0 1 0 4 0V4h3v5h-3a2 2 0 1 0 0 4h3v7h-5v-3a2 2 0 1 0-4 0v3H4v-6h3a2 2 0 1 0 0-4H4V4z"/>'};
 function ico(n){return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true">'+(P[n]||'')+'</svg>'}
 
 /* ---------- il corso ---------- */
@@ -392,7 +395,6 @@ var COURSE=[
  {id:'m1-amici',tag:'Esercitazione di gruppo',titolo:'I cinque amici',url:'../cinque-amici/',img:'ex-cinque-amici',ic:'users',formato:'In gruppo · un solo dispositivo per gruppo',durata:'12 + 6 min',
   obiettivo:'Sperimentare che cosa succede quando un problema si complica e capire se serve un metodo.',
   come:['Una sola persona per gruppo apre la pagina e condivide lo schermo.','Scegliete il numero del gruppo e premete Inizia: parte il tempo.','Prima fase di 12 minuti, liberi e senza strumenti.','Se non l’avete risolto, la pagina vi assegna uno strumento di lavoro e avete altri 6 minuti.']},
- {id:'m1-kahneman',soon:1,tag:'Teoria ed esperienza',titolo:'Kahneman: pensiero lento e veloce'},
  {id:'m1-trappole',tag:'Pillola + esercizio',titolo:'Le trappole decisionali',url:'../trappole-decisionali/',img:'ex-trappole',ic:'puzzle',formato:'Individuale · anonimo',durata:'circa 8 min',
   obiettivo:'Riconoscere in una decisione vera, tua, la trappola mentale che l’ha fatta sbagliare.',
   come:['Pensa a una decisione recente di cui non sei soddisfatto.','Scegli la trappola che l’ha fatta sbagliare tra quelle della pillola.','Leggi gli antidoti e decidi che cosa farai la prossima volta.','Le risposte sono anonime: il docente vede l’insieme del gruppo.']},
@@ -401,13 +403,11 @@ var COURSE=[
  {id:'m2-mobil',tag:'Caso di gruppo',titolo:'Il caso Mobil Class',url:'mobil-class/',img:'ex-mobil-class',ic:'users',formato:'In gruppi da otto · quattro coppie, un dispositivo per coppia',durata:'40–50 min',
   obiettivo:'Scegliere insieme i criteri per una nuova sede centrale: ogni Direzione ha le sue priorità.',
   come:['Tutti leggete il contesto del caso.','Ogni coppia prende una Direzione e legge solo il proprio briefing.','Scrivete gli 8 criteri della vostra Direzione per la nuova sede.','Poi lavorate tutti insieme, una fase alla volta, fino ai 5 criteri da portare al CdA.']},
- {id:'m2-ia',soon:1,tag:'Caso di gruppo',titolo:'Mobil Class con l’IA'},
  {id:'m2-test',tipo:'test',idx:1}]},
 {id:'m3',n:3,col:'#157EA3',titolo:'Strumenti per decidere',sotto:'Processo, criteri e pesi nelle decisioni di gruppo',img:'modulo-3',items:[
  {id:'m3-kibbutz',tag:'Dinamica di gruppo',titolo:'Il kibbutz del Negev',url:'kibbutz/',img:'ex-kibbutz',ic:'users',formato:'In gruppi · un ruolo a testa (fino a 13)',durata:'60 min',
   obiettivo:'Decidere come investire 500.000 euro di eccedenze, nel rispetto dei valori del kibbutz.',
   come:['Tutti leggete il contesto del caso e i valori del kibbutz.','Ognuno sceglie un ruolo e legge, solo lui, il proprio briefing.','Aprite la riunione: avete 60 minuti per decidere insieme.','Come vi organizzate lo stabilite voi: l’app tiene il tempo e raccoglie quello che scrivete.']},
- {id:'m3-fishbein',soon:1,tag:'Strumenti',titolo:'Fishbein e SWOT'},
  {id:'m3-test',tipo:'test',idx:2}]},
 {id:'m4',n:4,col:'#EB0051',titolo:'Decisioni creative',sotto:'Pensiero laterale, provocazioni e sei cappelli',img:'modulo-4',items:[
  {id:'m4-gamba',tag:'Gioco di ragionamento',titolo:'La gamba',url:'gamba/',img:'ex-gamba',ic:'chat',formato:'In gruppi · domande al docente',durata:'lo stabilisce il docente',
@@ -596,7 +596,7 @@ var SKIN='.top .brand{display:none!important}header.top{border-top:0!important}h
 function itemPage(m,it,mod){
  markSeen(it.id);band();
  var en=canEnter(it),intro=false;
- var head='<div class="ih"><div class="tt"><span class="ctag" style="color:'+mod.col+'">Modulo '+mod.n+' · '+esc(it.tag)+'</span><h2>'+esc(it.titolo)+'</h2><div class="obj" title="'+esc(it.obiettivo)+'">'+esc(it.obiettivo)+'</div></div><div class="rt"><button type="button" class="btn sec sm" id="bI" aria-expanded="'+(intro?'true':'false')+'">'+ico('info')+' Istruzioni</button></div></div>';
+ var head='<div class="ih"><a class="btn sec sm back" href="#'+mod.id+'" data-go="'+mod.id+'" aria-label="Torna al modulo '+mod.n+'">'+ico('back')+' Indietro</a><div class="tt"><span class="ctag" style="color:'+mod.col+'">Modulo '+mod.n+' · '+esc(it.tag)+'</span><h2>'+esc(it.titolo)+'</h2><div class="obj" title="'+esc(it.obiettivo)+'">'+esc(it.obiettivo)+'</div></div><div class="rt"><button type="button" class="btn sec sm" id="bI" aria-expanded="'+(intro?'true':'false')+'">'+ico('info')+' Istruzioni</button></div></div>';
  var meta='<div class="kv"><div>'+ico('users')+'<span>'+esc(it.formato)+'</span></div><div>'+ico('clock')+'<span>'+esc(it.durata)+'</span></div></div>';
  var pan='<div class="intro" id="intro"'+(intro?'':' hidden')+'><div class="cols"><div><h4>Obiettivo</h4><p>'+esc(it.obiettivo)+'</p></div><div><h4>Come funziona</h4><ol>'+it.come.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ol></div><div><h4>In breve</h4>'+meta+'</div></div></div>';
  var body;
