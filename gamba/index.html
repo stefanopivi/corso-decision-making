@@ -1,0 +1,701 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>La gamba · Decision Making</title>
+<meta name="theme-color" content="#0555FA">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='20' fill='%230555FA'/%3E%3Ctext x='50' y='68' font-size='52' font-family='Arial' font-weight='700' text-anchor='middle' fill='white'%3EG%3C/text%3E%3C/svg%3E">
+<style>
+:root{--blue:#0555FA;--red:#E61400;--green:#008556;--petrol:#157EA3;--ink:#111;--muted:#555;--line:#8c8c8c;--grey:#C6C6C6;--soft:#F2F3F5;--ok-bg:#E6F4EE;--ko-bg:#FDEBE8;--warn-bg:#FFF6DB;--g1:#0555FA;--g2:#157EA3}
+*{box-sizing:border-box}
+html{color-scheme:light;-webkit-text-size-adjust:100%}
+body{margin:0;font-family:Arial,Helvetica,sans-serif;color:var(--ink);background:#fff;line-height:1.4}
+button,input,select,textarea{font-family:inherit}
+.top{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--grey);border-top:4px solid var(--blue)}
+.top-in{max-width:960px;margin:0 auto;padding:8px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-weight:700;font-size:15px}.brand small{display:block;font-weight:400;font-size:12px;color:var(--muted)}
+.tr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+main{max-width:960px;margin:0 auto;padding:16px 16px 80px}
+h1{margin:0;font-size:28px;line-height:1.15}h2{margin:0 0 8px;font-size:19px}h3{margin:0 0 6px;font-size:16px}
+.eyebrow{margin:0 0 6px;font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+.lead{margin:6px 0 16px;font-size:18px;color:var(--muted)}
+.btn{min-height:46px;padding:0 18px;border-radius:12px;border:2px solid var(--ink);background:#fff;color:var(--ink);font-size:16px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.btn:hover{background:var(--soft)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}.btn.primary:hover{background:#0446d4}
+.btn.g1{background:var(--g1);border-color:var(--g1);color:#fff}.btn.g1:hover{background:#0446d4}
+.btn.g2{background:var(--g2);border-color:var(--g2);color:#fff}.btn.g2:hover{background:#106684}
+.btn.small{min-height:40px;padding:0 12px;font-size:14px}
+.btn.danger{border-color:var(--red);color:var(--red)}
+.btn.good{border-color:var(--green);color:#00694a}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.card{background:var(--soft);border-radius:16px;padding:16px;margin-top:14px}
+.card p{margin:0 0 8px}.card p:last-child{margin-bottom:0}
+.paper{background:#fff;border:2px solid var(--ink);border-radius:16px;padding:16px;margin-top:14px}
+.warn{background:var(--warn-bg);border-radius:14px;padding:12px 14px;margin-top:10px}
+.okbox{background:var(--ok-bg);border-radius:14px;padding:12px 14px;margin-top:14px}
+.kobox{background:var(--ko-bg);border-radius:14px;padding:12px 14px;margin-top:14px}
+.note{font-size:14px;color:var(--muted)}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.grow{flex:1}
+label.l{display:block;font-weight:700;margin:0 0 6px}
+input.t,textarea.t{width:100%;min-height:46px;font-size:16px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:#fff}
+textarea.t{min-height:76px;resize:vertical}
+.chip{display:inline-block;border-radius:99px;padding:3px 11px;font-size:13px;font-weight:700;background:#fff;border:2px solid var(--line);color:var(--ink);white-space:nowrap}
+.chip.g1{background:var(--g1);border-color:var(--g1);color:#fff}.chip.g2{background:var(--g2);border-color:var(--g2);color:#fff}
+.chip.ok{border-color:var(--green);color:#00694a;background:var(--ok-bg)}
+.chip.no{border-color:var(--red);color:#b00f00;background:var(--ko-bg)}
+.chip.wait{border-color:#b88700;color:#6b4e00;background:var(--warn-bg)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}
+.tabs .btn{min-height:44px;border-color:var(--grey);font-weight:700;font-size:15px}
+.tabs .btn[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:#fff}
+.tabs .btn .n{display:inline-block;min-width:22px;padding:0 6px;margin-left:6px;border-radius:99px;background:var(--soft);color:var(--ink);font-size:12px;line-height:20px}
+.tabs .btn[aria-pressed=true] .n{background:#fff;color:var(--blue)}
+.who{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.score{font-size:34px;font-weight:700;line-height:1}
+.score small{font-size:13px;font-weight:400;color:var(--muted);display:block;margin-top:4px}
+.gcards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.gc{border-radius:16px;padding:14px;color:#fff}.gc.g1{background:var(--g1)}.gc.g2{background:var(--g2)}
+.gc b{display:block;font-size:34px;line-height:1.1}.gc span{font-size:14px}
+.gc.top1{box-shadow:0 0 0 3px #fff,0 0 0 6px var(--ink)}
+.hint{background:var(--warn-bg);border-left:8px solid #d49b00;border-radius:12px;padding:12px 14px;margin-top:12px}
+.hint b{display:block;font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px;color:#6b4e00}
+.hint p{margin:0;font-size:18px;font-weight:700}
+details.old{margin-top:8px;font-size:14px}details.old summary{cursor:pointer;font-weight:700}details.old ul{margin:6px 0 0;padding-left:20px}
+.q{background:#fff;border:2px solid var(--grey);border-radius:14px;padding:12px;margin-top:10px}
+.q.mine1{border-left:8px solid var(--g1)}.q.mine2{border-left:8px solid var(--g2)}
+.q p.t1{margin:0 0 8px;font-size:17px;font-weight:700;overflow-wrap:anywhere}
+.q .lab{font-size:13px;color:var(--muted);font-weight:700;margin:8px 0 4px}
+.seg{display:flex;gap:6px;flex-wrap:wrap}
+.seg .btn{min-height:44px;padding:0 14px;border-color:var(--grey);font-size:15px}
+.seg .btn[aria-pressed=true]{color:#fff}
+.seg .btn.s[aria-pressed=true]{background:var(--green);border-color:var(--green)}
+.seg .btn.n[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.seg .btn.p2[aria-pressed=true]{background:var(--green);border-color:var(--green)}
+.seg .btn.m2[aria-pressed=true]{background:var(--red);border-color:var(--red)}
+.seg .btn.z[aria-pressed=true]{background:#444;border-color:#444}
+.qh{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}
+.tbl{border-collapse:collapse;width:100%;font-size:15px;background:#fff;margin-top:10px}.tbl th,.tbl td{border:1px solid var(--grey);padding:8px;text-align:left;vertical-align:middle}.tbl th{background:var(--soft)}
+.tbl td.num,.tbl th.num{text-align:right;font-variant-numeric:tabular-nums}
+.tbl tr.me td{background:#EAF0FF;font-weight:700}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:12px}
+.kpi div{background:var(--soft);border-radius:14px;padding:12px}.kpi b{display:block;font-size:28px;line-height:1.1}.kpi span{font-size:13px;color:var(--muted)}
+.pr{background:#fff;border:2px solid var(--grey);border-radius:14px;padding:12px;margin-top:10px}
+.pr .txt{margin:8px 0;font-size:16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.bar{height:12px;border-radius:6px;background:#e4e6ea;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--green)}
+.proj{position:fixed;inset:0;z-index:100;background:#fff;overflow:auto;padding:24px 40px}
+.proj h1{font-size:36px;color:var(--blue)}
+.proj .gcards .gc b{font-size:60px}
+.proj .lb{display:grid;grid-template-columns:60px 1fr 90px;gap:10px;align-items:center;font-size:26px;margin:10px 0}
+.proj .lb .bar{height:22px;margin:0}
+.ovl{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg{background:#fff;border-radius:18px;padding:20px;max-width:460px;width:100%}
+.dlg .actions{display:flex;gap:8px;margin-top:16px}.dlg .actions .btn{flex:1}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#111;color:#fff;border-radius:99px;padding:10px 18px;font-size:14px;opacity:0;transition:.3s;pointer-events:none;z-index:120;max-width:90vw;text-align:center}
+#toast.on{opacity:1}
+.sr{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.hide{display:none!important}
+@media(max-width:560px){h1{font-size:24px}.gcards{gap:8px}.gc b{font-size:28px}.proj{padding:16px}.proj .gcards .gc b{font-size:40px}.proj .lb{font-size:18px;grid-template-columns:40px 1fr 60px}}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in"><div class="brand">Decision Making<small id="sub">La gamba</small></div><div class="tr" id="tr"></div></div></header>
+<main id="app"><p class="lead">Caricamento…</p></main>
+<div id="ovl"></div>
+<div id="proj" class="proj hide"></div>
+<div id="toast"></div>
+<div id="sr" class="sr" role="status" aria-live="polite"></div>
+<noscript><p style="padding:16px">Questa pagina richiede JavaScript.</p></noscript>
+<script>
+// ======================= LA GAMBA (Modulo 4) =======================
+// Logica condivisa: gira nel backend Apps Script e, uguale, nella prova locale della pagina.
+// Tre righe per edizione nella scheda «Gamba»: gruppo 0 = stato comune (aiutini, fine gioco), gruppi 1 e 2 = giocatori, domande, proposte.
+// I partecipanti leggono con gb_get (senza chiave) e scrivono con gb_join, gb_q, gb_qdel, gb_prop. Il docente usa gb_doc (chiave docente).
+var GB_TENTATIVI = 2;    // soluzioni a disposizione di ogni gruppo
+var GB_SOGLIA = 90;      // percentuale minima per accettare una soluzione
+var GB_BONUS = 5;        // ogni partecipante del gruppo che indovina
+var GB_MALUS = -2;       // ogni partecipante del gruppo che sbaglia una soluzione
+var GB_MAXQ = 60;        // domande per persona
+var GB_MAXH = 30;        // aiutini
+var GB_MAXSTATO = 48000; // caratteri massimi di una riga
+
+function gbNum_(x) { x = Number(x); return isFinite(x) ? x : 0; }
+function gbClean_(s, n) { return String(s === undefined || s === null ? '' : s).substring(0, n); }
+function gbId_(s, n) { return String(s === undefined || s === null ? '' : s).replace(/[^A-Za-z0-9]/g, '').substring(0, n || 24); }
+function gbEd_(s) { return String(s || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').substring(0, 40); }
+function gbKeys_(o) { return (o && typeof o === 'object') ? Object.keys(o) : []; }
+function gbBlank_(g) { return g === 0 ? { v: 0, h: {}, end: null, rev: 0 } : { v: 0, p: {}, pr: {}, x: 0 }; }
+
+// Bonus di un giocatore: soluzioni del suo gruppo (già decise) a cui partecipava quando è stata inviata.
+function gbBonus_(st, pid) {
+  var b = 0;
+  gbKeys_(st && st.pr).forEach(function (k) {
+    var r = st.pr[k];
+    if (!r || r.w) return;
+    var m = r.m || [];
+    if (m.indexOf(pid) < 0) return;
+    b += r.ok ? GB_BONUS : GB_MALUS;
+  });
+  return b;
+}
+// Punteggio di un giocatore: punti attribuiti alle sue domande + bonus di gruppo.
+function gbScore_(st, pid) {
+  var p = st && st.p && st.p[pid]; if (!p) return 0;
+  var s = 0;
+  gbKeys_(p.q).forEach(function (k) { s += gbNum_(p.q[k].x); });
+  return s + gbBonus_(st, pid);
+}
+
+function gbFindGroup_(io, ed, pid) {
+  for (var g = 1; g <= 2; g++) {
+    var st = io.load(ed, g);
+    if (st && st.p && st.p[pid]) return { g: g, st: st };
+  }
+  return null;
+}
+function gbOut_(io, ed, res, gs) {
+  res.ok = true; res.now = io.now();
+  gs.forEach(function (g) { res['s' + g] = io.load(ed, g) || gbBlank_(g); });
+  return res;
+}
+function gbSaveAll_(io, ed, list) {
+  for (var i = 0; i < list.length; i++) {
+    var st = list[i][1];
+    st.v = (st.v || 0) + 1;
+    if (JSON.stringify(st).length > GB_MAXSTATO) return false;
+  }
+  for (var j = 0; j < list.length; j++) io.save(ed, list[j][0], list[j][1]);
+  return true;
+}
+
+// Una operazione. io = { load(ed, g), save(ed, g, st), now(), key, evalSol(testo) -> {pc} | null, soluzione -> testo | null }
+function gbOp(d, io) {
+  var ed = gbEd_(d.e), act = String(d.action || '');
+  if (!ed) return { ok: false };
+  var now = io.now();
+
+  if (act === 'gb_get') {
+    var out = { ok: true, now: now };
+    for (var g = 0; g <= 2; g++) {
+      var st = io.load(ed, g);
+      if (st && Number(d['v' + g]) !== st.v) out['s' + g] = st;
+    }
+    return out;
+  }
+
+  if (act === 'gb_doc') return gbDoc_(d, io, ed, now);
+
+  var pid = gbId_(d.pid, 24);
+  if (!pid) return { ok: false };
+
+  if (act === 'gb_join') {
+    var gg = Math.round(gbNum_(d.g)), nome = gbClean_(d.n, 30).replace(/\s+/g, ' ').trim();
+    if ((gg !== 1 && gg !== 2) || !nome) return { ok: false };
+    var mio = io.load(ed, gg) || gbBlank_(gg), altro = io.load(ed, 3 - gg) || gbBlank_(3 - gg);
+    var list = [];
+    if (altro.p[pid]) {
+      if (gbKeys_(altro.p[pid].q).length) return { ok: false, err: 'cambio' };   // ha già delle domande: non si cambia gruppo
+      delete altro.p[pid]; list.push([3 - gg, altro]);
+    }
+    if (mio.p[pid]) mio.p[pid].n = nome; else mio.p[pid] = { n: nome, j: now, q: {} };
+    list.push([gg, mio]);
+    if (!gbSaveAll_(io, ed, list)) return { ok: false, grande: true };
+    return gbOut_(io, ed, {}, [1, 2]);
+  }
+
+  var tr = gbFindGroup_(io, ed, pid);
+  if (!tr) return { ok: false, err: 'nogruppo' };
+  var G = tr.g, S = tr.st;
+
+  if (act === 'gb_q') {
+    var qid = gbId_(d.id, 12); if (!qid) return { ok: false };
+    var z0 = io.load(ed, 0); if (z0 && z0.end) return { ok: false, err: 'chiuso' };
+    var pl = S.p[pid]; if (!pl.q) pl.q = {};
+    var q = pl.q[qid];
+    var t = (d.t === undefined) ? null : gbClean_(d.t, 160).replace(/\s+/g, ' ').trim();
+    if (!q) {
+      if (!t) return { ok: false };
+      if (gbKeys_(pl.q).length >= GB_MAXQ) return { ok: false, err: 'troppe' };
+      q = pl.q[qid] = { t: t, r: '', x: 0, a: now };
+    } else if (t) q.t = t;
+    if (d.r !== undefined) q.r = (d.r === 's' || d.r === 'n') ? d.r : '';
+    if (d.x !== undefined) { var x = Math.round(gbNum_(d.x)); q.x = (x === 2 || x === -2) ? x : 0; }
+    if (!gbSaveAll_(io, ed, [[G, S]])) return { ok: false, grande: true };
+    return gbOut_(io, ed, {}, [G]);
+  }
+
+  if (act === 'gb_qdel') {
+    var qd = gbId_(d.id, 12);
+    if (S.p[pid].q && S.p[pid].q[qd]) delete S.p[pid].q[qd];
+    if (!gbSaveAll_(io, ed, [[G, S]])) return { ok: false };
+    return gbOut_(io, ed, {}, [G]);
+  }
+
+  if (act === 'gb_prop') {
+    var s0 = io.load(ed, 0) || gbBlank_(0);
+    if (s0.end) return { ok: false, err: 'chiuso' };
+    var usate = gbKeys_(S.pr).length;
+    if (usate >= GB_TENTATIVI + (S.x || 0)) return { ok: false, err: 'tentativi' };
+    var testo = gbClean_(d.t, 800).replace(/\s+/g, ' ').trim();
+    if (testo.length < 20) return { ok: false, err: 'corta' };
+    var ev = io.evalSol ? io.evalSol(testo) : null;
+    var rid = 'r' + (usate + 1) + now.toString(36).slice(-4);
+    var rec = { t: testo, by: pid, n: S.p[pid].n, a: now, m: gbKeys_(S.p), d: 0, w: ev ? 0 : 1, ok: 0, pc: ev ? ev.pc : -1 };
+    if (ev && ev.pc >= GB_SOGLIA) rec.ok = 1;
+    S.pr[rid] = rec;
+    var save = [[G, S]];
+    if (rec.ok) { s0.end = { g: G, pr: rid, a: now }; s0.rev = 1; if (io.soluzione) s0.sol = io.soluzione; save.push([0, s0]); }
+    if (!gbSaveAll_(io, ed, save)) return { ok: false, grande: true };
+    return gbOut_(io, ed, { r: { id: rid, pc: rec.pc, ok: rec.ok, w: rec.w } }, [0, 1, 2]);
+  }
+
+  return { ok: false };
+}
+
+function gbDoc_(d, io, ed, now) {
+  if (String(d.key) !== String(io.key)) return { ok: false, err: 'chiave' };
+  var op = String(d.op || '');
+  var s0 = io.load(ed, 0) || gbBlank_(0);
+  var gg = Math.round(gbNum_(d.g));
+  var Sg = (gg === 1 || gg === 2) ? (io.load(ed, gg) || gbBlank_(gg)) : null;
+  var save = [];
+  if (op === 'ping') return gbOut_(io, ed, {}, [0, 1, 2]);
+  if (op === 'hint') {
+    var t = gbClean_(d.t, 300).replace(/\s+/g, ' ').trim(); if (!t) return { ok: false };
+    if (gbKeys_(s0.h).length >= GB_MAXH) return { ok: false, err: 'troppi' };
+    if (!s0.h) s0.h = {};
+    s0.h['h' + now.toString(36)] = { t: t, a: now };
+    save.push([0, s0]);
+  } else if (op === 'hintdel') {
+    var hid = gbId_(d.id, 20); if (s0.h && s0.h[hid]) delete s0.h[hid];
+    save.push([0, s0]);
+  } else if (op === 'acc' || op === 'rej') {
+    if (!Sg) return { ok: false };
+    var id = gbId_(d.id, 20), r = Sg.pr && Sg.pr[id]; if (!r) return { ok: false };
+    r.w = 0; r.d = 1;
+    if (op === 'acc') { r.ok = 1; s0.end = { g: gg, pr: id, a: now }; s0.rev = 1; if (io.soluzione) s0.sol = io.soluzione; }
+    else {
+      r.ok = 0;
+      if (s0.end && s0.end.pr === id) { s0.end = null; s0.rev = 0; delete s0.sol; }
+    }
+    save.push([gg, Sg]); save.push([0, s0]);
+  } else if (op === 'extra') {
+    if (!Sg) return { ok: false };
+    Sg.x = Math.min(5, (Sg.x || 0) + 1);
+    save.push([gg, Sg]);
+  } else if (op === 'rev') {
+    if (gbNum_(d.on)) { s0.rev = 1; if (io.soluzione) s0.sol = io.soluzione; } else { s0.rev = 0; delete s0.sol; }
+    save.push([0, s0]);
+  } else if (op === 'reopen') {
+    s0.end = null; s0.rev = 0; delete s0.sol;
+    save.push([0, s0]);
+  } else if (op === 'qx' || op === 'qdel') {
+    if (!Sg) return { ok: false };
+    var pid = gbId_(d.pid, 24), qid = gbId_(d.id, 12);
+    var q = Sg.p && Sg.p[pid] && Sg.p[pid].q && Sg.p[pid].q[qid]; if (!q) return { ok: false };
+    if (op === 'qdel') delete Sg.p[pid].q[qid];
+    else { var x = Math.round(gbNum_(d.x)); q.x = (x === 2 || x === -2) ? x : 0; }
+    save.push([gg, Sg]);
+  } else {
+    return { ok: false };
+  }
+  if (!gbSaveAll_(io, ed, save)) return { ok: false, grande: true };
+  return gbOut_(io, ed, {}, [0, 1, 2]);
+}
+
+var gbEvalSol = null;
+var GB_SOLUZIONE = null;
+
+/* ===================== La gamba · pagina ===================== */
+const CONFIG = {
+  endpoint: 'https://script.google.com/macros/s/AKfycbz7rufIHmRGmm5CnyR3UQXiHZxR7qIk9EPQBp26WNhd3IRGpS_BQN2sWb2zWzJEMRsI/exec',   // servizio Apps Script del foglio «Decision Making» (vuoto = prova sul dispositivo)
+  poll: 4000                  // aggiornamento tra i partecipanti, in millisecondi
+};
+const QP = new URLSearchParams(location.search);
+const LOCAL = !CONFIG.endpoint || QP.get('locale') === '1';
+if (LOCAL) CONFIG.poll = 1000;
+
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const LSx = {get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} }};
+const SSx = {get(k, d) { try { const v = sessionStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { sessionStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { sessionStorage.removeItem(k); } catch (e) {} }};
+const rid = n => Math.random().toString(36).slice(2, 2 + (n || 6));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const clone = o => JSON.parse(JSON.stringify(o));
+function toast(m) { const t = $('#toast'); t.textContent = m; t.className = 'on'; clearTimeout(toast._t); toast._t = setTimeout(() => { t.className = ''; }, 3200); }
+function say(m) { const s = $('#sr'); s.textContent = ''; setTimeout(() => { s.textContent = m; }, 50); }
+function today() { return new Intl.DateTimeFormat('en-CA', {timeZone: 'Europe/Rome', year: 'numeric', month: '2-digit', day: '2-digit'}).format(new Date()); }
+function hhmm(ts) { return ts ? new Date(ts).toLocaleTimeString('it-IT', {hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Rome'}) : ''; }
+function nz(o) { return o && typeof o === 'object' ? o : {}; }
+function sgn(n) { n = Math.round(Number(n) || 0); return n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0'; }
+function normT(s) { s = String(s || '').toLowerCase(); try { s = s.normalize('NFD').replace(/[̀-ͯ]/g, ''); } catch (e) {} return s.replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim(); }
+
+const ED = (QP.get('e') || '').toUpperCase().replace(/[^A-Z0-9_-]/g, '').substring(0, 40) || ('DM-ENEL-' + today());
+const GN = ['', 'Gruppo 1', 'Gruppo 2'];
+const ERR = {chiuso: 'Il gioco è chiuso.', tentativi: 'Il vostro gruppo ha finito le soluzioni a disposizione.', corta: 'Scrivete la soluzione per esteso: almeno una frase.', troppe: 'Hai raggiunto il massimo di domande.', cambio: 'Hai già registrato delle domande: non puoi cambiare gruppo.', nogruppo: 'Prima scegli il gruppo.', chiave: 'Chiave docente non valida.', troppi: 'Troppi aiutini.'};
+
+/* ---------- servizio e prova sul dispositivo ---------- */
+const EP = CONFIG.endpoint;
+let SKEW = 0;
+const localIO = {
+  load: (e, g) => LSx.get('gbL|' + e + '|' + g, null),
+  save: (e, g, st) => { LSx.set('gbL|' + e + '|' + g, st); },
+  now: () => Date.now(), key: '2634',
+  evalSol: typeof gbEvalSol === 'function' ? gbEvalSol : null,
+  soluzione: typeof GB_SOLUZIONE === 'string' ? GB_SOLUZIONE : null
+};
+async function api(body) {
+  if (LOCAL) return gbOp(body, localIO);
+  const r = await fetch(EP, {method: 'POST', headers: {'Content-Type': 'text/plain;charset=utf-8'}, body: JSON.stringify(body)});
+  return r.json();
+}
+async function apiGet(p) {
+  if (LOCAL) return gbOp(p, localIO);
+  const r = await fetch(EP + '?' + new URLSearchParams(p).toString());
+  return r.json();
+}
+
+/* ---------- stato: SRV = ultimo stato dal servizio; VIEW = SRV + operazioni in coda (risposta immediata) ---------- */
+let SRV = {0: null, 1: null, 2: null}, VIEW = {0: gbBlank_(0), 1: gbBlank_(1), 2: gbBlank_(2)};
+let OPS = [], pumping = false, polling = false, LOADED = false, ONLINE = true, BUSY = false;
+let PID = '', V = 'home', T = 'mie', TT = 'quadro', PROJ = false;
+let TEACH = {key: SSx.get('gbKey|' + ED, '')};
+const DR = {name: LSx.get('gbName|' + ED, ''), q: '', p: '', hint: '', search: ''};
+const LAST = {h: -1, end: null};
+
+function loadPid() { const st = LOCAL ? SSx : LSx; let p = st.get('gbPid|' + ED, ''); if (!p) { p = 'p' + rid(9); st.set('gbPid|' + ED, p); } PID = p; }
+function nowS() { return Date.now() + SKEW; }
+function ver(g) { return SRV[g] ? SRV[g].v : -1; }
+function rebuild() {
+  for (let g = 0; g <= 2; g++) VIEW[g] = SRV[g] ? clone(SRV[g]) : gbBlank_(g);
+  const io = {load: (e, g) => VIEW[g], save: (e, g, st) => { VIEW[g] = st; }, now: nowS, key: '', evalSol: null};
+  OPS.forEach(op => { gbOp(Object.assign({action: op.action, e: ED, pid: PID}, op.d), io); });
+  render();
+}
+function take(r) {
+  if (!r) return;
+  if (r.now) SKEW = r.now - Date.now();
+  let ch = false;
+  for (let g = 0; g <= 2; g++) { const st = r['s' + g]; if (st && (!SRV[g] || st.v >= SRV[g].v)) { SRV[g] = st; ch = true; } }
+  if (ch || !LOADED) { LOADED = true; notice(); rebuild(); }
+}
+function notice() {
+  const s0 = nz(SRV[0]); const nh = Object.keys(nz(s0.h)).length; const end = s0.end ? s0.end.g : 0;
+  if (LAST.h >= 0 && nh > LAST.h) { toast('Nuovo aiutino dal docente'); say('Nuovo aiutino dal docente'); }
+  if (LAST.end !== null && end && !LAST.end) { toast('Il ' + GN[end] + ' ha indovinato!'); say('Il ' + GN[end] + ' ha indovinato'); }
+  LAST.h = nh; LAST.end = end;
+}
+function setOnline(on) { if (ONLINE !== on) { ONLINE = on; chrome(); } }
+async function poll() {
+  if (polling || pumping || OPS.length || document.hidden) return;
+  polling = true;
+  try { const r = await apiGet({action: 'gb_get', e: ED, v0: ver(0), v1: ver(1), v2: ver(2)}); if (r && r.ok) { setOnline(true); take(r); } else setOnline(false); }
+  catch (e) { setOnline(false); }
+  polling = false;
+}
+function enqueue(action, d) { OPS.push({action, d}); rebuild(); pump(); }
+async function pump() {
+  if (pumping) return; pumping = true;
+  while (OPS.length) {
+    const op = OPS[0]; let r;
+    try { r = await api(Object.assign({action: op.action, e: ED, pid: PID}, op.d)); setOnline(true); }
+    catch (e) { setOnline(false); await sleep(3000); continue; }
+    OPS.shift();
+    if (r && r.ok) take(r); else { toast(r && r.err && ERR[r.err] ? ERR[r.err] : r && r.grande ? 'Troppi dati: avvisa il docente.' : 'Operazione non riuscita.'); rebuild(); }
+  }
+  pumping = false; poll();
+}
+async function call(action, d) {
+  BUSY = true; render();
+  let r = null;
+  try { r = await api(Object.assign({action, e: ED, pid: PID}, d || {})); setOnline(true); if (r && r.ok) take(r); }
+  catch (e) { setOnline(false); toast('Connessione assente: riprova tra poco.'); }
+  BUSY = false; render();
+  if (r && !r.ok) toast(r.err && ERR[r.err] ? ERR[r.err] : r.grande ? 'Troppi dati: avvisa il docente.' : 'Operazione non riuscita.');
+  return r;
+}
+function doc(op, d) { return call('gb_doc', Object.assign({key: TEACH.key, op}, d || {})); }
+
+/* ---------- dati derivati ---------- */
+function myGroup() { for (let g = 1; g <= 2; g++) if (VIEW[g].p[PID]) return g; return 0; }
+function members(g) { const st = VIEW[g]; return Object.keys(nz(st.p)).map(id => { const q = nz(st.p[id].q); return {id, g, n: st.p[id].n, q, nq: Object.keys(q).length, score: gbScore_(st, id), bonus: gbBonus_(st, id)}; }); }
+function allMembers() { return members(1).concat(members(2)); }
+function gScore(g) { return members(g).reduce((s, m) => s + m.score, 0); }
+function allQuestions() {
+  const out = [];
+  for (let g = 1; g <= 2; g++) { const st = VIEW[g]; Object.keys(nz(st.p)).forEach(pid => { const q = nz(st.p[pid].q); Object.keys(q).forEach(id => out.push({g, pid, n: st.p[pid].n, id, t: q[id].t, r: q[id].r, x: q[id].x, a: q[id].a})); }); }
+  return out.sort((a, b) => b.a - a.a);
+}
+function allProps() {
+  const out = [];
+  for (let g = 1; g <= 2; g++) { const pr = nz(VIEW[g].pr); Object.keys(pr).forEach(id => out.push(Object.assign({g, id}, pr[id]))); }
+  return out.sort((a, b) => b.a - a.a);
+}
+function ranking() { return allMembers().sort((a, b) => b.score - a.score || a.n.localeCompare(b.n)); }
+function winners() { const r = ranking(); if (!r.length) return []; const top = r[0].score; return r.filter(m => m.score === top); }
+function attemptsLeft(g) { return Math.max(0, GB_TENTATIVI + (VIEW[g].x || 0) - Object.keys(nz(VIEW[g].pr)).length); }
+function ended() { return nz(VIEW[0]).end || null; }
+function hints() { const h = nz(VIEW[0].h); return Object.keys(h).map(id => Object.assign({id}, h[id])).sort((a, b) => b.a - a.a); }
+function sim(text) {
+  const tk = s => normT(s).split(' ').filter(w => w.length >= 4).map(w => w.slice(0, 5));
+  const a = new Set(tk(text)); if (a.size < 2) return []; const out = [];
+  allQuestions().forEach(q => { const b = new Set(tk(q.t)); if (!b.size) return; let c = 0; a.forEach(x => { if (b.has(x)) c++; }); if (c >= 2 && c / Math.min(a.size, b.size) >= 0.6) out.push({q, j: c}); });
+  return out.sort((x, y) => y.j - x.j).slice(0, 3);
+}
+function simHtml(text) {
+  const s = sim(text); if (!s.length) return '';
+  return '<div class="warn"><b>Attenzione, domande simili già fatte:</b><ul style="margin:6px 0 0;padding-left:20px">' + s.map(o => '<li>' + esc(o.q.t) + ' <span class="note">(' + esc(o.q.n) + ', ' + (o.q.r === 's' ? 'sì' : o.q.r === 'n' ? 'no' : 'senza risposta') + ')</span></li>').join('') + '</ul></div>';
+}
+
+/* ---------- pezzi di pagina ---------- */
+function chipG(g) { return '<span class="chip g' + g + '">' + GN[g] + '</span>'; }
+function ansChip(r) { return r === 's' ? '<span class="chip ok">Sì</span>' : r === 'n' ? '<span class="chip no">No</span>' : '<span class="chip">senza risposta</span>'; }
+function ptsChip(x) { return '<span class="chip ' + (x > 0 ? 'ok' : x < 0 ? 'no' : '') + '">' + sgn(x) + '</span>'; }
+function hintBox() {
+  const h = hints(); if (!h.length) return '';
+  return '<div class="hint" role="region" aria-label="Aiutini del docente"><b>Aiutino del docente</b><p>' + esc(h[0].t) + '</p>' +
+    (h.length > 1 ? '<details class="old"><summary>Aiutini precedenti (' + (h.length - 1) + ')</summary><ul>' + h.slice(1).map(x => '<li>' + esc(x.t) + '</li>').join('') + '</ul></details>' : '') + '</div>';
+}
+function endBox() {
+  const e = ended(), s0 = VIEW[0]; let h = '';
+  if (e) {
+    h += '<div class="okbox"><h2>Il ' + GN[e.g] + ' ha indovinato</h2><p>Ogni partecipante del ' + GN[e.g] + ' prende +' + GB_BONUS + '. Il gioco è chiuso.</p>';
+    const w = winners(); if (w.length) h += '<p><b>' + (w.length > 1 ? 'Vincitori individuali' : 'Vincitore individuale') + ':</b> ' + w.map(m => esc(m.n)).join(', ') + ' (' + sgn(w[0].score) + ' punti).</p>';
+    h += '</div>';
+  }
+  if (s0.rev && s0.sol) h += '<div class="paper"><h3>La soluzione</h3><p style="margin:0">' + esc(s0.sol) + '</p></div>';
+  else if (s0.rev) h += '<div class="paper"><h3>La soluzione</h3><p style="margin:0">Il docente la mostra sulla slide.</p></div>';
+  return h;
+}
+function leaderTable(meId, big) {
+  const r = ranking(); if (!r.length) return '<p class="note">Ancora nessun partecipante.</p>';
+  let pos = 0, prev = null, i = 0;
+  return '<table class="tbl"><caption class="sr">Classifica individuale</caption><thead><tr><th scope="col">Pos.</th><th scope="col">Nome</th><th scope="col">Gruppo</th><th scope="col" class="num">Domande</th><th scope="col" class="num">Punti</th></tr></thead><tbody>' + r.map(m => {
+    i++; if (m.score !== prev) { pos = i; prev = m.score; }
+    return '<tr' + (m.id === meId ? ' class="me"' : '') + '><td>' + pos + '°</td><td>' + esc(m.n) + (m.id === meId ? ' (tu)' : '') + '</td><td>' + chipG(m.g) + '</td><td class="num">' + m.nq + '</td><td class="num">' + sgn(m.score) + (m.bonus ? ' <span class="note">(di cui ' + sgn(m.bonus) + ' di gruppo)</span>' : '') + '</td></tr>';
+  }).join('') + '</tbody></table>';
+}
+function groupCards() {
+  const a = gScore(1), b = gScore(2);
+  const c = g => { const top = a !== b && ((g === 1 && a > b) || (g === 2 && b > a)), n = members(g).length, l = attemptsLeft(g); return '<div class="gc g' + g + (top ? ' top1' : '') + '"><span>' + GN[g] + ' · ' + n + (n === 1 ? ' persona' : ' persone') + (top ? ' · in testa' : '') + '</span><b>' + sgn(g === 1 ? a : b) + '</b><span>' + l + (l === 1 ? ' soluzione rimasta' : ' soluzioni rimaste') + '</span></div>'; };
+  return '<div class="gcards">' + c(1) + c(2) + '</div>';
+}
+
+/* ---------- schermate partecipante ---------- */
+function viewJoin() {
+  const n = i => members(i).length;
+  return '<p class="eyebrow">Esercitazione di gruppo</p><h1>La gamba</h1><p class="lead">Un enigma da risolvere facendo domande al docente, che risponde solo sì o no.</p>' +
+    '<div class="card"><label class="l" for="nm">Il tuo nome</label><input class="t" id="nm" data-in="name" autocomplete="given-name" maxlength="30" value="' + esc(DR.name) + '" placeholder="Nome e iniziale del cognome">' +
+    '<p class="l" style="margin:16px 0 8px">Scegli il gruppo</p><div class="row" style="margin-top:0"><button class="btn g1 grow" data-a="join" data-g="1" data-k="join1"' + (BUSY ? ' disabled' : '') + '>Gruppo 1<br><small>' + n(1) + (n(1) === 1 ? ' persona' : ' persone') + '</small></button><button class="btn g2 grow" data-a="join" data-g="2" data-k="join2"' + (BUSY ? ' disabled' : '') + '>Gruppo 2<br><small>' + n(2) + (n(2) === 1 ? ' persona' : ' persone') + '</small></button></div>' +
+    '<p class="note" style="margin-top:12px">I gruppi sono quelli decisi dal docente. Dopo la prima domanda registrata non si cambia più gruppo.</p></div>';
+}
+function viewPlay() {
+  const g = myGroup(), me = nz(VIEW[g].p[PID]), mem = members(g).find(m => m.id === PID) || {score: 0, nq: 0};
+  const qs = allQuestions();
+  let h = '<div class="who"><div><p class="eyebrow">La gamba · ' + esc(ED) + '</p><h1>' + esc(me.n || '') + '</h1><p style="margin:6px 0 0">' + chipG(g) + (mem.nq === 0 && !ended() ? ' <button class="btn small" data-a="switch" data-k="switch">Cambia gruppo</button>' : '') + '</p></div>' +
+    '<div class="score" aria-label="Il tuo punteggio">' + sgn(mem.score) + '<small>il tuo punteggio</small></div></div>' + groupCards() + hintBox() + endBox();
+  const tab = (id, l, n) => '<button class="btn" data-a="tab" data-t="' + id + '" data-k="tab' + id + '" aria-pressed="' + (T === id) + '">' + l + (n != null ? '<span class="n">' + n + '</span>' : '') + '</button>';
+  h += '<div class="tabs" role="group" aria-label="Sezioni">' + tab('mie', 'Le mie domande', mem.nq) + tab('tutte', 'Tutte le domande', qs.length) + tab('class', 'Classifica') + tab('sol', 'Soluzione del gruppo') + '</div>';
+  if (T === 'mie') h += tabMie(g, qs);
+  else if (T === 'tutte') h += tabTutte(qs);
+  else if (T === 'class') h += '<h2 style="margin-top:16px">Classifica</h2>' + leaderTable(PID);
+  else h += tabSol(g);
+  return h;
+}
+function tabMie(g, qs) {
+  const mine = qs.filter(q => q.pid === PID), closed = !!ended();
+  let h = '<div class="card">';
+  if (closed) h += '<p>Il gioco è chiuso: non si registrano altre domande.</p>';
+  else h += '<label class="l" for="qin">La tua domanda al docente</label><textarea class="t" id="qin" data-in="q" maxlength="160" rows="2" placeholder="Scrivila come la fai a voce">' + esc(DR.q) + '</textarea><div id="sim">' + simHtml(DR.q) + '</div>' +
+    '<div class="row"><button class="btn primary" data-a="addq" data-k="addq">Registra la domanda</button></div>' +
+    '<p class="note" style="margin-top:10px">Quando il docente risponde, tocca Sì o No e attribuisciti il punteggio: +2 se porta un’informazione valida, −2 se era già stata fatta.</p>';
+  h += '</div>';
+  if (!mine.length) return h + '<p class="note" style="margin-top:14px">Non hai ancora registrato domande.</p>';
+  return h + mine.map(q => {
+    const k = (x) => 'q' + q.id + x;
+    return '<div class="q mine' + g + '"><div class="qh"><p class="t1">' + esc(q.t) + '</p>' + (closed ? '' : '<button class="btn small danger" data-a="delq" data-id="' + q.id + '" data-k="' + k('d') + '" aria-label="Elimina la domanda: ' + esc(q.t) + '">Elimina</button>') + '</div>' +
+      '<p class="lab">Risposta del docente</p><div class="seg"><button class="btn s" data-a="ans" data-id="' + q.id + '" data-r="s" data-k="' + k('s') + '" aria-pressed="' + (q.r === 's') + '"' + (closed ? ' disabled' : '') + '>Sì</button><button class="btn n" data-a="ans" data-id="' + q.id + '" data-r="n" data-k="' + k('n') + '" aria-pressed="' + (q.r === 'n') + '"' + (closed ? ' disabled' : '') + '>No</button></div>' +
+      '<p class="lab">Punteggio</p><div class="seg"><button class="btn p2" data-a="pts" data-id="' + q.id + '" data-x="2" data-k="' + k('p') + '" aria-pressed="' + (q.x === 2) + '"' + (closed ? ' disabled' : '') + '>+2 informazione valida</button><button class="btn z" data-a="pts" data-id="' + q.id + '" data-x="0" data-k="' + k('z') + '" aria-pressed="' + (q.x === 0) + '"' + (closed ? ' disabled' : '') + '>0</button><button class="btn m2" data-a="pts" data-id="' + q.id + '" data-x="-2" data-k="' + k('m') + '" aria-pressed="' + (q.x === -2) + '"' + (closed ? ' disabled' : '') + '>−2 già fatta</button></div></div>';
+  }).join('');
+}
+function tabTutte(qs) {
+  const f = normT(DR.search); const list = f ? qs.filter(q => normT(q.t + ' ' + q.n).indexOf(f) >= 0) : qs;
+  return '<div class="card"><label class="l" for="sq">Cerca tra le domande già fatte</label><input class="t" id="sq" data-in="search" type="search" value="' + esc(DR.search) + '" placeholder="Una parola della tua domanda"><p class="note" style="margin-top:8px">Controlla qui prima di chiedere: una domanda già fatta costa −2.</p></div>' +
+    '<p class="note" style="margin-top:12px" id="cnt">' + list.length + ' di ' + qs.length + ' domande</p><div id="lst">' + listHtml(list) + '</div>';
+}
+function listHtml(list) {
+  if (!list.length) return '<p class="note">Nessuna domanda trovata.</p>';
+  return list.map(q => '<div class="q"><p class="t1">' + esc(q.t) + '</p><p style="margin:0;display:flex;gap:6px;flex-wrap:wrap;align-items:center">' + chipG(q.g) + '<span class="note">' + esc(q.n) + ' · ' + hhmm(q.a) + '</span>' + ansChip(q.r) + ptsChip(q.x) + '</p></div>').join('');
+}
+function tabSol(g) {
+  const st = VIEW[g], mem = members(g), left = attemptsLeft(g), closed = !!ended();
+  const mineP = allProps().filter(p => p.g === g), other = 3 - g, usedO = Object.keys(nz(VIEW[other].pr)).length;
+  let h = '<div class="card"><h2>Soluzione del ' + GN[g] + '</h2><p>La soluzione si invia <b>come gruppo</b> e vale per tutti: ' + mem.length + ' persone. Giusta: +' + GB_BONUS + ' a ciascuno. Sbagliata: ' + sgn(GB_MALUS) + ' a ciascuno.</p><p><span class="chip">Soluzioni rimaste: ' + left + '</span></p>';
+  if (closed) h += '<p>Il gioco è chiuso.</p>';
+  else if (!left) h += '<p><b>Il vostro gruppo ha finito le soluzioni a disposizione.</b> Chiedi al docente se ne concede un’altra.</p>';
+  else h += '<label class="l" for="pin">Scrivete la soluzione completa</label><textarea class="t" id="pin" data-in="p" maxlength="800" rows="7" placeholder="Raccontate tutta la storia: chi, cosa è successo, perché">' + esc(DR.p) + '</textarea><div class="row"><button class="btn primary" data-a="askprop" data-k="askprop"' + (BUSY ? ' disabled' : '') + '>Invia come gruppo</button></div><p class="note" style="margin-top:10px">Accordatevi a voce prima di inviare. Un invio non si ritira.</p>';
+  h += '</div>';
+  if (mineP.length) h += '<h3 style="margin-top:16px">Le soluzioni del vostro gruppo</h3>' + mineP.map(p => propCard(p, false)).join('');
+  h += '<p class="note" style="margin-top:14px">' + GN[other] + ': ' + usedO + ' soluzioni inviate.</p>';
+  return h;
+}
+function propStatus(p) { return p.w ? ['wait', 'In attesa del docente'] : p.ok ? ['ok', 'Giusta'] : ['no', 'Sbagliata']; }
+function propCard(p, teacher) {
+  const s = propStatus(p);
+  return '<div class="pr"><div class="qh"><p style="margin:0;display:flex;gap:6px;flex-wrap:wrap;align-items:center">' + chipG(p.g) + '<span class="note">' + esc(p.n) + ' · ' + hhmm(p.a) + '</span><span class="chip ' + s[0] + '">' + s[1] + '</span></p></div><p class="txt">' + esc(p.t) + '</p>' +
+    (p.pc >= 0 ? '<p class="note" style="margin:0">Somiglianza con la soluzione: <b>' + p.pc + '%</b> (serve ' + GB_SOGLIA + '%)</p><div class="bar" aria-hidden="true"><i style="width:' + p.pc + '%"></i></div>' : (teacher ? '<p class="note" style="margin:0">Nessuna valutazione automatica: decide il docente.</p>' : '')) +
+    (teacher ? '<div class="row"><button class="btn small good" data-a="dacc" data-g="' + p.g + '" data-id="' + p.id + '" data-k="acc' + p.id + '">Accetta come giusta</button><button class="btn small danger" data-a="drej" data-g="' + p.g + '" data-id="' + p.id + '" data-k="rej' + p.id + '">Respingi</button></div>' : '') + '</div>';
+}
+
+/* ---------- area docente ---------- */
+function viewTeach() {
+  const tab = (id, l, n) => '<button class="btn" data-a="ttab" data-t="' + id + '" data-k="tt' + id + '" aria-pressed="' + (TT === id) + '">' + l + (n ? '<span class="n">' + n + '</span>' : '') + '</button>';
+  const props = allProps(), pend = props.filter(p => p.w).length, qs = allQuestions();
+  let h = '<p class="eyebrow">Area docente · ' + esc(ED) + '</p><h1>La gamba</h1>' + groupCards() + hintBox() + endBox();
+  h += '<div class="tabs" role="group" aria-label="Sezioni docente">' + tab('quadro', 'Quadro') + tab('prop', 'Soluzioni', pend || '') + tab('aiut', 'Aiutini', Object.keys(nz(VIEW[0].h)).length || '') + tab('dom', 'Domande e punti', qs.length) + tab('class', 'Classifica') + '</div>';
+  if (TT === 'quadro') {
+    const link = location.origin + location.pathname + '?e=' + encodeURIComponent(ED);
+    h += '<div class="kpi"><div><b>' + members(1).length + ' + ' + members(2).length + '</b><span>persone nei due gruppi</span></div><div><b>' + qs.length + '</b><span>domande registrate</span></div><div><b>' + props.length + '</b><span>soluzioni inviate</span></div><div><b>' + (ended() ? 'Chiuso' : 'In corso') + '</b><span>' + (ended() ? 'ha vinto il ' + GN[ended().g] : 'nessuna soluzione giusta') + '</span></div></div>' +
+      '<div class="card"><p><b>Link per i partecipanti</b></p><p style="overflow-wrap:anywhere;margin:0">' + esc(link) + '</p><div class="row"><button class="btn small" data-a="copy" data-v="' + esc(link) + '" data-k="copy">Copia il link</button></div></div>' +
+      '<div class="row"><button class="btn primary" data-a="proj" data-k="proj">Proietta la classifica</button><button class="btn" data-a="rev" data-on="' + (VIEW[0].rev ? 0 : 1) + '" data-k="rev">' + (VIEW[0].rev ? 'Nascondi la soluzione' : 'Mostra la soluzione') + '</button>' + (ended() ? '<button class="btn" data-a="reopen" data-k="reopen">Riapri il gioco</button>' : '') + '<button class="btn" data-a="csv" data-k="csv">Scarica il riepilogo (CSV)</button></div>' +
+      '<p class="note" style="margin-top:12px">' + (LOCAL ? 'Prova sul dispositivo: la valutazione automatica delle soluzioni non è attiva.' : 'La valutazione automatica accetta una soluzione se somiglia almeno al ' + GB_SOGLIA + '% alla storia vera. Puoi sempre correggere la decisione dalla sezione Soluzioni.') + '</p>';
+  } else if (TT === 'prop') {
+    h += [1, 2].map(g => '<div class="row" style="justify-content:space-between"><span>' + chipG(g) + ' <span class="note">soluzioni rimaste: ' + attemptsLeft(g) + '</span></span><button class="btn small" data-a="extra" data-g="' + g + '" data-k="extra' + g + '">+1 soluzione al ' + GN[g] + '</button></div>').join('');
+    h += props.length ? props.map(p => propCard(p, true)).join('') : '<p class="note" style="margin-top:14px">Nessuna soluzione inviata.</p>';
+  } else if (TT === 'aiut') {
+    const hs = hints();
+    h += '<div class="card"><label class="l" for="hin">Nuovo aiutino per tutti</label><textarea class="t" id="hin" data-in="hint" maxlength="300" rows="2" placeholder="Una frase che orienti senza svelare">' + esc(DR.hint) + '</textarea><div class="row"><button class="btn primary" data-a="hint" data-k="hint"' + (BUSY ? ' disabled' : '') + '>Pubblica</button></div></div>' +
+      (hs.length ? hs.map(x => '<div class="q"><div class="qh"><p class="t1">' + esc(x.t) + '</p><button class="btn small danger" data-a="hintdel" data-id="' + x.id + '" data-k="hd' + x.id + '">Elimina</button></div><p class="note" style="margin:0">' + hhmm(x.a) + '</p></div>').join('') : '<p class="note" style="margin-top:14px">Nessun aiutino pubblicato.</p>');
+  } else if (TT === 'dom') {
+    h += qs.length ? qs.map(q => '<div class="q"><div class="qh"><p class="t1">' + esc(q.t) + '</p><button class="btn small danger" data-a="dqdel" data-g="' + q.g + '" data-p="' + q.pid + '" data-id="' + q.id + '" data-k="dd' + q.id + '">Elimina</button></div><p style="margin:0 0 6px;display:flex;gap:6px;flex-wrap:wrap;align-items:center">' + chipG(q.g) + '<span class="note">' + esc(q.n) + ' · ' + hhmm(q.a) + '</span>' + ansChip(q.r) + '</p><div class="seg">' +
+      [[2, '+2', 'p2'], [0, '0', 'z'], [-2, '−2', 'm2']].map(o => '<button class="btn ' + o[2] + '" data-a="dqx" data-g="' + q.g + '" data-p="' + q.pid + '" data-id="' + q.id + '" data-x="' + o[0] + '" data-k="dx' + q.id + o[0] + '" aria-pressed="' + (q.x === o[0]) + '">' + o[1] + '</button>').join('') + '</div></div>').join('') : '<p class="note" style="margin-top:14px">Nessuna domanda registrata.</p>';
+  } else h += '<h2 style="margin-top:16px">Classifica</h2>' + leaderTable('');
+  return h;
+}
+function projHtml() {
+  const r = ranking(), top = r.slice(0, 10), mx = Math.max(1, ...top.map(m => Math.abs(m.score)));
+  const e = ended(), w = winners();
+  return '<div style="display:flex;justify-content:space-between;align-items:center;gap:12px"><h1>La gamba · classifica</h1><button class="btn" data-a="projx" data-k="projx">Chiudi</button></div>' + groupCards() +
+    (e ? '<div class="okbox"><h2 style="font-size:28px;margin:0">Il ' + GN[e.g] + ' ha indovinato</h2></div>' : '') + hintBox().replace('<p>', '<p style="font-size:26px">') +
+    '<h2 style="margin-top:20px;font-size:26px">Classifica individuale' + (e && w.length ? ' · vince ' + w.map(m => esc(m.n)).join(', ') : '') + '</h2>' +
+    top.map((m, i) => '<div class="lb"><span>' + (i + 1) + '°</span><div>' + esc(m.n) + ' ' + chipG(m.g) + '<div class="bar"><i style="width:' + Math.max(0, Math.round(100 * m.score / mx)) + '%"></i></div></div><b style="text-align:right">' + sgn(m.score) + '</b></div>').join('');
+}
+
+/* ---------- pagina ---------- */
+function chrome() {
+  const isT = V === 'teach';
+  $('#sub').textContent = isT ? 'La gamba · area docente' : 'La gamba';
+  $('#tr').innerHTML = (ONLINE ? '' : '<span class="chip no" role="status">Offline: riprovo</span>') + (LOCAL ? '<span class="chip wait">Prova sul dispositivo</span>' : '') +
+    (isT ? '<button class="btn small" data-a="tleave" data-k="tleave">Esci dall’area docente</button>' : '<button class="btn small" data-a="tenter" data-k="tenter">Area docente</button>');
+}
+function render() {
+  const act = document.activeElement, aid = act && act.id, ak = act && act.getAttribute && act.getAttribute('data-k');
+  const sel = act && typeof act.selectionStart === 'number' ? [act.selectionStart, act.selectionEnd] : null;
+  const y = window.scrollY;
+  let h;
+  if (!LOADED) h = '<p class="lead">Caricamento…</p>';
+  else {
+    if (V === 'teach') h = viewTeach();
+    else { const g = myGroup(); V = g ? 'play' : 'join'; h = g ? viewPlay() : viewJoin(); }
+  }
+  $('#app').innerHTML = h; chrome();
+  if (PROJ) { $('#proj').classList.remove('hide'); $('#proj').innerHTML = projHtml(); } else $('#proj').classList.add('hide');
+  let el = aid ? document.getElementById(aid) : null;
+  if (!el && ak) el = document.querySelector('[data-k="' + ak + '"]');
+  if (el && el.focus) { el.focus({preventScroll: true}); if (sel && el.setSelectionRange) try { el.setSelectionRange(sel[0], sel[1]); } catch (e) {} }
+  window.scrollTo(0, y);
+}
+
+/* ---------- eventi ---------- */
+const ACT = {
+  join(d) {
+    const n = (DR.name || '').trim(); if (!n) { toast('Scrivi il tuo nome.'); const e = $('#nm'); if (e) e.focus(); return; }
+    LSx.set('gbName|' + ED, n);
+    call('gb_join', {n, g: +d.g}).then(r => { if (r && r.ok) { V = 'play'; T = 'mie'; render(); } });
+  },
+  switch() { const g = myGroup(), n = VIEW[g].p[PID].n; call('gb_join', {n, g: 3 - g}); },
+  tab(d) { T = d.t; render(); },
+  addq() {
+    const t = (DR.q || '').replace(/\s+/g, ' ').trim(); if (t.length < 5) { toast('Scrivi la domanda.'); const e = $('#qin'); if (e) e.focus(); return; }
+    DR.q = ''; enqueue('gb_q', {id: rid(8), t, r: '', x: 0}); const e = $('#qin'); if (e) e.focus();
+  },
+  ans(d) { const q = allQuestions().find(x => x.id === d.id); enqueue('gb_q', {id: d.id, r: q && q.r === d.r ? '' : d.r}); },
+  pts(d) { enqueue('gb_q', {id: d.id, x: +d.x}); },
+  delq(d) { enqueue('gb_qdel', {id: d.id}); },
+  askprop() {
+    const t = (DR.p || '').replace(/\s+/g, ' ').trim(); if (t.length < 20) { toast(ERR.corta); const e = $('#pin'); if (e) e.focus(); return; }
+    const g = myGroup(), left = attemptsLeft(g);
+    dialog('<h2>Inviare la soluzione?</h2><p>La inviate a nome di tutto il ' + GN[g] + ' (' + members(g).length + ' persone). Dopo l’invio non si ritira.</p><p>Soluzioni rimaste dopo questa: <b>' + (left - 1) + '</b>.</p><p>Se è giusta ogni partecipante prende +' + GB_BONUS + ', se è sbagliata ' + sgn(GB_MALUS) + ' a testa.</p>', 'Invia', () => {
+      call('gb_prop', {t}).then(r => { if (r && r.ok) { DR.p = ''; T = 'sol'; render(); if (r.r.w) toast('Soluzione inviata: decide il docente.'); else if (r.r.ok) toast('Soluzione giusta!'); else toast('Soluzione non accettata (' + r.r.pc + '%).'); } });
+    });
+  },
+  tenter() {
+    if (TEACH.key) { V = 'teach'; render(); return; }
+    dialog('<h2>Area docente</h2><label class="l" for="kk">Chiave docente</label><input class="t" id="kk" type="password" autocomplete="off">', 'Entra', async (k) => {
+      TEACH.key = String(k || '').trim();
+      const r = await call('gb_doc', {key: TEACH.key, op: 'ping'});
+      if (r && r.ok) { SSx.set('gbKey|' + ED, TEACH.key); V = 'teach'; render(); } else { TEACH.key = ''; toast(ERR.chiave); }
+    }, true);
+  },
+  tleave() { V = 'home'; PROJ = false; render(); },
+  ttab(d) { TT = d.t; render(); },
+  hint() { const t = (DR.hint || '').trim(); if (!t) return; doc('hint', {t}).then(r => { if (r && r.ok) { DR.hint = ''; render(); } }); },
+  hintdel(d) { doc('hintdel', {id: d.id}); },
+  dacc(d) { doc('acc', {g: +d.g, id: d.id}); },
+  drej(d) { doc('rej', {g: +d.g, id: d.id}); },
+  extra(d) { doc('extra', {g: +d.g}); },
+  rev(d) { doc('rev', {on: +d.on}); },
+  reopen() { dialog('<h2>Riaprire il gioco?</h2><p>Si cancella la fine del gioco e si nasconde la soluzione. Le soluzioni già inviate restano.</p>', 'Riapri', () => doc('reopen')); },
+  dqx(d) { doc('qx', {g: +d.g, pid: d.p, id: d.id, x: +d.x}); },
+  dqdel(d) { doc('qdel', {g: +d.g, pid: d.p, id: d.id}); },
+  proj() { PROJ = true; render(); },
+  projx() { PROJ = false; render(); },
+  copy(d) { try { navigator.clipboard.writeText(d.v).then(() => toast('Link copiato.')); } catch (e) { toast('Copia non riuscita.'); } },
+  csv() { downloadCsv(); }
+};
+function dialog(html, okLabel, onOk, focusInput) {
+  const o = $('#ovl'); const prev = document.activeElement;
+  o.innerHTML = '<div class="ovl" role="presentation"><div class="dlg" role="dialog" aria-modal="true">' + html + '<div class="actions"><button class="btn" id="dno">Annulla</button><button class="btn primary" id="dyes">' + esc(okLabel) + '</button></div></div></div>';
+  const close = () => { o.innerHTML = ''; if (prev && prev.focus) prev.focus(); };
+  $('#dno').onclick = close; $('#dyes').onclick = () => { const kv = (o.querySelector('#kk') || {}).value || ''; close(); onOk(kv); };
+  o.querySelector('.ovl').onkeydown = e => { if (e.key === 'Escape') close(); if (e.key === 'Enter' && focusInput) { e.preventDefault(); $('#dyes').click(); } };
+  (focusInput ? $('#kk') : $('#dyes')).focus();
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  const f = ACT[b.dataset.a]; if (f) f(b.dataset);
+});
+document.addEventListener('input', e => {
+  const k = e.target.dataset && e.target.dataset.in; if (!k) return;
+  DR[k] = e.target.value;
+  if (k === 'q') { const s = $('#sim'); if (s) s.innerHTML = simHtml(DR.q); }
+  if (k === 'search') { const f = normT(DR.search), qs = allQuestions(), list = f ? qs.filter(q => normT(q.t + ' ' + q.n).indexOf(f) >= 0) : qs; const l = $('#lst'); if (l) l.innerHTML = listHtml(list); const c = $('#cnt'); if (c) c.textContent = list.length + ' di ' + qs.length + ' domande'; }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && PROJ) { PROJ = false; render(); } });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) poll(); });
+
+/* ---------- riepilogo CSV ---------- */
+function csvCell(v) { v = String(v == null ? '' : v); return /[";\n\r]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; }
+function downloadCsv() {
+  const rows = [['Domande'], ['Gruppo', 'Nome', 'Domanda', 'Risposta', 'Punti', 'Ora']];
+  allQuestions().slice().reverse().forEach(q => rows.push([GN[q.g], q.n, q.t, q.r === 's' ? 'Sì' : q.r === 'n' ? 'No' : '', q.x, hhmm(q.a)]));
+  rows.push([], ['Soluzioni'], ['Gruppo', 'Inviata da', 'Testo', 'Somiglianza %', 'Esito', 'Ora']);
+  allProps().slice().reverse().forEach(p => rows.push([GN[p.g], p.n, p.t, p.pc >= 0 ? p.pc : '', propStatus(p)[1], hhmm(p.a)]));
+  rows.push([], ['Classifica'], ['Pos.', 'Nome', 'Gruppo', 'Domande', 'Punti', 'di cui di gruppo']);
+  ranking().forEach((m, i) => rows.push([i + 1, m.n, GN[m.g], m.nq, m.score, m.bonus]));
+  const blob = new Blob(['﻿' + rows.map(r => r.map(csvCell).join(';')).join('\r\n')], {type: 'text/csv;charset=utf-8'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'La gamba ' + ED + '.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* ---------- avvio ---------- */
+loadPid(); chrome();
+(async function start() {
+  try { const r = await apiGet({action: 'gb_get', e: ED, v0: -1, v1: -1, v2: -1}); if (r && r.ok) take(r); else { LOADED = true; setOnline(false); rebuild(); } }
+  catch (e) { LOADED = true; setOnline(false); rebuild(); }
+  setInterval(poll, CONFIG.poll);
+})();
+</script>
+</body>
+</html>
