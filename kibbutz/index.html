@@ -38,6 +38,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .grow{flex:1}
 input.t,textarea.t,select.t{width:100%;min-height:44px;font-size:16px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;background:#fff}
 textarea.t{min-height:64px;resize:vertical}
+textarea.t[readonly]{background:var(--soft);border-style:dashed;color:#222}
+.vbtn[disabled]{opacity:.55;cursor:default}
 select.t{width:auto;min-width:90px}
 .chip{display:inline-block;border-radius:99px;padding:3px 11px;font-size:13px;font-weight:700;background:#fff;border:2px solid var(--line);color:var(--ink)}
 .chip.on{background:var(--blue);border-color:var(--blue);color:#fff}
@@ -309,6 +311,9 @@ function pidKey() { return 'kbPid|' + ED + '|' + G; }
 function loadPid() { const st = LOCAL ? SSx : LSx; let p = st.get(pidKey(), ''); if (!p) { p = 'p' + rid(8); st.set(pidKey(), p); } PID = p; }
 function devKey() { return 'kbDev|' + ED + '|' + G; }
 function myRole() { if (!ST) return ''; for (const r in nz(ST.roles)) if (ST.roles[r].pid === PID) return r; return ''; }
+function scrRole() { const r = ST ? getPath(ST, 'fin.scr') : ''; return r && nz(ST.roles)[r] ? String(r) : ''; }
+function iAmScr() { const r = scrRole(); return !!r && r === myRole(); }
+function canEditDec() { return !scrRole() || iAmScr(); }
 function t0() { return ST ? (ST.t0 || 0) : 0; }
 function nowS() { return Date.now() + SKEW; }
 function remaining() { return t0() ? t0() + CONFIG.dur * 60000 - nowS() : CONFIG.dur * 60000; }
@@ -375,7 +380,7 @@ function morph(a, b) {
     if (x.nodeType === 3 || x.nodeType === 8) { if (x.nodeValue !== y.nodeValue) x.nodeValue = y.nodeValue; continue; }
     syncAttrs(x, y);
     const nm = x.nodeName;
-    if (nm === 'TEXTAREA') { if (document.activeElement !== x && x.value !== y.value) x.value = y.value; }
+    if (nm === 'TEXTAREA') { if ((document.activeElement !== x || y.hasAttribute('readonly')) && x.value !== y.value) x.value = y.value; }
     else if (nm === 'INPUT') { if (document.activeElement !== x && x.value !== y.getAttribute('value')) x.value = y.getAttribute('value') || ''; if (x.type === 'checkbox') x.checked = y.hasAttribute('checked'); }
     else if (nm === 'SELECT') { morph(x, y); if (document.activeElement !== x && y.dataset.v != null) x.value = y.dataset.v; }
     else morph(x, y);
@@ -544,15 +549,32 @@ function vPoll() {
   }).join('');
   return h;
 }
+function scrCard() {
+  const sr = scrRole(), me = myRole();
+  let h = '<div class="card"><h2>Chi scrive la decisione</h2>';
+  if (!sr) {
+    h += '<p class="note">Per non scrivere in due sulla stessa casella, uno di voi può fare lo scrivano: mette per iscritto la decisione e la registra. Gli altri leggono e commentano nel Diario. Lo scrivano non decide al posto del gruppo: scrive quello che il gruppo ha deciso. Se nessuno si offre, può scrivere chiunque (chi scrive per ultimo prevale).</p>'
+      + (me ? '<div class="row"><button class="btn primary" data-act="scrTake">Mi offro come scrivano</button></div>' : '<p class="note">Per fare lo scrivano scegli prima un ruolo.</p>');
+  } else if (sr === me) {
+    h += '<p><span class="chip ok">Sei lo scrivano</span> Scrivi tu la decisione, le ragioni e i valori, e la registri quando il gruppo ha deciso. Gli altri leggono e commentano nel Diario.</p><div class="row"><button class="btn small" data-act="scrLeave">Lascio il ruolo di scrivano</button></div>';
+  } else {
+    h += '<p>Lo scrivano è ' + roleChip(sr) + '. Scrive e registra la decisione: voi leggete e commentate nel Diario. Il testo qui sotto si aggiorna da solo.</p>'
+      + '<div class="row"><button class="btn small" data-act="tab" data-id="diario">Vai al Diario</button>' + (me ? '<button class="btn small" data-act="scrTake">Subentro io come scrivano</button>' : '') + '</div>';
+  }
+  return h + '</div>';
+}
 function vFin() {
-  const fin = nz(ST && ST.fin), end = fin.at, sel = calcSel(), rem = remaining();
-  let h = '<div class="card"><h2>La decisione del gruppo</h2><p class="note">Scrivete che cosa decidete: quale investimento (o quale combinazione) e perché. Poi dite quanto, secondo voi, la decisione rispetta ciascun valore del kibbutz.</p>'
-    + '<label class="note" for="fd">Che cosa decide il gruppo?</label><textarea class="t" id="fd" maxlength="600" data-k="fin.d">' + esc(fin.d || '') + '</textarea>'
-    + '<label class="note" for="fm" style="margin-top:8px;display:block">Perché? Le ragioni della scelta</label><textarea class="t" id="fm" maxlength="600" data-k="fin.m">' + esc(fin.m || '') + '</textarea>';
+  const fin = nz(ST && ST.fin), end = fin.at, sel = calcSel(), rem = remaining(), ed = canEditDec(), ro = ed ? '' : ' readonly';
+  let h = scrCard();
+  h += '<div class="card"><h2>La decisione del gruppo</h2><p class="note">Scrivete che cosa decidete: quale investimento (o quale combinazione) e perché. Poi dite quanto, secondo voi, la decisione rispetta ciascun valore del kibbutz.</p>'
+    + '<label class="note" for="fd">Che cosa decide il gruppo?</label><textarea class="t" id="fd" maxlength="600" data-k="fin.d"' + ro + '>' + esc(fin.d || '') + '</textarea>'
+    + '<label class="note" for="fm" style="margin-top:8px;display:block">Perché? Le ragioni della scelta</label><textarea class="t" id="fm" maxlength="600" data-k="fin.m"' + ro + '>' + esc(fin.m || '') + '</textarea>';
   h += '<p class="note" style="margin-top:8px">Proposte nella lista dei costi: ' + (sel.length ? sel.map(o => '<b>' + esc(o.id.charAt(0) === 'g' ? 'Gruppo' : RMAP[o.id].s) + '</b>').join(', ') + ' · ' + eur(sel.reduce((a, o) => a + (o.c || 0), 0)) : 'nessuna') + '</p></div>';
-  h += '<div class="card"><h2>Quanto rispetta i valori?</h2><p class="note">0 per niente · 1 poco · 2 abbastanza · 3 molto</p>' + VALORI.map((v, i) => '<div class="vrow"><span>' + esc(v.long) + '</span><span>' + [0, 1, 2, 3].map(n => '<button class="vbtn ' + (fin['v' + (i + 1)] === n ? 'on' : '') + '" data-act="val" data-id="' + (i + 1) + '" data-n="' + n + '">' + n + '</button>').join(' ') + '</span></div>').join('') + '</div>';
-  h += '<div class="card"><h2>' + (end ? 'Decisione registrata' : 'Registrare la decisione') + '</h2>' + (end ? '<p>La decisione è stata registrata al minuto <b>' + minOf(end) + '</b>' + (end <= t0() + CONFIG.dur * 60000 ? ', entro il tempo.' : ', oltre il tempo.') + '</p><div class="row"><button class="btn" data-act="endReopen">Riapri la decisione</button></div>'
-    : '<p class="note">Registrate quando il gruppo ha deciso: il minuto viene salvato per il debriefing. ' + (rem < 0 ? 'Il tempo è scaduto.' : 'Restano ' + mmss(rem) + '.') + '</p><div class="row"><button class="btn primary" data-act="endReg">Registriamo la decisione</button></div>') + '</div>';
+  h += '<div class="card"><h2>Quanto rispetta i valori?</h2><p class="note">0 per niente · 1 poco · 2 abbastanza · 3 molto' + (ed ? '' : ' · li indica lo scrivano') + '</p>' + VALORI.map((v, i) => '<div class="vrow"><span>' + esc(v.long) + '</span><span>' + [0, 1, 2, 3].map(n => '<button class="vbtn ' + (fin['v' + (i + 1)] === n ? 'on' : '') + '" data-act="val" data-id="' + (i + 1) + '" data-n="' + n + '"' + (ed ? '' : ' disabled') + '>' + n + '</button>').join(' ') + '</span></div>').join('') + '</div>';
+  const reg = ed ? (end ? '<div class="row"><button class="btn" data-act="endReopen">Riapri la decisione</button></div>' : '<div class="row"><button class="btn primary" data-act="endReg">Registriamo la decisione</button></div>')
+    : '<p class="note">La decisione viene registrata dallo scrivano.</p>';
+  h += '<div class="card"><h2>' + (end ? 'Decisione registrata' : 'Registrare la decisione') + '</h2>' + (end ? '<p>La decisione è stata registrata al minuto <b>' + minOf(end) + '</b>' + (end <= t0() + CONFIG.dur * 60000 ? ', entro il tempo.' : ', oltre il tempo.') + '</p>' + reg
+    : '<p class="note">Registrate quando il gruppo ha deciso: il minuto viene salvato per il debriefing. ' + (rem < 0 ? 'Il tempo è scaduto.' : 'Restano ' + mmss(rem) + '.') + '</p>' + reg) + '</div>';
   return h;
 }
 function vOrg() {
@@ -612,8 +634,8 @@ async function act(a, el) {
   else if (a === 'toRole') go('role');
   else if (a === 'toBrief') go('brief');
   else if (a === 'toWork') { V = 'work'; render(); window.scrollTo(0, 0); }
-  else if (a === 'claim') { await claim(id); if (myRole()) go(t0() ? 'work' : 'brief'); }
-  else if (a === 'release') { if (await ask('Lasciare il ruolo?', 'Un altro partecipante potrà prenderlo. Quello che hai scritto resta al ruolo.', 'Lascio', 'Resto')) { await claim(''); go('role'); } }
+  else if (a === 'claim') { if (iAmScr()) { queue('fin.scr', null); await flush(); } await claim(id); if (myRole()) go(t0() ? 'work' : 'brief'); }
+  else if (a === 'release') { if (await ask('Lasciare il ruolo?', 'Un altro partecipante potrà prenderlo. Quello che hai scritto resta al ruolo.', 'Lascio', 'Resto')) { if (iAmScr()) { queue('fin.scr', null); await flush(); } await claim(''); go('role'); } }
   else if (a === 'ready') { const cur = !!getPath(ST, 'ready.' + me); queue('ready.' + me, cur ? null : 1); await flush(); render(); }
   else if (a === 'start') {
     const roles = nz(ST.roles), nr = Object.keys(roles).filter(r => !getPath(ST, 'ready.' + r));
@@ -650,14 +672,25 @@ async function act(a, el) {
   }
   else if (a === 'vote') { if (!me) { toast('Scegli prima un ruolo.'); return; } queue('vote.' + id + '.' + me, +el.dataset.n); render(); }
   else if (a === 'pollClose') { const p = nz(getPath(ST, 'poll.' + id)); queue('poll.' + id, Object.assign({}, p, {cl: p.cl ? 0 : 1})); render(); }
-  else if (a === 'val') { queue('fin.v' + id, +el.dataset.n); render(); }
+  else if (a === 'val') { if (!canEditDec()) { toast('Li indica lo scrivano del gruppo.'); return; } queue('fin.v' + id, +el.dataset.n); render(); }
+  else if (a === 'scrTake') {
+    if (!me) { toast('Scegli prima un ruolo.'); return; }
+    await poll();
+    const cur = scrRole();
+    if (cur === me) { render(); return; }
+    if (cur && !(await ask('Subentrare come scrivano?', 'Lo scrivano attuale è ' + RMAP[cur].s + '. Da ora scrivi tu la decisione e la registri tu.', 'Subentro', 'Lascio stare'))) return;
+    queue('fin.scr', me); await flush(); render();
+    if (scrRole() !== me) toast('Un altro compagno è diventato scrivano poco prima di te.');
+  }
+  else if (a === 'scrLeave') { queue('fin.scr', null); await flush(); render(); }
   else if (a === 'endReg') {
+    if (!canEditDec()) { toast('La decisione la registra lo scrivano.'); return; }
     const f = nz(ST.fin); if (!String(f.d || '').trim()) { toast('Scrivete prima che cosa decide il gruppo.'); return; }
     const sel = calcSel(), ecc = sel.reduce((x, o) => x + (o.e || 0), 0);
     const msg = ecc > CONFIG.fondo ? 'Attenzione: la lista dei costi usa più delle eccedenze disponibili. Registrate lo stesso?' : 'Il minuto viene salvato per il debriefing.';
     if (await ask('Registrare la decisione?', msg, 'Registriamo', 'Torniamo a lavorare')) { queue('fin.p', sel.map(o => o.id).join(',')); await flush(); await mark('end', 1); render(); }
   }
-  else if (a === 'endReopen') { await mark('end', 0); render(); }
+  else if (a === 'endReopen') { if (!canEditDec()) { toast('La decisione la riapre lo scrivano.'); return; } await mark('end', 0); render(); }
   else if (a === 'teach') { V = 'teach'; TEACH.rows = null; render(); window.scrollTo(0, 0); }
   else teachAct(a, el);
 }
@@ -671,9 +704,9 @@ function groupInfo(row) {
   const polls = vals(st.poll), calc = Object.keys(nz(st.calc)).filter(k => st.calc[k]);
   const chosen = String(fin.p || '').split(',').filter(Boolean);
   const vv = [1, 2, 3, 4, 5].map(i => typeof fin['v' + i] === 'number' ? fin['v' + i] : null);
-  const tDec = fin.at && base ? fin.at - base : 0;
+  const tDec = fin.at && base ? fin.at - base : 0, scr = fin.scr && roles[fin.scr] ? String(fin.scr) : '';
   const metLog = log.find(x => x.k === 'met');
-  return {e: row.e, g: row.g, st, roles, nRoles: Object.keys(roles).length, log, nLog, props, pres, polls, calc, fin, chosen, vv, base, tDec, started: !!base, inTime: fin.at && base ? fin.at <= base + CONFIG.dur * 60000 : false, metLog, firstLog: log[0]};
+  return {e: row.e, g: row.g, st, roles, nRoles: Object.keys(roles).length, log, nLog, props, pres, polls, calc, fin, chosen, vv, base, tDec, scr, started: !!base, inTime: fin.at && base ? fin.at <= base + CONFIG.dur * 60000 : false, metLog, firstLog: log[0]};
 }
 async function loadTeach() {
   const r = await apiGet({action: 'kb_stats', key: TEACH.key}); if (!r || !r.ok) return false;
@@ -725,7 +758,7 @@ function tGruppi() {
     if (g.fin.at) ev.push([g.fin.at, 'Decisione registrata']);
     ev.sort((a, b) => a[0] - b[0]);
     const mx = Math.max(1, ...Object.values(g.nLog));
-    let h = '<div class="gc"><h3>Gruppo ' + g.g + (TEACH.ed === '*' ? ' <span class="note">' + esc(g.e) + '</span>' : '') + ' <span class="chip ' + (g.fin.at ? 'ok' : '') + '">' + (g.fin.at ? 'Ha deciso' : g.started ? 'In corso' : 'Non iniziata') + '</span> <span class="chip">' + g.nRoles + ' persone</span></h3>';
+    let h = '<div class="gc"><h3>Gruppo ' + g.g + (TEACH.ed === '*' ? ' <span class="note">' + esc(g.e) + '</span>' : '') + ' <span class="chip ' + (g.fin.at ? 'ok' : '') + '">' + (g.fin.at ? 'Ha deciso' : g.started ? 'In corso' : 'Non iniziata') + '</span> <span class="chip">' + g.nRoles + ' persone</span> <span class="chip">' + (g.scr ? 'Scrivano: ' + esc(RMAP[g.scr] ? RMAP[g.scr].s : g.scr) : 'Nessuno scrivano') + '</span></h3>';
     h += '<h4>Partecipazione al diario (voci per ruolo)</h4>' + Object.keys(g.roles).sort((a, b) => (g.nLog[b] || 0) - (g.nLog[a] || 0)).map(r => '<div class="hbar"><span class="n" style="width:140px">' + esc(RMAP[r] ? RMAP[r].s : r) + '</span><span class="t"><i style="width:' + Math.round(100 * (g.nLog[r] || 0) / mx) + '%"></i></span><span class="v">' + (g.nLog[r] || 0) + '</span></div>').join('');
     if (ev.length) h += '<h4 style="margin-top:10px">Linea del tempo</h4><div class="tl">' + ev.map(e => '<p><b>min ' + minOf(e[0], g.base) + '</b> · ' + e[1] + '</p>').join('') + '</div>';
     if (g.fin.d || g.fin.m) {
@@ -783,7 +816,7 @@ function downloadCsv() {
   tGroups().forEach(g => {
     g.log.forEach(x => rows.push([g.e, g.g, 'diario', minOf(x.a, g.base), RMAP[x.r] ? RMAP[x.r].s : x.r, TAGS[x.k] || '', x.t]));
     g.pres.forEach(k => rows.push([g.e, g.g, 'proposta', minOf(g.props[k].a, g.base), pname(k), '', g.props[k].t + ' | costo ' + g.props[k].c + ' | eccedenze ' + g.props[k].e]));
-    if (g.fin.d) rows.push([g.e, g.g, 'decisione', g.tDec ? Math.round(g.tDec / 60000) : '', '', '', g.fin.d + ' | ' + (g.fin.m || '') + ' | valori ' + g.vv.map(x => x === null ? '-' : x).join('/')]);
+    if (g.fin.d) rows.push([g.e, g.g, 'decisione', g.tDec ? Math.round(g.tDec / 60000) : '', g.scr ? pname(g.scr) : '', '', g.fin.d + ' | ' + (g.fin.m || '') + ' | valori ' + g.vv.map(x => x === null ? '-' : x).join('/')]);
     ['org', 'met', 'tem', 'din'].forEach(k => { if (g.fin[k]) rows.push([g.e, g.g, 'organizzazione-' + k, '', '', '', g.fin[k]]); });
   });
   const blob = new Blob(['﻿' + rows.map(r => r.map(csvCell).join(';')).join('\r\n')], {type: 'text/csv;charset=utf-8'});
@@ -810,7 +843,7 @@ document.addEventListener('input', e => {
   const t = e.target; if (!t.dataset) return;
   if (t.dataset.obs) { LSx.set('kbObs|' + t.dataset.obs, t.value); return; }
   if (t.dataset.prop) { const key = t.dataset.prop, f = t.dataset.f; let v = t.value; if (t.dataset.num) v = num(v, t.dataset.num); queue('prop.' + key, Object.assign({}, curProp2(key), {[f]: v})); }
-  else if (t.dataset.k) { const k = t.dataset.k, f = t.dataset.f; let v = t.value; if (f) v = Object.assign({}, nz(getPath(ST, k)), {[f]: v}); queue(k, v); }
+  else if (t.dataset.k) { const k = t.dataset.k, f = t.dataset.f; if ((k === 'fin.d' || k === 'fin.m') && !canEditDec()) return; let v = t.value; if (f) v = Object.assign({}, nz(getPath(ST, k)), {[f]: v}); queue(k, v); }
   else if (t.dataset.draft) DR[t.dataset.draft] = t.value;
 });
 document.addEventListener('keydown', e => {
